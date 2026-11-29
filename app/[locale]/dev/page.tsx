@@ -55,7 +55,7 @@ const personSchema = {
   url: BASE_URL,
   sameAs: [
     "https://github.com/Serg-Ale",
-    "https://x.com/OAlexandreSerg",
+    "https://x.com/_saerix",
     "https://linkedin.com/in/serg-alexandre",
   ],
   worksFor: [
