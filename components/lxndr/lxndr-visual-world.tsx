@@ -189,7 +189,7 @@ export function LxndrVisualWorld() {
             >
               <img
                 src="/assets/lxndr/lxndr-art-01.png"
-                alt="SAERIX — Sonic Ritual"
+                alt="SAERIX — do techno ao deep dubstep"
                 className="h-full w-full object-cover opacity-78 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-transparent to-black/30" />
