@@ -26,7 +26,7 @@ const RELEASES: Release[] = [
     trackKey: "track1",
     borderClass: "border-[var(--lxndr-pink)]",
     featured: true,
-    href: "https://soundcloud.com/lxndr_serg",
+    href: "https://soundcloud.com/saerixxx",
     embedUrl: "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%3Atracks%3A2336769371%3Fsecret_token%3Ds-n7JFuYK7T30&color=%23ff0aa8&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true",
   },
   {
@@ -34,7 +34,7 @@ const RELEASES: Release[] = [
     number: "02",
     trackKey: "track2",
     borderClass: "border-[var(--lxndr-green)]",
-    href: "https://soundcloud.com/lxndr_serg/lxndr-bunn1-reality-isnt-real/s-h8TrlZ7afgK",
+    href: "https://soundcloud.com/saerixxx/lxndr-bunn1-reality-isnt-real/s-h8TrlZ7afgK",
     embedUrl: "https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2340626198&show_artwork=true&secret_token=s-h8TrlZ7afgK&color=%23ff0aa8&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
   },
   {
@@ -43,7 +43,7 @@ const RELEASES: Release[] = [
     trackKey: "track3",
     borderClass: "border-[var(--lxndr-blue)]",
     featured: true,
-    href: "https://soundcloud.com/lxndr_serg/lxndr-bunn1-requiem-original/s-TPc7nyTAb9a",
+    href: "https://soundcloud.com/saerixxx/lxndr-bunn1-requiem-original/s-TPc7nyTAb9a",
     embedUrl: "https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2340623324&show_artwork=true&secret_token=s-TPc7nyTAb9a&color=%23ff0aa8&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
   },
   {
@@ -51,7 +51,7 @@ const RELEASES: Release[] = [
     number: "04",
     trackKey: "track4",
     borderClass: "border-[var(--lxndr-pink)]",
-    href: "https://soundcloud.com/lxndr_serg/lxndr-bunn1-throes/s-4s8CoJewCEq",
+    href: "https://soundcloud.com/saerixxx/lxndr-bunn1-throes/s-4s8CoJewCEq",
     embedUrl: "https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2340620486&show_artwork=true&secret_token=s-4s8CoJewCEq&color=%23ff0aa8&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
   },
   {
@@ -59,7 +59,7 @@ const RELEASES: Release[] = [
     number: "05",
     trackKey: "track5",
     borderClass: "border-[var(--lxndr-cyan)]",
-    href: "https://soundcloud.com/lxndr_serg/agony-for-shortness-of-breath",
+    href: "https://soundcloud.com/saerixxx/agony-for-shortness-of-breath",
     embedUrl: "https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F1234264873&show_artwork=true&color=%23ff0aa8&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
   },
   {
@@ -67,7 +67,7 @@ const RELEASES: Release[] = [
     number: "06",
     trackKey: "track6",
     borderClass: "border-[var(--lxndr-green)]",
-    href: "https://soundcloud.com/lxndr_serg/les-choix-larmes-souffrance-et-liberte",
+    href: "https://soundcloud.com/saerixxx/les-choix-larmes-souffrance-et-liberte",
     embedUrl: "https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F1233334432&show_artwork=true&color=%23ff0aa8&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
   },
 ]
@@ -237,7 +237,7 @@ export function LxndrReleases() {
         </div>
 
         <a
-          href="https://soundcloud.com/lxndr_serg"
+          href="https://soundcloud.com/saerixxx"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center border border-[var(--lxndr-pink)] bg-[var(--lxndr-pink)]/12 px-5 py-4 font-mono text-xs uppercase tracking-[0.24em] text-[var(--lxndr-pink)] transition-colors hover:bg-[var(--lxndr-pink)]/18 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--lxndr-pink)] focus-visible:outline-offset-2 md:hidden"

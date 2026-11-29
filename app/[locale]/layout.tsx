@@ -89,7 +89,7 @@ export async function generateMetadata({
     description: descriptions[locale as keyof typeof descriptions] || descriptions.en,
     keywords: keywords.join(", "),
     authors: [{ name: "Sérgio Alexandre", url: BASE_URL }],
-    creator: "@lxndr_dev",
+    creator: "@_saerix",
     publisher: "Sérgio Alexandre",
     robots: {
       index: true,
@@ -128,8 +128,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      site: "@lxndr_dev",
-      creator: "@lxndr_dev",
+      site: "@_saerix",
+      creator: "@_saerix",
       title: titles[locale as keyof typeof titles] || titles.en,
       description: descriptions[locale as keyof typeof descriptions] || descriptions.en,
       images: ["/og-default.png"],

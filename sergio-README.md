@@ -229,7 +229,7 @@
 
 *Creating instrumental tracks blending minimalism, classical, and experimental techno*
 
-[![SoundCloud](https://img.shields.io/badge/Listen_on_SoundCloud-FF5500?style=for-the-badge&logo=soundcloud&logoColor=white)](https://soundcloud.com/lxndr_serg)
+[![SoundCloud](https://img.shields.io/badge/Listen_on_SoundCloud-FF5500?style=for-the-badge&logo=soundcloud&logoColor=white)](https://soundcloud.com/saerixxx)
 
 </div>
 
