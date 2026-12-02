@@ -79,31 +79,31 @@ export function Lenswall({ pal, id }: { pal: Palette; id?: string }) {
         <div className="relative z-10 grid w-full items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-14">
           <div className="order-2 md:order-1">
             <p className={mono} style={{ color: pal.a1 }}>projeto próprio · lenswall</p>
-            <div className="mt-5 flex items-end gap-5">
-              <span className="text-[clamp(4.5rem,11vw,9rem)] leading-[0.8]" style={{ ...bebas, color: "transparent", WebkitTextStroke: `1.5px ${pal.fg}` }}>
+            <div className="mt-3 flex items-end gap-5 md:mt-5">
+              <span className="text-[clamp(3rem,11vw,9rem)] leading-[0.8]" style={{ ...bebas, color: "transparent", WebkitTextStroke: `1.5px ${pal.fg}` }}>
                 {String(beat + 1).padStart(2, "0")}
               </span>
               <span className={`${mono} pb-2`} style={{ color: pal.mute }}>/ {String(BEATS.length).padStart(2, "0")}</span>
             </div>
-            <h2 key={beat} className="mt-4 text-[clamp(2.6rem,6.2vw,5.6rem)] leading-[0.86]" style={bebas}>
+            <h2 key={beat} className="mt-4 text-[clamp(2.2rem,6.2vw,5.6rem)] leading-[0.86]" style={bebas}>
               <ShuffleText text={b.t} accent={pal.a1} radius={90} delay={0} />
             </h2>
             <Reveal key={`d${beat}`} y={14} delay={120}>
               <p className="mt-4 max-w-md text-xl italic leading-snug" style={{ ...serif, color: pal.mute }}>{b.d}</p>
             </Reveal>
 
-            <div className="mt-8 flex gap-2" aria-hidden>
+            <div className="mt-5 flex gap-2 md:mt-8" aria-hidden>
               {BEATS.map((_, i) => (
                 <i key={i} className="block h-[3px] flex-1 transition-colors duration-500" style={{ background: i <= beat ? pal.a1 : `${pal.fg}33` }} />
               ))}
             </div>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-6 hidden flex-wrap gap-2 md:flex">
               {STACK.map((k) => <span key={k} className={`${mono} px-3 py-1.5`} style={{ border: `1px solid ${pal.fg}66` }}>{k}</span>)}
             </div>
-            <p className={`${mono} mt-5`} style={{ color: pal.mute }}>tudo local · nada sai da máquina</p>
+            <p className={`${mono} mt-5 hidden md:block`} style={{ color: pal.mute }}>tudo local · nada sai da máquina</p>
           </div>
 
-          <figure className="order-1 mx-auto w-full max-w-[min(100%,calc(62vh*0.9))] md:order-2 md:max-w-[min(100%,calc(78vh*0.9))]" aria-label="Demonstração do lenswall: o mesmo vídeo em lentes, com uma live à esquerda e um desenho à direita">
+          <figure className="order-1 mx-auto w-full max-w-[min(100%,calc(44vh*0.9))] md:order-2 md:max-w-[min(100%,calc(78vh*0.9))]" aria-label="Demonstração do lenswall: o mesmo vídeo em lentes, com uma live à esquerda e um desenho à direita">
             <div className="relative overflow-hidden" style={{ border: `1.5px solid ${pal.fg}`, boxShadow: `10px 10px 0 ${pal.a1}`, background: "#000", aspectRatio: "720 / 796" }}>
               <video ref={video} src={load ? "/proto-visual/lenswall.mp4" : undefined} poster="/proto-visual/lenswall-poster.jpg"
                 muted loop playsInline preload="none" className="absolute inset-0 h-full w-full object-cover" />

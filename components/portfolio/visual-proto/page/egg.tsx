@@ -10,17 +10,17 @@ import type { CaseItem } from "./tunnel-section"
 
 export const EGG_ITEMS: CaseItem[] = [
   {
-    n: "01", t: "NOIR", status: "projeto próprio", d: "Um wallpaper vira paleta, layout e atalhos de todo o desktop Linux.",
+    n: "01", t: "NOIR", status: "próprio", d: "Um wallpaper vira paleta, layout e atalhos de todo o desktop Linux.",
     stat: { n: "213", l: "atalhos, agrupados por tarefa" }, chips: ["Python", "QML", "Qt", "KWin"],
     img: "/proto-visual/deck-ciclo-poster.jpg", video: "/proto-visual/deck-ciclo.mp4", url: "#galeria", resp: [], res: [],
   },
   {
-    n: "02", t: "DJ SCOPE", status: "projeto próprio", d: "Osciloscópio de áudio ao vivo, em Qt.",
+    n: "02", t: "DJ SCOPE", status: "próprio", d: "Osciloscópio de áudio ao vivo, em Qt.",
     stat: { n: "60", l: "quadros por segundo" }, chips: ["Python", "Qt", "Áudio"],
     img: "/proto-visual/djscope-clipe-poster.jpg", video: "/proto-visual/djscope-clipe.mp4", url: "https://github.com/Serg-Ale/djscope", resp: [], res: [],
   },
   {
-    n: "03", t: "MATRIX-RAIN", status: "projeto próprio", d: "Chuva de código no terminal, feita em Python.",
+    n: "03", t: "MATRIX-RAIN", status: "próprio", d: "Chuva de código no terminal, feita em Python.",
     stat: { n: "TDD", l: "em aberto, testes primeiro" }, chips: ["Python", "Terminal"],
     img: "/proto-visual/mr-pulse-poster.jpg", video: "/proto-visual/mr-pulse.mp4", url: "https://github.com/Serg-Ale/matrix-rain", resp: [], res: [],
   },
@@ -68,9 +68,9 @@ export function SurfaceLink({ pal }: { pal: Palette }) {
   const pathname = usePathname()
   return (
     <button onClick={() => { router.replace(`${pathname}?v=2`, { scroll: false }); window.scrollTo(0, 0) }}
-      className="fixed bottom-6 right-6 z-[60] px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.3em]"
+      className="fixed bottom-4 right-4 z-[60] px-3 py-2 font-mono sm:bottom-6 sm:right-6 sm:px-4 sm:py-2.5 text-[11px] uppercase tracking-[0.3em]"
       style={{ background: pal.bg, color: pal.fg, border: `1.5px solid ${pal.fg}`, boxShadow: `4px 4px 0 ${pal.a1}` }}>
-      ↑ voltar à superfície
+      ↑ <span className="hidden sm:inline">voltar à </span>superfície
     </button>
   )
 }
