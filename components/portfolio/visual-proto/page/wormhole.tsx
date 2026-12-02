@@ -4,7 +4,7 @@
 
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { rgb, type Palette } from "../palettes"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 import type { CaseItem } from "./tunnel-section"
@@ -41,11 +41,18 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
   const frames = useRef<(HTMLDivElement | null)[]>([])
   const hud = useRef<HTMLDivElement>(null)
   const st = useRef({ p: 0, inView: true, mx: 0, my: 0, cmx: 0, cmy: 0 })
+  const [near, setNear] = useState(false)
+  const wasIn = useRef(false)
 
   const ref = useStickyProgress<HTMLElement>((p, inView) => {
     const s = st.current
     s.p = p
     s.inView = inView
+    if (inView !== wasIn.current) {
+      wasIn.current = inView
+      setNear(true)
+      ref.current?.querySelectorAll("video").forEach((v) => { if (inView) v.play().catch(() => {}); else v.pause() })
+    }
     if (!inView) return
     const pH = clamp(p / A)
     const pT = clamp((p - A) / (1 - A))
@@ -227,8 +234,12 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
                   <span className="absolute left-5 top-4 opacity-70">{String(i).padStart(2, "0")}</span>
                   {c && (
                     <a href={c.url} {...(c.url.startsWith("#") ? {} : { target: "_blank", rel: "noreferrer" })} className="flex h-full w-full flex-col gap-5 p-8 pt-12 normal-case tracking-normal md:flex-row md:items-center md:gap-10 md:p-12">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={c.img} alt="" className="min-h-0 w-full rounded-sm object-cover object-top md:w-[52%]" style={{ border: `1px solid ${color}`, maxHeight: "62%" }} />
+                      {c.video ? (
+                        <video src={near ? c.video : undefined} poster={c.img} autoPlay muted loop playsInline preload="none" className="min-h-0 w-full rounded-sm object-cover object-top md:w-[52%]" style={{ border: `1px solid ${color}`, maxHeight: "62%" }} />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={c.img} alt="" className="min-h-0 w-full rounded-sm object-cover object-top md:w-[52%]" style={{ border: `1px solid ${color}`, maxHeight: "62%" }} />
+                      )}
                       <span className="flex flex-col gap-3">
                         <span className="font-mono text-xs uppercase tracking-[0.3em]">{unit} {c.n} · {c.status}</span>
                         <span className="text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.85]" style={{ fontFamily: "var(--font-bebas)", color: pal.fg }}>{c.t}</span>

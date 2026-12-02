@@ -6,7 +6,7 @@ import { useRef } from "react"
 import type { Palette } from "../palettes"
 import { clamp, useStickyProgress } from "./scroll"
 
-export type CaseItem = { n: string; t: string; d: string; img: string; url: string; status: string; resp: string[]; res: string[]; stat: { n: string; l: string }; chips: string[] }
+export type CaseItem = { n: string; t: string; d: string; img: string; video?: string; url: string; status: string; resp: string[]; res: string[]; stat: { n: string; l: string }; chips: string[] }
 const GAP = 520
 const PERSPECTIVE = 900
 
