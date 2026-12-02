@@ -28,7 +28,7 @@ const vnoise = (x: number, y: number) => {
 }
 const mix3 = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 
-export function WormholeScene({ pal, cases, id, children, outro }: { pal: Palette; cases: CaseItem[]; id?: string; children: React.ReactNode; outro: string }) {
+export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }: { pal: Palette; cases: CaseItem[]; id?: string; children: React.ReactNode; outro: string; unit?: string }) {
   const FRAMES = cases.length * 4 + 3
   const TUNNEL_VH = (FRAMES + START) * 50
   const TOTAL_VH = HOLE_VH + TUNNEL_VH
@@ -61,7 +61,7 @@ export function WormholeScene({ pal, cases, id, children, outro }: { pal: Palett
       if (caseAt(i) && Math.abs(z) < GAP * 0.6) nearest = i / 4
     })
     if (hud.current) {
-      hud.current.textContent = pH < 0.45 ? "SUPERFÍCIE" : pH < 0.98 ? "CRUZANDO O HORIZONTE DE EVENTOS" : nearest ? `CASE ${String(nearest).padStart(2, "0")} / ${String(cases.length).padStart(2, "0")}` : "DENTRO DO TÚNEL"
+      hud.current.textContent = pH < 0.45 ? "SUPERFÍCIE" : pH < 0.98 ? "CRUZANDO O HORIZONTE DE EVENTOS" : nearest ? `${unit.toUpperCase()} ${String(nearest).padStart(2, "0")} / ${String(cases.length).padStart(2, "0")}` : "DENTRO DO TÚNEL"
     }
     if (overlay.current) {
       overlay.current.style.opacity = String(1 - smooth(0.04, 0.3, pH))
@@ -226,15 +226,15 @@ export function WormholeScene({ pal, cases, id, children, outro }: { pal: Palett
                 >
                   <span className="absolute left-5 top-4 opacity-70">{String(i).padStart(2, "0")}</span>
                   {c && (
-                    <a href={c.url} target="_blank" rel="noreferrer" className="flex h-full w-full flex-col gap-5 p-8 pt-12 normal-case tracking-normal md:flex-row md:items-center md:gap-10 md:p-12">
+                    <a href={c.url} {...(c.url.startsWith("#") ? {} : { target: "_blank", rel: "noreferrer" })} className="flex h-full w-full flex-col gap-5 p-8 pt-12 normal-case tracking-normal md:flex-row md:items-center md:gap-10 md:p-12">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={c.img} alt="" className="min-h-0 w-full rounded-sm object-cover object-top md:w-[52%]" style={{ border: `1px solid ${color}`, maxHeight: "62%" }} />
                       <span className="flex flex-col gap-3">
-                        <span className="font-mono text-xs uppercase tracking-[0.3em]">case {c.n} · {c.status}</span>
+                        <span className="font-mono text-xs uppercase tracking-[0.3em]">{unit} {c.n} · {c.status}</span>
                         <span className="text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.85]" style={{ fontFamily: "var(--font-bebas)", color: pal.fg }}>{c.t}</span>
                         <span className="max-w-md text-lg italic" style={{ fontFamily: "var(--font-literata)", color: pal.mute }}>{c.d}</span>
                         <span className="flex items-baseline gap-3"><span className="text-5xl leading-none" style={{ fontFamily: "var(--font-bebas)", color }}>{c.stat.n}</span><span className="max-w-[16rem] text-sm leading-tight" style={{ color: pal.fg }}>{c.stat.l}</span></span>
-                        <span className="font-mono text-xs uppercase tracking-[0.25em]" style={{ color: pal.a2 }}>abrir ao vivo ↗</span>
+                        <span className="font-mono text-xs uppercase tracking-[0.25em]" style={{ color: pal.a2 }}>{c.url.startsWith("#") ? "ver mais abaixo ↓" : c.url.includes("github") ? "ver no GitHub ↗" : "abrir ao vivo ↗"}</span>
                       </span>
                     </a>
                   )}

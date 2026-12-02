@@ -7,9 +7,9 @@
 import { useEffect, useRef } from "react"
 import type { Palette } from "../palettes"
 import { CASES } from "./sections"
-import { CasesProof, ContactScope, Counters, Method } from "./terrain-sections"
-import { Decisions, SystemSection, OwnProjects, Journey } from "./more-sections"
-import { Lenswall } from "./lenswall"
+import { CasesProof, ContactScope, Counters } from "./terrain-sections"
+import { Decisions, SystemSection } from "./more-sections"
+import { HoleTrigger } from "./egg"
 import { HeroSplit } from "./recruiter"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 
@@ -234,12 +234,9 @@ export function TerrainPage({ pal }: { pal: Palette }) {
       <Counters pal={pal} id="proof" />
       <CasesProof pal={pal} id="cases" />
       <Decisions pal={pal} id="decisions" />
-      <Method pal={pal} id="method" />
       <SystemSection pal={pal} id="system" />
-      <Lenswall pal={pal} id="lenswall" />
-      <OwnProjects pal={pal} id="projects" />
-      <Journey pal={pal} id="path" />
       <ContactScope pal={pal} id="contact" />
+      <HoleTrigger pal={pal} />
     </main>
   )
 }

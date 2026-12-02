@@ -150,10 +150,17 @@ export function SystemSection({ pal, id }: { pal: Palette; id?: string }) {
           </div>
         ))}
       </div>
+    </section>
+  )
+}
 
-      <Reveal><p className={`${mono} mt-20`} style={{ color: pal.a1 }}>o que eu construí em cima dele</p></Reveal>
+// ---------- the rest of the owner's builds (what the egg tunnel does not already show) ----------
+export function BuildsGallery({ pal, id }: { pal: Palette; id?: string }) {
+  return (
+    <section id={id} className="relative px-6 py-24 md:px-16" style={{ background: pal.bg, color: pal.fg }}>
+      <div className="absolute inset-x-0 top-0 h-px" style={{ background: pal.fg }} />
+      <Reveal><p className={`${mono} mt-0`} style={{ color: pal.a1 }}>o que eu construí em cima dele</p></Reveal>
       <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-6">
-        <Win pal={pal} label="Noir" sub="deck de temas · QML" span="col-span-2 md:col-span-3" delay={0}><AutoVideo src="/proto-visual/deck-ciclo.mp4" poster="/proto-visual/deck-ciclo-poster.jpg" /></Win>
         <Win pal={pal} label="Thema" sub="mesmo wallpaper, fundo claro ou escuro" span="col-span-2 md:col-span-3" delay={100}><AutoVideo src="/proto-visual/noir-variantes.mp4" poster="/proto-visual/noir-variantes-poster.jpg" /></Win>
         <Win pal={pal} label="Noir" sub="213 atalhos por tarefa" span="col-span-2 md:col-span-3" delay={0}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -163,12 +170,10 @@ export function SystemSection({ pal, id }: { pal: Palette; id?: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/proto-visual/anel-chat.jpg" alt="Anel flutuante de reunião com chat ao vivo sobre o wallpaper" loading="lazy" className="block w-full transition-transform duration-500 group-hover:scale-[1.03]" />
         </Win>
-        <Win pal={pal} label="matrix-rain" sub="terminal · Python" span="col-span-2" delay={0}><AutoVideo src="/proto-visual/mr-pulse.mp4" poster="/proto-visual/mr-pulse-poster.jpg" /></Win>
         <Win pal={pal} label="Huginn" sub="reuniões · dados fictícios" span="col-span-2" delay={100}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/proto-visual/huginn-det.jpg" alt="Huginn: resumo de uma reunião com decisões e ações" loading="lazy" className="block w-full transition-transform duration-500 group-hover:scale-[1.03]" />
         </Win>
-        <Win pal={pal} label="djscope" sub="Qt · áudio ao vivo" span="col-span-2" delay={200}><AutoVideo src="/proto-visual/djscope-clipe.mp4" poster="/proto-visual/djscope-clipe-poster.jpg" /></Win>
       </div>
     </section>
   )
