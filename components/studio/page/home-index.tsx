@@ -1,6 +1,8 @@
-// PROTOTYPE — the index under the eye. The home is the piece; this is the way out of it for whoever wants to evaluate
-// fast, and the map of the studio: selected work (each row is a portal to its case) and the four fronts. Counts come
-// from the content folders (content/laboratory, content/essays). Copy marked DRAFT waits for the owner's approval.
+// The part of the home under the eye. The eye is the piece; this is the profile, written in the register of the
+// owner's published LinkedIn "Sobre" (Isabela Schnorr's method: professional identity first, nominal voice, concrete
+// results, keywords, direction, contact). Every claim comes from the live LinkedIn text (2026-12-02), the résumé or
+// the case pages; no invented number. Order: profile → criteria (how decisions are made, each with a case as proof) →
+// results → skills → the studio's other fronts → direction. Copy marked DRAFT waits for the owner's approval.
 
 "use client"
 
@@ -9,43 +11,169 @@ import { CASES } from "./sections"
 import { Reveal } from "./reveal"
 import { CASE_META, GoLink, OTHER_FRONTS, PortalLink, SLUGS, display, label, localeOf, sans, useBase } from "./studio"
 
+const FACTS: [string, string][] = [
+  ["Atuação", "Aeon Tech, Pleno · Kaizen, sócio"],
+  ["Base", "Londrina, PR · remoto"],
+  ["Idiomas", "Português nativo · inglês (EF SET 72/100)"],
+  ["Formação", "ADS, UTFPR (em andamento)"],
+]
+
+// how decisions are made; each principle points at the case that proves it (case index, or -1 for stockrush)
+const CRITERIA: { t: string; d: string; proof: string; c: number }[] = [
+  { t: "Validação do problema", d: "Produto definido com o time e o PO antes da primeira linha de código.", proof: "Corta-aí: proposto e validado internamente, hoje em piloto com duas barbearias.", c: 0 },
+  { t: "Regra de negócio como contrato", d: "Regras que custam dinheiro viram teste automatizado.", proof: "Corta-aí: dupla reserva, multi-tenancy e prazo de cancelamento cobertos por testes e2e.", c: 0 },
+  { t: "Custo de operar, não só de construir", d: "Escolha de infraestrutura pelo custo de manter em produção.", proof: "Corta-aí: Evolution API self-hosted, mais barata que a API oficial da Meta, com transbordo humano.", c: 0 },
+  { t: "Decisão registrada", d: "Escolhas de arquitetura documentadas para quem chega depois.", proof: "Atrium: ADRs do acesso temporário, entrega contínua por GitLab CI até o Kubernetes.", c: 1 },
+  { t: "Prova sob concorrência", d: "Comportamento crítico demonstrado em teste, não em promessa.", proof: "stockrush: 200 compradores disputando 50 unidades, sem venda a mais.", c: -1 },
+]
+
+// one line of result per case, from the live LinkedIn "Sobre"
+const RESULTS = [
+  "Do zero à produção: agendamento por WhatsApp com chatbot de IA, painéis por plano e cobrança Pix à prova de duplicidade. Primeiros clientes em operação.",
+  "Autoatendimento por WhatsApp, do cadastro à liberação do acesso por reconhecimento facial. Deploy em Kubernetes; time no Brasil, Espanha e México, em inglês.",
+  "Front-end de uma rede social de feedback sobre faixas musicais: player, tags, votos e perfis. Landing page e testes automatizados.",
+]
+const STOCKRUSH = {
+  t: "STOCKRUSH", href: "https://github.com/Serg-Ale/stockrush", tags: ["Back-end · Java", "código aberto"],
+  r: "Pedidos e pagamentos em Java 25, Spring Boot e Angular, com outbox transacional e fila de falhas. Testes com 200 compradores disputando 50 unidades, sem venda a mais.",
+}
+
+const SKILLS: [string, string[]][] = [
+  ["Front-end", ["TypeScript", "JavaScript", "React", "Next.js", "Angular", "HTML e CSS"]],
+  ["Back-end", ["Node.js", "NestJS", "Java", "Spring Boot", "APIs REST", "Microsserviços", "RabbitMQ"]],
+  ["Dados e infraestrutura", ["PostgreSQL", "SQL", "Redis", "Docker", "Kubernetes", "CI/CD", "Terraform", "AWS"]],
+  ["Qualidade e IA", ["Testes automatizados", "Observabilidade", "n8n", "Claude Code e agentes", "Scrum", "Clean Code e SOLID"]],
+]
+
+const row = (pal: Palette) => ({ borderTop: `1px solid ${pal.fg}26` })
+
 export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
   const base = useBase()
-  const fronts = [
-    { k: "Engenharia", n: "3 casos", d: "Produtos em produção: SaaS para barbearias, acesso facial, plataforma de áudio.", href: `${base}/casos/${SLUGS[0]}` },
-    ...OTHER_FRONTS(localeOf(base)),
-  ]
+  const fronts = OTHER_FRONTS(localeOf(base))
   return (
     <section id={id} className="relative px-5 py-24 md:px-12 md:py-32" style={{ background: pal.bg, color: pal.fg, borderTop: `1px solid ${pal.fg}1f` }}>
-      <Reveal>
-        <p className={label} style={{ color: pal.a2 }}>Trabalho selecionado</p>
+      {/* ---------- profile: identity first ---------- */}
+      <div className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-20">
+        <Reveal>
+          <p className={label} style={{ color: pal.a2 }}>Perfil</p>
+          <h2 className="mt-3 max-w-5xl text-[clamp(2.8rem,6.4vw,6.2rem)] leading-[0.86]" style={display}>
+            Full stack pleno, do produto <span style={{ color: pal.a1 }}>à infraestrutura.</span>
+          </h2>
+          <p className="mt-8 max-w-3xl text-[clamp(1.1rem,1.6vw,1.4rem)] leading-relaxed" style={sans}>
+            Desenvolvedor Full Stack Pleno com mais de 4 anos em produtos web nos setores de SaaS, varejo, controle de
+            acesso e plataformas de áudio. Responsável técnico por produtos do zero à produção, do front-end à
+            infraestrutura, com foco em confiabilidade.
+          </p>
+          <p className="mt-5 max-w-3xl text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
+            Experiência em automação de atendimento, integração com WhatsApp, pagamentos e sistemas orientados a eventos,
+            com desenvolvimento assistido por IA: especificação, testes primeiro e revisão.
+          </p>
+        </Reveal>
+        <Reveal delay={120}>
+          <dl className="lg:mt-9" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
+            {FACTS.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 py-3.5" style={row(pal)}>
+                <dt className={label} style={{ color: pal.mute }}>{k}</dt>
+                <dd className="text-[15px] leading-snug" style={sans}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </div>
+
+      {/* ---------- criteria: the critical reading, each with its proof ---------- */}
+      <Reveal className="mt-28 md:mt-36">
+        <p className={label} style={{ color: pal.a2 }}>Critério</p>
+        {/* DRAFT */}
+        <h2 className="mt-3 max-w-4xl text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.86]" style={display}>Como as decisões são tomadas.</h2>
+        <p className="mt-5 max-w-2xl text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
+          Leitura do produto inteiro antes de escolher a solução: o problema, a regra de negócio, o custo de operar e o
+          que precisa ser provado. Cada critério abaixo tem um caso como evidência.
+        </p>
+      </Reveal>
+      <ol className="mt-10" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
+        {CRITERIA.map((k, i) => {
+          const tag = k.c < 0 ? "stockrush" : CASES[k.c].t
+          return (
+            <li key={k.t} style={row(pal)}><Reveal delay={i * 60}>
+              <div className="grid gap-3 py-7 md:grid-cols-[4rem_1fr_1fr] md:gap-8 md:py-8">
+                <span className={label} style={{ color: pal.a1 }}>{String(i + 1).padStart(2, "0")}</span>
+                <span>
+                  <span className="block text-[clamp(1.7rem,2.6vw,2.4rem)] leading-none" style={display}>{k.t}</span>
+                  <span className="mt-2 block text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{k.d}</span>
+                </span>
+                <span className="text-[15px] leading-snug md:pt-1" style={sans}>
+                  <span className={`${label} mb-1.5 block`} style={{ color: pal.a2 }}>Evidência · {tag}</span>
+                  {k.proof.replace(/^[^:]+:\s*(.)/, (_, c: string) => c.toUpperCase())}
+                </span>
+              </div>
+            </Reveal></li>
+          )
+        })}
+      </ol>
+
+      {/* ---------- results ---------- */}
+      <Reveal className="mt-28 md:mt-36">
+        <p className={label} style={{ color: pal.a2 }}>Resultados e entregas</p>
       </Reveal>
       <ol className="mt-8" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
         {CASES.map((c, i) => (
-          <li key={c.n} style={{ borderTop: `1px solid ${pal.fg}26` }}>
+          <li key={c.n} style={row(pal)}>
             <PortalLink pal={pal} href={`${base}/casos/${SLUGS[i]}`} title={c.t} kicker={`Caso ${c.n} / 03`}
-              className="group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_18rem_2rem] md:gap-6 md:py-8">
+              className="group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_16rem_2rem] md:gap-6 md:py-8">
               <span className={label} style={{ color: pal.mute }}>{c.n}</span>
               <span>
                 <span className="block text-[clamp(2.8rem,7vw,6rem)] leading-[0.84] transition-transform duration-500 group-hover:translate-x-2" style={display}>{c.t}</span>
-                <span className="mt-2 block max-w-xl text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{c.d}</span>
+                <span className="mt-3 block max-w-2xl text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{RESULTS[i]}</span>
               </span>
               <span className={`${label} leading-loose`} style={{ color: pal.a2 }}>{CASE_META[i].fronts.join(" · ")}<br /><span style={{ color: pal.mute }}>{c.status}</span></span>
               <span aria-hidden className="hidden text-2xl transition-transform duration-500 group-hover:translate-x-1 md:block" style={{ color: pal.a1 }}>→</span>
             </PortalLink>
           </li>
         ))}
+        <li style={row(pal)}>
+          <a href={STOCKRUSH.href} target="_blank" rel="noreferrer"
+            className="group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_16rem_2rem] md:gap-6 md:py-8">
+            <span className={label} style={{ color: pal.mute }}>04</span>
+            <span>
+              <span className="block text-[clamp(2.8rem,7vw,6rem)] leading-[0.84] transition-transform duration-500 group-hover:translate-x-2" style={display}>{STOCKRUSH.t}</span>
+              <span className="mt-3 block max-w-2xl text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{STOCKRUSH.r}</span>
+            </span>
+            <span className={`${label} leading-loose`} style={{ color: pal.a2 }}>{STOCKRUSH.tags[0]}<br /><span style={{ color: pal.mute }}>{STOCKRUSH.tags[1]} · GitHub</span></span>
+            <span aria-hidden className="hidden text-2xl transition-transform duration-500 group-hover:-translate-y-1 md:block" style={{ color: pal.a1 }}>↗</span>
+          </a>
+        </li>
       </ol>
 
-      <Reveal className="mt-24">
-        <p className={label} style={{ color: pal.a2 }}>Frentes do estúdio</p>
+      {/* ---------- skills ---------- */}
+      <Reveal className="mt-28 md:mt-36">
+        <p className={label} style={{ color: pal.a2 }}>Competências</p>
+      </Reveal>
+      <div className="mt-8 grid grid-cols-2 gap-px lg:grid-cols-4" style={{ background: `${pal.fg}1f` }}>
+        {SKILLS.map(([g, items], i) => (
+          <Reveal key={g} delay={i * 70} style={{ background: pal.bg }} className="p-4 sm:p-6 md:p-7">
+            <p className={label} style={{ color: pal.mute }}>{g}</p>
+            <ul className="mt-4 space-y-1.5">
+              {items.map((s) => <li key={s} className="text-[clamp(1.35rem,1.8vw,1.7rem)] leading-tight" style={display}>{s}</li>)}
+            </ul>
+          </Reveal>
+        ))}
+      </div>
+
+      {/* ---------- the studio's other fronts: the profile beyond the product ---------- */}
+      <Reveal className="mt-28 md:mt-36">
+        <p className={label} style={{ color: pal.a2 }}>Além do produto</p>
         {/* DRAFT */}
-        <h2 className="mt-3 max-w-4xl text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.86]" style={display}>ENGENHARIA É UMA DAS FRENTES.</h2>
+        <h2 className="mt-3 max-w-4xl text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.86]" style={display}>A mesma análise, outros assuntos.</h2>
+        <p className="mt-5 max-w-2xl text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
+          Escrita técnica, ensaios e música fazem parte do estúdio. São o mesmo exercício de entender como algo
+          funciona por dentro e explicar de forma direta.
+        </p>
       </Reveal>
       <div className="mt-10 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: `${pal.fg}1f` }}>
         {fronts.map((f, i) => (
           <Reveal key={f.k} delay={i * 80} style={{ background: pal.bg }}>
-            <GoLink pal={pal} href={f.href} title={f.k.toUpperCase()} kicker={f.n} className="group flex h-full min-h-[15rem] flex-col justify-between p-6 md:p-7">
+            <GoLink pal={pal} href={f.href} title={f.k.toUpperCase()} kicker={f.n} className="group flex h-full sm:min-h-[14rem] flex-col justify-between gap-6 p-6 md:p-7">
               <span className={label} style={{ color: pal.mute }}>{f.n}</span>
               <span>
                 <span className="block text-[clamp(2.2rem,3.4vw,3.2rem)] leading-none transition-transform duration-500 group-hover:translate-x-1" style={display}>{f.k.toUpperCase()} <span style={{ color: pal.a1 }}>→</span></span>
@@ -54,8 +182,26 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
             </GoLink>
           </Reveal>
         ))}
+        <Reveal delay={fronts.length * 80} style={{ background: pal.bg }} className="flex sm:min-h-[14rem] flex-col justify-between gap-6 p-6 md:p-7">
+          <span className={label} style={{ color: pal.mute }}>UTFPR · Aeon Tech</span>
+          <span>
+            <span className="block text-[clamp(2.2rem,3.4vw,3.2rem)] leading-none" style={display}>LIDERANÇA</span>
+            <span className="mt-3 block text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>
+              Presidência do DCE (2022–2023) e do diretório de computação (2021–2022). Mentoria técnica de um estagiário, com PDI e 1:1.
+            </span>
+          </span>
+        </Reveal>
       </div>
-      <GoLink pal={pal} href={`${base}/estudio`} title="ESTÚDIO" kicker="Como o trabalho acontece" className={`${label} mt-10 inline-block underline decoration-1 underline-offset-4`} style={{ color: pal.fg }}>Estúdio: como o trabalho acontece, ferramentas e currículo →</GoLink>
+
+      {/* ---------- direction ---------- */}
+      <Reveal className="mt-20 flex flex-wrap items-end justify-between gap-6 pt-8" style={row(pal)}>
+        <p className="max-w-2xl text-[clamp(1.1rem,1.6vw,1.4rem)] leading-relaxed" style={sans}>
+          Aberto a conexões e conversas sobre desenvolvimento de produtos web, automação e IA aplicada.
+        </p>
+        <GoLink pal={pal} href={`${base}/estudio`} title="ESTÚDIO" kicker="Como o trabalho acontece" className={`${label} underline decoration-1 underline-offset-4`} style={{ color: pal.fg }}>
+          Estúdio: método, ferramentas e currículo →
+        </GoLink>
+      </Reveal>
     </section>
   )
 }
