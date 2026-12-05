@@ -203,40 +203,40 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
       <ol className="mt-8" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
         {CASES.map((c, i) => (
           <li key={c.n} style={row(pal)}>
-            <PortalLink pal={pal} href={`${base}/casos/${SLUGS[i]}`} title={c.t} kicker={`${en ? "Case" : "Caso"} ${c.n} / 03`}
-              className="group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_16rem_2rem] md:gap-6 md:py-8">
+            <PortalLink pal={pal} href={`${base}/casos/${SLUGS[i]}`} title={c.t} kicker={`${en ? "Case" : "Caso"} ${c.n} / 03`} cursor={en ? "see case" : "ver caso"}
+              className="s-row group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_16rem_2rem] md:gap-6 md:py-8">
               <span className={label} style={{ color: pal.mute }}>{c.n}</span>
               <span>
                 <span className="block text-[clamp(2.8rem,7vw,6rem)] leading-[0.84] transition-transform duration-500 group-hover:translate-x-2" style={display}>{c.t}</span>
                 <span className="mt-3 block max-w-2xl text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{RESULTS[i]}</span>
               </span>
               <span className={`${label} leading-loose`} style={{ color: pal.a2 }}>{META[i].fronts.join(" · ")}<br /><span style={{ color: pal.mute }}>{c.status}</span></span>
-              <span aria-hidden className="hidden text-2xl transition-transform duration-500 group-hover:translate-x-1 md:block" style={{ color: pal.a1 }}>→</span>
+              <span aria-hidden className="s-arrow absolute right-0 top-6 text-2xl md:static">→</span>
             </PortalLink>
           </li>
         ))}
         <li style={row(pal)}>
-          <a href={STOCKRUSH.href} target="_blank" rel="noreferrer"
-            className="group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_16rem_2rem] md:gap-6 md:py-8">
+          <a href={STOCKRUSH.href} target="_blank" rel="noreferrer" data-cursor={en ? "github ↗" : "github ↗"}
+            className="s-row group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_16rem_2rem] md:gap-6 md:py-8">
             <span className={label} style={{ color: pal.mute }}>04</span>
             <span>
               <span className="block text-[clamp(2.8rem,7vw,6rem)] leading-[0.84] transition-transform duration-500 group-hover:translate-x-2" style={display}>{STOCKRUSH.t}</span>
               <span className="mt-3 block max-w-2xl text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{STOCKRUSH.r}</span>
             </span>
             <span className={`${label} leading-loose`} style={{ color: pal.a2 }}>{STOCKRUSH.tags[0]}<br /><span style={{ color: pal.mute }}>{STOCKRUSH.tags[1]} · GitHub</span></span>
-            <span aria-hidden className="hidden text-2xl transition-transform duration-500 group-hover:-translate-y-1 md:block" style={{ color: pal.a1 }}>↗</span>
+            <span aria-hidden className="s-arrow s-out absolute right-0 top-6 text-2xl md:static">↗</span>
           </a>
         </li>
         <li style={row(pal)}>
           <a href={FRENTE.href} target="_blank" rel="noreferrer"
-            className="group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_16rem_2rem] md:gap-6 md:py-8">
+            className="s-row group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_16rem_2rem] md:gap-6 md:py-8">
             <span className={label} style={{ color: pal.mute }}>05</span>
             <span>
               <span className="block text-[clamp(2.8rem,7vw,6rem)] leading-[0.84] transition-transform duration-500 group-hover:translate-x-2" style={display}>{FRENTE.t}</span>
               <span className="mt-3 block max-w-2xl text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{FRENTE.r}</span>
             </span>
             <span className={`${label} leading-loose`} style={{ color: pal.a2 }}>{FRENTE.tags[0]}<br /><span style={{ color: pal.mute }}>{FRENTE.tags[1]}</span></span>
-            <span aria-hidden className="hidden text-2xl transition-transform duration-500 group-hover:-translate-y-1 md:block" style={{ color: pal.a1 }}>↗</span>
+            <span aria-hidden className="s-arrow s-out absolute right-0 top-6 text-2xl md:static">↗</span>
           </a>
         </li>
       </ol>
@@ -271,10 +271,10 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
       <div className="mt-20 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: `${pal.fg}1f` }}>
         {fronts.map((f, i) => (
           <Reveal key={f.k} delay={i * 80} style={{ background: pal.bg }}>
-            <GoLink pal={pal} href={f.href} title={f.k.toUpperCase()} kicker={f.n} className="group flex h-full sm:min-h-[14rem] flex-col justify-between gap-6 p-6 md:p-7">
+            <GoLink pal={pal} href={f.href} title={f.k.toUpperCase()} kicker={f.n} className="s-row s-tile group flex h-full sm:min-h-[14rem] flex-col justify-between gap-6 p-6 md:p-7">
               <span className={label} style={{ color: pal.mute }}>{f.n}</span>
               <span>
-                <span className="block text-[clamp(2.2rem,3.4vw,3.2rem)] leading-none transition-transform duration-500 group-hover:translate-x-1" style={display}>{f.k.toUpperCase()} <span style={{ color: pal.a1 }}>→</span></span>
+                <span className="block text-[clamp(2.2rem,3.4vw,3.2rem)] leading-none " style={display}>{f.k.toUpperCase()} <span className="s-arrow">→</span></span>
                 <span className="mt-3 block text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{f.d}</span>
               </span>
             </GoLink>
@@ -298,7 +298,7 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
         <p className="max-w-2xl text-[clamp(1.1rem,1.6vw,1.4rem)] leading-relaxed" style={sans}>
           {en ? "If your product needs someone who delivers end to end, let’s talk." : "Se o seu produto precisa de alguém que entregue de ponta a ponta, vamos conversar."}
         </p>
-        <GoLink pal={pal} href={`${base}/estudio`} title={en ? "STUDIO" : "ESTÚDIO"} kicker={en ? "How the work happens" : "Como o trabalho acontece"} className={`${label} underline decoration-1 underline-offset-4`} style={{ color: pal.fg }}>
+        <GoLink pal={pal} href={`${base}/estudio`} title={en ? "STUDIO" : "ESTÚDIO"} kicker={en ? "How the work happens" : "Como o trabalho acontece"} className={`${label} s-link`} style={{ color: pal.fg }}>
           {en ? "Studio: method, tools and résumé →" : "Estúdio: método, ferramentas e currículo →"}
         </GoLink>
       </Reveal>

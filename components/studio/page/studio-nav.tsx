@@ -35,8 +35,8 @@ function LangSwitch({ pal, className, onCovered }: { pal: Palette; className?: s
   const en = langOf(base) === "en"
   const to = (en ? "/pt-BR" : "/en") + (path.replace(/^\/(en|pt-BR)(?=\/|$)/, "") || "")
   return (
-    <GoLink pal={pal} href={to} title={en ? "PORTUGUÊS" : "ENGLISH"} kicker={en ? "Idioma" : "Language"} onCovered={onCovered}
-      className={`${label} ${className ?? ""}`} style={{ color: pal.fg }}>
+    <GoLink pal={pal} href={to} title={en ? "PORTUGUÊS" : "ENGLISH"} kicker={en ? "Idioma" : "Language"} onCovered={onCovered} cursor={en ? "português" : "english"}
+      className={`${label} s-nav ${className ?? ""}`} style={{ color: pal.fg }}>
       <span aria-hidden>{en ? "PT" : "EN"}</span><span className="sr-only">{en ? "Ver em português" : "View in English"}</span>
     </GoLink>
   )
@@ -64,13 +64,13 @@ export function StudioNav({ pal, current, home = false }: { pal: Palette; curren
     e.preventDefault()
     document.getElementById(home ? "contact" : "contato")?.scrollIntoView({ behavior: "smooth" })
   }
-  const item = "transition-opacity duration-300 hover:opacity-100"
+  const item = "s-nav transition-opacity duration-300 hover:opacity-100"
   const on = (k: string) => ({ opacity: current === k ? 1 : 0.62, textDecoration: current === k ? "underline" : "none", textUnderlineOffset: 6 })
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-[70] flex h-14 items-center justify-between gap-4 px-5 transition-[border-color] duration-500 md:px-12"
         style={{ background: solid ? `${pal.bg}e0` : `linear-gradient(to bottom, ${pal.bg} 0%, ${pal.bg}b3 60%, transparent 100%)`, backdropFilter: solid ? "blur(10px)" : "none", borderBottom: `1px solid ${solid ? `${pal.fg}1f` : "transparent"}`, color: pal.fg }}>
-        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} className="shrink-0 text-xl leading-none transition-opacity duration-500" style={{ ...display, opacity: home && !solid ? 0 : 1, pointerEvents: home && !solid ? "none" : "auto" }}>SÉRGIO ALEXANDRE</GoLink>
+        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} cursor={en ? "home" : "início"} className="shrink-0 text-xl leading-none transition-opacity duration-500" style={{ ...display, opacity: home && !solid ? 0 : 1, pointerEvents: home && !solid ? "none" : "auto" }}>SÉRGIO ALEXANDRE</GoLink>
         <nav aria-label={en ? "Main" : "Principal"} className="hidden items-center gap-6 lg:flex">
           {home
             ? <a href="#index" onClick={toWork} className={`${label} ${item}`} style={on("trabalho")}>{en ? "Work" : "Trabalho"}</a>
@@ -83,11 +83,11 @@ export function StudioNav({ pal, current, home = false }: { pal: Palette; curren
         </nav>
         <div className="flex shrink-0 items-center gap-3">
           <LangSwitch pal={pal} className="hidden px-2 py-2 opacity-70 transition-opacity hover:opacity-100 sm:inline-block" />
-          <button onClick={() => setOpen(true)} aria-expanded={open} aria-controls="studio-menu" className={`${label} group flex items-center gap-2.5 px-2 py-2`} style={{ color: pal.fg }}>
+          <button onClick={() => setOpen(true)} aria-expanded={open} aria-controls="studio-menu" data-cursor="menu" className={`${label} group flex items-center gap-2.5 px-2 py-2`} style={{ color: pal.fg }}>
             <span aria-hidden className="flex w-5 flex-col gap-[5px]"><i className="block h-px w-full transition-transform duration-300 group-hover:translate-x-0.5" style={{ background: pal.fg }} /><i className="block h-px w-3/5 transition-[width] duration-300 group-hover:w-full" style={{ background: pal.fg }} /></span>
             Menu
           </button>
-          <a href="#contato" onClick={toContact} className={`${label} hidden px-4 py-2 font-bold sm:inline-block`} style={{ background: pal.a1, color: pal.bg }}>{en ? "Get in touch" : "Falar comigo"}</a>
+          <a href="#contato" onClick={toContact} data-cursor={en ? "contact ↓" : "contato ↓"} className={`${label} s-btn hidden px-4 py-2 font-bold sm:inline-block`} style={{ color: pal.bg }}>{en ? "Get in touch" : "Falar comigo"}</a>
         </div>
       </header>
       <StudioMenu pal={pal} open={open} onClose={() => setOpen(false)} current={current} />
@@ -128,7 +128,7 @@ function StudioMenu({ pal, open, onClose, current }: { pal: Palette; open: boole
   })
   const row = (it: Item, i: number) => (
     <li key={it.k} style={stagger(i)} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)}>
-      <GoLink pal={pal} href={it.href} title={it.title} kicker={it.kicker} onCovered={onClose}
+      <GoLink pal={pal} href={it.href} title={it.title} kicker={it.kicker} onCovered={onClose} cursor={it.big && it.num !== "—" ? (en ? "see case" : "ver caso") : undefined}
         className={`group flex py-1.5 md:py-1 ${it.big ? "items-baseline gap-4" : "flex-col-reverse gap-1"}`} style={{ color: pal.fg }}>
         <span className={`${label} shrink-0 ${it.big ? "w-14" : "w-auto"}`} style={{ color: hover === i ? pal.a1 : pal.mute }}>{it.num}</span>
         <span className={`${it.big ? "text-[clamp(2.6rem,6.4vw,5.6rem)]" : "text-[clamp(1.9rem,3.6vw,3rem)]"} leading-[0.9] transition-transform duration-500 group-hover:translate-x-2`}
@@ -151,7 +151,7 @@ function StudioMenu({ pal, open, onClose, current }: { pal: Palette; open: boole
         <span className="text-xl leading-none" style={display}>SÉRGIO ALEXANDRE</span>
         <span className="flex items-center gap-2">
           <LangSwitch pal={pal} onCovered={onClose} className="px-2 py-2" />
-          <button ref={closeBtn} onClick={onClose} className={`${label} px-2 py-2`} style={{ color: pal.fg }}>{en ? "Close ✕" : "Fechar ✕"}</button>
+          <button ref={closeBtn} onClick={onClose} data-cursor={en ? "close" : "fechar"} className={`${label} s-nav px-2 py-2`} style={{ color: pal.fg }}>{en ? "Close ✕" : "Fechar ✕"}</button>
         </span>
       </div>
       <div className="relative grid gap-10 px-5 pb-12 pt-8 md:px-12 lg:grid-cols-12 lg:pt-12">

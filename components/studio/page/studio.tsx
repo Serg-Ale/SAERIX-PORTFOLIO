@@ -209,10 +209,10 @@ export function useArrived() {
 }
 
 // a link that changes page through the scan line; portal = grow from the link itself (for big, image-like links)
-export function GoLink({ pal, href, title, kicker, portal, className, style, children, onCovered }: { pal: Palette; href: string; title: string; kicker?: string; portal?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode; onCovered?: () => void }) {
+export function GoLink({ pal, href, title, kicker, portal, className, style, children, onCovered, cursor }: { pal: Palette; href: string; title: string; kicker?: string; portal?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode; onCovered?: () => void; cursor?: string }) {
   const go = useGo(pal)
   return (
-    <a href={href} className={className} style={style} data-go=""
+    <a href={href} className={className} style={style} data-go="" data-cursor={cursor}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
         e.preventDefault()
@@ -238,14 +238,14 @@ export function StudioFooter({ pal }: { pal: Palette }) {
       <div className="mt-8 flex flex-wrap gap-3">
         {LINKS.map((l, i) => (
           <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
-            className={`${label} px-5 py-3 transition-transform hover:-translate-y-0.5`}
-            style={i === 0 ? { background: pal.a1, color: pal.bg } : { border: `1px solid ${pal.fg}`, color: pal.fg }}>{l.label} ↗</a>
+            className={`${label} px-5 py-3 ${i === 0 ? "s-btn" : "s-ghost"}`}
+            style={i === 0 ? { color: pal.bg } : { border: `1px solid ${pal.fg}`, color: pal.fg }}>{l.label} ↗</a>
         ))}
-        <a href={en ? "/cv-en.pdf" : "/cv-pt-br.pdf"} className={`${label} px-5 py-3`} style={{ border: `1px solid ${pal.fg}55`, color: pal.fg }}>{en ? "Résumé PDF ↓" : "Currículo PDF ↓"}</a>
+        <a href={en ? "/cv-en.pdf" : "/cv-pt-br.pdf"} className={`${label} s-ghost px-5 py-3`} style={{ border: `1px solid ${pal.fg}55`, color: pal.fg }}>{en ? "Résumé PDF ↓" : "Currículo PDF ↓"}</a>
       </div>
       <div className={`${label} mt-16 flex flex-wrap items-center justify-between gap-3 pt-4 pr-16`} style={{ color: pal.mute, borderTop: `1px solid ${pal.fg}1f` }}>
         <span>© 2026 Sérgio Alexandre</span>
-        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} className="underline underline-offset-4">{en ? "Back to the start" : "Voltar ao início"}</GoLink>
+        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} className="s-link">{en ? "Back to the start" : "Voltar ao início"}</GoLink>
       </div>
     </footer>
   )

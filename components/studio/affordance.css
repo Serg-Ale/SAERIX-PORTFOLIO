@@ -1,0 +1,51 @@
+/* What can be clicked, and what happens if you do. One vocabulary for the whole studio, in the palette's colours
+   (usePalette writes --pal-* on <html>). Only transform and opacity move; colours swap without a transition.
+   Touch has no hover, so arrows and underlines stay visible there; keyboard focus is always drawn. */
+:root { --pal-bg: #07070a; --pal-fg: #ededed; --pal-mute: #8a8a8a; --pal-a1: #ff6b35; --pal-a2: #2ec4b6; }
+
+/* keyboard focus, everywhere */
+:where(a, button, [role="tab"], summary, [tabindex]):focus-visible { outline: 2px solid var(--pal-a1); outline-offset: 3px; }
+
+/* text links: a visible underline at rest, the accent on hover */
+.s-link { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+.s-link:hover { color: var(--pal-a1) !important; text-decoration-color: var(--pal-a1); text-decoration-thickness: 2px; }
+
+/* filled button: an offset block appears behind it, the button lifts toward it */
+.s-btn { position: relative; isolation: isolate; background: transparent !important; transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.s-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--pal-a1); }
+.s-btn::after { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--pal-fg); opacity: 0; transform: translate(0, 0); transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+.s-btn:hover { transform: translate(-3px, -3px); }
+.s-btn:hover::after { opacity: 1; transform: translate(6px, 6px); }
+.s-btn:active { transform: translate(0, 0); }
+.s-btn:active::after { transform: translate(3px, 3px); }
+
+/* outline button: it fills from the left */
+.s-ghost { position: relative; isolation: isolate; overflow: hidden; }
+.s-ghost::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--pal-fg); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.76,0,.24,1); }
+.s-ghost:hover::before { transform: scaleX(1); }
+.s-ghost:hover { color: var(--pal-bg) !important; }
+
+/* rows and tiles that lead somewhere: a wash and an accent bar on the leading edge; the arrow travels */
+.s-row { position: relative; isolation: isolate; }
+.s-row::before { content: ""; position: absolute; inset: 0 -1.25rem; z-index: -1; background: color-mix(in srgb, var(--pal-fg) 6%, transparent); opacity: 0; transition: opacity .3s; }
+.s-row::after { content: ""; position: absolute; left: -1.25rem; top: 0; bottom: 0; width: 3px; background: var(--pal-a1); transform: scaleY(0); transform-origin: top; transition: transform .4s cubic-bezier(.76,0,.24,1); }
+.s-row:hover::before { opacity: 1; }
+.s-row:hover::after { transform: scaleY(1); }
+.s-tile::before { inset: 0; }
+.s-tile::after { left: 0; }
+.s-row .s-arrow { display: inline-block; color: var(--pal-a1); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.s-row:hover .s-arrow { transform: translateX(8px); }
+.s-row:hover .s-arrow.s-out { transform: translate(5px, -5px); }
+
+/* nav items: an underline that slides in */
+.s-nav { position: relative; }
+.s-nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--pal-a1); transform: scaleX(0); transform-origin: right; transition: transform .3s cubic-bezier(.76,0,.24,1); }
+.s-nav:hover { opacity: 1 !important; }
+.s-nav:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* tabs and chips you can pick */
+.s-pick:hover { border-color: var(--pal-a1) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s-btn, .s-btn::after, .s-ghost::before, .s-row::after, .s-row .s-arrow, .s-nav::after { transition: none; }
+}

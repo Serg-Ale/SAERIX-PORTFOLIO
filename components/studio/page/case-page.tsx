@@ -93,7 +93,7 @@ function Sheet({ pal, i }: { pal: Palette; i: number }) {
         <dt className={label} style={{ color: pal.a2 }}>{en ? "In numbers" : "Em números"}</dt>
         <dd className="mt-1 flex items-baseline gap-3"><span className="text-5xl leading-none" style={{ ...display, color: pal.a1 }}>{c.stat.n}</span><span className="text-[14px] leading-snug" style={{ ...sans, color: pal.mute }}>{c.stat.l}</span></dd>
       </div>
-      <a href={c.url} target="_blank" rel="noreferrer" className={`${label} mt-2 inline-block self-start px-5 py-3`} style={{ background: pal.a1, color: pal.bg }}>{en ? "Open it live ↗" : "Abrir ao vivo ↗"}</a>
+      <a href={c.url} target="_blank" rel="noreferrer" className={`${label} s-btn mt-2 inline-block self-start px-5 py-3`} style={{ color: pal.bg }}>{en ? "Open it live ↗" : "Abrir ao vivo ↗"}</a>
     </dl>
   )
 }
@@ -143,8 +143,8 @@ export function CasePage({ pal, slug }: { pal: Palette; slug: string }) {
 
       {/* the next case is a door, like the portals on the home page */}
       <section id="proximo" className="px-5 pb-8 md:px-12">
-        <PortalLink pal={pal} href={`${base}/casos/${SLUGS[n]}`} title={CASES[n].t} kicker={`${en ? "Case" : "Caso"} ${CASES[n].n} / 03`}
-          className="group relative block overflow-hidden" style={{ border: `1px solid ${pal.fg}33` }}>
+        <PortalLink pal={pal} href={`${base}/casos/${SLUGS[n]}`} title={CASES[n].t} kicker={`${en ? "Case" : "Caso"} ${CASES[n].n} / 03`} cursor={en ? "next case" : "próximo caso"}
+          className="s-row s-tile group relative block overflow-hidden" style={{ border: `1px solid ${pal.fg}33` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={CASES[n].img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20 transition-[opacity,transform] duration-700 group-hover:scale-[1.03] group-hover:opacity-45" />
           <div className="relative flex min-h-[46vh] flex-col justify-end p-6 md:p-10" style={{ background: `linear-gradient(to top, ${pal.bg}, transparent)` }}>

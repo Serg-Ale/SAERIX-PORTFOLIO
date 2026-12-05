@@ -216,7 +216,7 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true, 
 
       {/* numbered decisions */}
       {markers && arch.markers?.map((m) => (
-        <g key={m.n} onClick={() => onMarker?.(m.n)} style={{ cursor: onMarker ? "pointer" : undefined }}>
+        <g key={m.n} onClick={() => onMarker?.(m.n)} data-cursor={onMarker ? (en ? "read" : "ler") : undefined} style={{ cursor: onMarker ? "pointer" : undefined }}>
           <circle cx={m.x} cy={m.y} r={active === m.n ? 12 : 10} fill={active === m.n ? pal.a1 : pal.bg} stroke={pal.a1} strokeWidth="1.5" />
           <text x={m.x} y={m.y + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={active === m.n ? pal.bg : pal.a1}>{m.n}</text>
         </g>

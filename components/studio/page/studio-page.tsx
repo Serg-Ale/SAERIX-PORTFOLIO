@@ -75,7 +75,7 @@ export function StudioPage({ pal }: { pal: Palette }) {
               <p className="text-[clamp(2rem,3.4vw,3rem)] leading-none" style={display}>{f.t.toUpperCase()}</p>
               <p className="mt-3 max-w-md text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>{f.d}</p>
               <p className={`${label} mt-5 flex flex-wrap gap-x-4 gap-y-2`}>
-                {f.cases.map((ci) => <GoLink key={ci} pal={pal} href={`${base}/casos/${SLUGS[ci]}`} title={CASES[ci].t} kicker={`${en ? "Case" : "Caso"} ${CASES[ci].n} / 03`} className="underline underline-offset-4" style={{ color: pal.fg }}>{CASES[ci].t} →</GoLink>)}
+                {f.cases.map((ci) => <GoLink key={ci} pal={pal} href={`${base}/casos/${SLUGS[ci]}`} title={CASES[ci].t} kicker={`${en ? "Case" : "Caso"} ${CASES[ci].n} / 03`} cursor={en ? "see case" : "ver caso"} className="s-link" style={{ color: pal.fg }}>{CASES[ci].t} →</GoLink>)}
               </p>
             </div>
           ))}
@@ -83,7 +83,7 @@ export function StudioPage({ pal }: { pal: Palette }) {
         <p className="mt-8 max-w-2xl text-[15px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
           {en ? "Outside engineering, the studio also writes and plays:" : "Fora da engenharia, o estúdio também escreve e toca:"}{" "}
           {OTHER_FRONTS(localeOf(base)).map((o, i, arr) => (
-            <span key={o.k}><GoLink pal={pal} href={o.href} title={o.k.toUpperCase()} kicker={o.n} className="underline underline-offset-4" style={{ color: pal.fg }}>{o.k}</GoLink>{i < arr.length - 2 ? ", " : i === arr.length - 2 ? (en ? " and " : " e ") : "."}</span>
+            <span key={o.k}><GoLink pal={pal} href={o.href} title={o.k.toUpperCase()} kicker={o.n} className="s-link" style={{ color: pal.fg }}>{o.k}</GoLink>{i < arr.length - 2 ? ", " : i === arr.length - 2 ? (en ? " and " : " e ") : "."}</span>
           ))}
         </p>
       </section>

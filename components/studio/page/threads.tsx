@@ -87,7 +87,7 @@ export function Threads({ pal }: { pal: Palette }) {
         <div role="tablist" aria-label={en ? "Threads between the texts" : "Fios entre os textos"} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0" style={{ borderTop: `1px solid ${pal.fg}26` }}>
           {THREADS.map((t, i) => (
             <button key={t.k} role="tab" aria-selected={i === a} onClick={() => pick(i)} onMouseEnter={() => pick(i)} onFocus={() => pick(i)}
-              className="flex shrink-0 items-baseline gap-4 py-3 text-left lg:py-3.5" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
+              className="s-row s-tile flex shrink-0 items-baseline gap-4 py-3 text-left lg:py-3.5" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
               <span className={label} style={{ color: i === a ? pal.a1 : pal.mute }}>{String(i + 1).padStart(2, "0")}</span>
               <span className="whitespace-nowrap text-[clamp(1.5rem,2.4vw,2.2rem)] leading-none transition-opacity duration-300" style={{ ...display, opacity: i === a ? 1 : 0.42 }}>{en ? THREADS_EN[i].k : t.k}</span>
             </button>
@@ -96,13 +96,13 @@ export function Threads({ pal }: { pal: Palette }) {
         <figure key={a} className="mt-8" aria-live="polite">
           <blockquote className="text-[clamp(1.25rem,2vw,1.75rem)] leading-snug" style={sans}>“{th.q}”</blockquote>
           <figcaption className={`${label} mt-4`} style={{ color: pal.mute }}>
-            {en ? "from" : "de"} <GoLink pal={pal} href={href(TEXTS[th.from])} title={TEXTS[th.from].t.toUpperCase()} kicker={TEXTS[th.from].kind === "lab" ? "Laboratório" : "Ensaio"} className="underline decoration-1 underline-offset-4" style={{ color: pal.fg }}>{TEXTS[th.from].t}</GoLink>{en ? " · in Portuguese" : ""}
+            {en ? "from" : "de"} <GoLink pal={pal} href={href(TEXTS[th.from])} title={TEXTS[th.from].t.toUpperCase()} kicker={TEXTS[th.from].kind === "lab" ? "Laboratório" : "Ensaio"} className="s-link" style={{ color: pal.fg }}>{TEXTS[th.from].t}</GoLink>{en ? " · in Portuguese" : ""}
           </figcaption>
           <ul className="mt-6 space-y-2">
             {th.texts.filter((i) => i !== th.from).map((i) => (
               <li key={i} className="text-[15px]" style={sans}>
                 <span className={`${label} mr-3`} style={{ color: TEXTS[i].kind === "lab" ? pal.a2 : pal.mute }}>{TEXTS[i].kind === "lab" ? "Lab" : en ? "Essay" : "Ensaio"}</span>
-                <GoLink pal={pal} href={href(TEXTS[i])} title={TEXTS[i].t.toUpperCase()} kicker={TEXTS[i].kind === "lab" ? "Laboratório" : "Ensaio"} className="hover:underline">{TEXTS[i].t} →</GoLink>
+                <GoLink pal={pal} href={href(TEXTS[i])} title={TEXTS[i].t.toUpperCase()} kicker={TEXTS[i].kind === "lab" ? "Laboratório" : "Ensaio"} className="s-link">{TEXTS[i].t} →</GoLink>
               </li>
             ))}
           </ul>

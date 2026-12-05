@@ -7,6 +7,7 @@
 
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react"
 import { DEFAULT_PALETTE, PALETTE_KEY, PALETTES, type Palette } from "./palettes"
+import "./affordance.css"
 
 export { DEFAULT_PALETTE }
 const KEY = PALETTE_KEY
@@ -41,8 +42,9 @@ export function usePalette(): Palette {
     if (key !== readKey()) return
     const d = document.documentElement
     d.style.background = pal.bg
+    for (const k of ["bg", "fg", "mute", "a1", "a2"] as const) d.style.setProperty(`--pal-${k}`, pal[k])
     d.removeAttribute("data-pal-wait")
-  }, [key, pal.bg])
+  }, [key, pal])
   return pal
 }
 

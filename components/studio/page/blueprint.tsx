@@ -360,7 +360,7 @@ export function Blueprint({ pal, i, title }: { pal: Palette; i: number; title: s
       <div role="tablist" aria-label={en ? "Readings of the blueprint" : "Leituras da planta"} className="mt-8 flex flex-wrap gap-2">
         {plan.views.map((x, k) => (
           <button key={x.k} role="tab" aria-selected={k === v} onClick={() => { setV(k); setAct(x.k === "Decisões" ? 1 : undefined) }}
-            className={`${label} border px-3.5 py-2 transition-colors`}
+            className={`${label} s-pick border px-3.5 py-2`}
             style={{ borderColor: k === v ? pal.a1 : `${pal.fg}33`, background: k === v ? pal.a1 : "transparent", color: k === v ? pal.bg : pal.fg }}>
             {en ? VIEW_EN[x.k] : x.k}
           </button>
@@ -376,7 +376,7 @@ export function Blueprint({ pal, i, title }: { pal: Palette; i: number; title: s
             <ol className="space-y-1">
               {decs.map((d) => (
                 <li key={d.n}>
-                  <button onClick={() => setAct(d.n)} className="w-full py-3 text-left" style={{ borderTop: `1px solid ${pal.fg}22` }}>
+                  <button onClick={() => setAct(d.n)} className="s-row s-tile w-full px-2 py-3 text-left" style={{ borderTop: `1px solid ${pal.fg}22` }}>
                     <span className="flex items-baseline gap-3">
                       <span className={label} style={{ color: pal.a1 }}>{String(d.n).padStart(2, "0")}</span>
                       <span className="text-[1.35rem] leading-tight" style={{ ...display, opacity: act === undefined || act === d.n ? 1 : 0.5 }}>{d.t}</span>

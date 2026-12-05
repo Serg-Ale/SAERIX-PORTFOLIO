@@ -274,8 +274,8 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {LINKS.map((l, i) => (
               <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
-                className={`${label} px-5 py-3 transition-transform hover:-translate-y-0.5`}
-                style={i === 0 ? { background: pal.a1, color: pal.bg } : { border: `1px solid ${pal.fg}`, color: pal.fg }}>
+                className={`${label} px-5 py-3 ${i === 0 ? "s-btn" : "s-ghost"}`}
+                style={i === 0 ? { color: pal.bg } : { border: `1px solid ${pal.fg}`, color: pal.fg }}>
                 {l.label} ↗
               </a>
             ))}

@@ -540,7 +540,12 @@ export function EyePage({ pal }: { pal: Palette }) {
       })
       if (station !== s.station) {
         s.station = station
-        if (stage.current) stage.current.style.cursor = station >= 0 ? "pointer" : ""
+        if (stage.current) {
+          stage.current.style.cursor = station >= 0 ? "pointer" : ""
+          // the custom cursor reads data-cursor: while a portal is up, the whole drawing says where it leads
+          if (station >= 0) stage.current.setAttribute("data-cursor", lang === "en" ? "see case" : "ver caso")
+          else stage.current.removeAttribute("data-cursor")
+        }
       }
     }
 
@@ -708,7 +713,7 @@ export function EyePage({ pal }: { pal: Palette }) {
           {PROOFS.map((pr, i) => (
             <div key={pr.k} ref={(el) => { doors.current[i].box = el }} onClick={(e) => { e.stopPropagation(); enter(i) }}
               className="absolute left-0 top-0 cursor-pointer overflow-hidden" style={{ width: DOOR_W, height: DOOR_H, transformOrigin: "0 0", opacity: 0, visibility: "hidden", background: pal.bg }}
-              role="link" aria-label={`Entrar no caso ${pr.k}`}>
+              role="link" aria-label={`${lang === "en" ? "Enter the case" : "Entrar no caso"} ${pr.k}`} data-cursor={lang === "en" ? "see case" : "ver caso"}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pr.img} alt="" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
               <div ref={(el) => { doors.current[i].out = el }} className="absolute inset-0 overflow-hidden" style={{ transform: "translateX(100%)" }}>
@@ -755,7 +760,7 @@ export function EyePage({ pal }: { pal: Palette }) {
                 <span className="text-[clamp(2.2rem,3.6vw,3.4rem)] leading-none" style={{ ...display, color: pal.a1 }}>{pr.stat.n}</span>
                 <span className={`${body} max-w-[16rem] leading-snug`} style={{ color: pal.mute }}>{pr.stat.l}</span>
               </p>
-              <button onClick={(e) => { e.stopPropagation(); enter(i) }} className={`${label} pointer-events-auto mt-5 px-4 py-2 font-bold`} style={{ background: pal.a1, color: pal.bg }}>{tx.ENTER}</button>
+              <button onClick={(e) => { e.stopPropagation(); enter(i) }} data-cursor={lang === "en" ? "see case" : "ver caso"} className={`${label} s-btn pointer-events-auto mt-5 px-4 py-2 font-bold`} style={{ color: pal.bg }}>{tx.ENTER}</button>
             </div>
           ))}
 
@@ -764,13 +769,13 @@ export function EyePage({ pal }: { pal: Palette }) {
             <p className={label} style={{ color: pal.a2 }}>{tx.SELF_LABEL}</p>
             <h2 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{tx.SELF_TITLE}</h2>
             <p className={`${body} mt-3 max-w-md`} style={{ color: pal.mute }}>{tx.SELF_BODY}</p>
-            <button onClick={go("index")} className={`${label} pointer-events-auto mt-5 border px-4 py-2`} style={{ borderColor: pal.fg, color: pal.fg }}>{tx.SEE}</button>
+            <button onClick={go("index")} data-cursor={lang === "en" ? "go ↓" : "ir ↓"} className={`${label} s-ghost pointer-events-auto mt-5 border px-4 py-2`} style={{ borderColor: pal.fg, color: pal.fg }}>{tx.SEE}</button>
           </div>
 
           {/* index + a way out for people who only want to evaluate */}
           <div className={`${label} absolute bottom-6 left-5 flex items-center gap-4 whitespace-nowrap md:left-12 md:gap-5`} style={{ color: pal.mute }}>
             <span ref={hud} style={{ color: pal.a1 }}>01 / 06 · {tx.HUD[0]}</span>
-            <button onClick={go("index")} className="underline decoration-1 underline-offset-4 hover:opacity-80"><span className="md:hidden">{tx.INDEX}</span><span className="hidden md:inline">{tx.SKIP}</span></button>
+            <button onClick={go("index")} data-cursor={lang === "en" ? "go ↓" : "ir ↓"} className="s-link"><span className="md:hidden">{tx.INDEX}</span><span className="hidden md:inline">{tx.SKIP}</span></button>
           </div>
         </div>
       </section>
