@@ -10,8 +10,8 @@
 export const RAMP = " .:-=+*#%@"
 export const BLOCKS = "░▒▓█"
 export const NOISE = "01<>/\\#$%&"
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZÁÍÉÓÚÇÃÕÊ0123456789"
-const EXTRA = "_~^|[]·▸↗?!@:;,'\"()+-*/=<>"
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZÁÀÍÉÓÚÇÃÕÊ0123456789"
+const EXTRA = "_~^|[]·▸↗?!@:;,'\"()+-*/=<>{}."
 export const GLYPHS = [...new Set([...RAMP, ...BLOCKS, ...NOISE, ...LETTERS, ...EXTRA])]
 const INDEX = new Map(GLYPHS.map((g, i) => [g, i]))
 export const glyph = (ch: string) => INDEX.get(ch) ?? 0
