@@ -60,8 +60,8 @@ const SKILLS: [string, string[]][] = [
 ]
 
 const PROOF = [
+  { n: "4+ anos", l: "em engenharia de software; de júnior a pleno na Aeon Tech em 2 anos, hoje liderando um produto próprio" },
   { n: "200", l: "compradores simultâneos disputando 50 unidades, sem uma venda a mais (stockrush, Java e Spring Boot)" },
-  { n: "2 anos", l: "de júnior a pleno na Aeon Tech, hoje liderando um produto próprio" },
   { n: "80%+", l: "de cobertura de testes no Corta-aí, com as regras de negócio em e2e" },
   { n: "30–50", l: "incidentes por mês em on-call noturno de uma grande rede varejista (TCS)" },
 ]
@@ -101,8 +101,8 @@ const EN = {
     ["Quality and AI", ["Automated tests", "Observability", "n8n", "Claude Code and agents", "Scrum", "Clean Code and SOLID"]],
   ] as [string, string[]][],
   PROOF: [
+    { n: "4+ years", l: "in software engineering; junior to mid-level at Aeon Tech in 2 years, now leading an in-house product" },
     { n: "200", l: "concurrent buyers competing for 50 units, not one oversold (stockrush, Java and Spring Boot)" },
-    { n: "2 years", l: "from junior to mid-level at Aeon Tech, now leading an in-house product" },
     { n: "80%+", l: "test coverage on Corta-aí, with the business rules in e2e" },
     { n: "30–50", l: "incidents a month on night on-call for a large retail chain (TCS)" },
   ],
@@ -164,41 +164,10 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
         ))}
       </div>
 
-      {/* ---------- criteria: the critical reading, each with its proof ---------- */}
-      <Reveal className="mt-28 md:mt-36">
-        <p className={label} style={{ color: pal.a2 }}>{en ? "Judgement" : "Critério"}</p>
-        {/* DRAFT */}
-        <h2 className="mt-3 max-w-4xl text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.86]" style={display}>{en ? "How decisions get made." : "Como as decisões são tomadas."}</h2>
-        <p className="mt-5 max-w-2xl text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
-          {en
-            ? "Before choosing a solution, I read the whole product: the problem, the business rule, the cost of running it and what needs to be proven. Each principle has a case as evidence."
-            : "Antes de escolher a solução, leio o produto inteiro: o problema, a regra de negócio, o custo de operar e o que precisa ser provado. Cada critério tem um caso como evidência."}
-        </p>
-      </Reveal>
-      <ol className="mt-10" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
-        {CRITERIA.map((k, i) => {
-          const tag = k.c < 0 ? "stockrush" : CASES[k.c].t
-          return (
-            <li key={k.t} style={row(pal)}><Reveal delay={i * 60}>
-              <div className="grid gap-3 py-7 md:grid-cols-[4rem_1fr_1fr] md:gap-8 md:py-8">
-                <span className={label} style={{ color: pal.a1 }}>{String(i + 1).padStart(2, "0")}</span>
-                <span>
-                  <span className="block text-[clamp(1.7rem,2.6vw,2.4rem)] leading-none" style={display}>{k.t}</span>
-                  <span className="mt-2 block text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{k.d}</span>
-                </span>
-                <span className="text-[15px] leading-snug md:pt-1" style={sans}>
-                  <span className={`${label} mb-1.5 block`} style={{ color: pal.a2 }}>{en ? "Evidence" : "Evidência"} · {tag}</span>
-                  {k.proof.replace(/^[^:]+:\s*(.)/, (_, c: string) => c.toUpperCase())}
-                </span>
-              </div>
-            </Reveal></li>
-          )
-        })}
-      </ol>
-
-      {/* ---------- results ---------- */}
-      <Reveal className="mt-28 md:mt-36">
+      {/* ---------- results: the work comes right after who and how much ---------- */}
+      <Reveal className="mt-24 md:mt-32">
         <p className={label} style={{ color: pal.a2 }}>{en ? "Results and delivery" : "Resultados e entregas"}</p>
+        <h2 className="mt-3 max-w-4xl text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.86]" style={display}>{en ? "Selected work." : "Trabalho selecionado."}</h2>
       </Reveal>
       <ol className="mt-8" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
         {CASES.map((c, i) => (
@@ -239,6 +208,38 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
             <span aria-hidden className="s-arrow s-out absolute right-0 top-6 text-2xl md:static">↗</span>
           </a>
         </li>
+      </ol>
+
+      {/* ---------- criteria: the critical reading, each with its proof ---------- */}
+      <Reveal className="mt-28 md:mt-36">
+        <p className={label} style={{ color: pal.a2 }}>{en ? "Judgement" : "Critério"}</p>
+        {/* DRAFT */}
+        <h2 className="mt-3 max-w-4xl text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.86]" style={display}>{en ? "How decisions get made." : "Como as decisões são tomadas."}</h2>
+        <p className="mt-5 max-w-2xl text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
+          {en
+            ? "Before choosing a solution, I read the whole product: the problem, the business rule, the cost of running it and what needs to be proven. Each principle has a case as evidence."
+            : "Antes de escolher a solução, leio o produto inteiro: o problema, a regra de negócio, o custo de operar e o que precisa ser provado. Cada critério tem um caso como evidência."}
+        </p>
+      </Reveal>
+      <ol className="mt-10" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
+        {CRITERIA.map((k, i) => {
+          const tag = k.c < 0 ? "stockrush" : CASES[k.c].t
+          return (
+            <li key={k.t} style={row(pal)}><Reveal delay={i * 60}>
+              <div className="grid gap-3 py-7 md:grid-cols-[4rem_1fr_1fr] md:gap-8 md:py-8">
+                <span className={label} style={{ color: pal.a1 }}>{String(i + 1).padStart(2, "0")}</span>
+                <span>
+                  <span className="block text-[clamp(1.7rem,2.6vw,2.4rem)] leading-none" style={display}>{k.t}</span>
+                  <span className="mt-2 block text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{k.d}</span>
+                </span>
+                <span className="text-[15px] leading-snug md:pt-1" style={sans}>
+                  <span className={`${label} mb-1.5 block`} style={{ color: pal.a2 }}>{en ? "Evidence" : "Evidência"} · {tag}</span>
+                  {k.proof.replace(/^[^:]+:\s*(.)/, (_, c: string) => c.toUpperCase())}
+                </span>
+              </div>
+            </Reveal></li>
+          )
+        })}
       </ol>
 
       {/* ---------- skills ---------- */}

@@ -26,7 +26,7 @@ export const CASES: CaseItem[] = [
   {
     n: "02", t: "ATRIUM", status: "sócio · acesso facial", d: "Acesso a condomínios por reconhecimento facial, multi-tenant.",
     stat: { n: "3", l: "países no time, trabalhando em inglês" }, chips: ["NestJS", "Next.js", "Prisma", "Kubernetes"],
-    img: "/proto-visual/atrium-hero.jpg", url: "https://atrium.kaizentechbr.com.br/",
+    img: "/proto-visual/atrium-hero.jpg", focus: "66% 50%", url: "https://atrium.kaizentechbr.com.br/",
     resp: [
       "Fluxo completo do cadastro da pessoa até a porta abrir, com acesso temporário e eventos automáticos (NestJS, Next.js e Prisma)",
       "Integração com leitores de reconhecimento facial Hikvision e Control iD, backoffice e fluxos de WhatsApp",

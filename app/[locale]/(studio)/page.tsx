@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: titles[locale],
     description: descriptions[locale],
-    openGraph: { title: titles[locale], description: descriptions[locale], url: `${BASE_URL}/${locale}`, siteName: "SAERIX Portfolio", type: "website", images: [{ url: "/og-default.png", width: 1200, height: 630 }] },
-    twitter: { card: "summary_large_image", title: titles[locale], description: descriptions[locale], images: ["/og-default.png"] },
+    openGraph: { title: titles[locale], description: descriptions[locale], url: `${BASE_URL}/${locale}`, siteName: "SAERIX Portfolio", type: "website", images: [{ url: locale === "en" ? "/og-default-en.png" : "/og-default.png", width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title: titles[locale], description: descriptions[locale], images: [locale === "en" ? "/og-default-en.png" : "/og-default.png"] },
   }
 }
 

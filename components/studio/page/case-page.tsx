@@ -44,7 +44,7 @@ function Revelation({ pal, i }: { pal: Palette; i: number }) {
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         {/* surface: the product as people see it */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={c.img} alt={`Tela do ${c.t}`} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={c.img} alt={`Tela do ${c.t}`} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: c.focus }} />
         <div aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(to top, ${pal.bg} 4%, ${pal.bg}99 30%, transparent 62%)` }} />
         {/* system: what makes it work */}
         <div ref={outer} className="absolute inset-0 overflow-hidden" style={{ transform: "translateX(100%)" }}>
@@ -60,7 +60,7 @@ function Revelation({ pal, i }: { pal: Palette; i: number }) {
           <span ref={sideY} className={`${label} absolute left-3 top-24 whitespace-nowrap px-1.5 py-0.5`} style={{ background: pal.bg, color: pal.a2 }}>{en ? "System" : "Sistema"}</span>
         </div>
         {/* title over both layers */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-10 md:px-12 md:pb-14">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-20 md:px-12 md:pb-14">
           <p className={label} style={{ color: pal.a2 }}>{en ? "Case" : "Caso"} {c.n} / 03 · {c.status}</p>
           <h1 className="mt-2 text-[clamp(4rem,13vw,12rem)] leading-[0.82]" style={display}>{c.t}</h1>
           <p className="mt-3 max-w-xl text-[16px] leading-snug md:text-[19px]" style={sans}>{c.d}</p>

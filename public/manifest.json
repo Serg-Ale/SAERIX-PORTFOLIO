@@ -1,14 +1,18 @@
 {
   "name": "SAERIX Portfolio",
   "short_name": "SAERIX",
-  "description": "Portfolio of Sérgio Alexandre, Full-Stack Software Engineer specializing in Next.js, React & TypeScript",
+  "description": "Studio of Sérgio Alexandre, Software Engineer (mid-level full stack): product cases, laboratory, essays and SAERIX.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#ffffff",
-  "theme_color": "#0a0a0a",
-  "categories": ["portfolio", "technology", "developer"],
+  "background_color": "#07070a",
+  "theme_color": "#07070a",
+  "categories": [
+    "portfolio",
+    "technology",
+    "developer"
+  ],
   "lang": "en",
   "dir": "ltr",
   "prefer_related_applications": false,
@@ -44,32 +48,25 @@
       "short_name": "Blog",
       "description": "Read my latest technical articles",
       "url": "/blog",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "About",
       "short_name": "About",
       "description": "Learn more about me",
       "url": "/",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
-  "screenshots": [
-    {
-      "src": "/screenshot-wide.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Portfolio homepage on desktop"
-    },
-    {
-      "src": "/screenshot-narrow.png",
-      "sizes": "720x1280",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Portfolio homepage on mobile"
-    }
-  ],
-  "related_applications": [],
-  "prefer_related_applications": false
+  "related_applications": []
 }

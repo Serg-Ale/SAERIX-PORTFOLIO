@@ -36,9 +36,9 @@ const TXT = {
     SELF_LABEL: "Esta página", SELF_TITLE: "TAMBÉM É UM CASO.",
     SELF_BODY: "Renderer ASCII escrito do zero em canvas, sem biblioteca gráfica. Medido: 45 fps num celular emulado com CPU 4× mais lenta.",
     EYEBROW: "Engenheiro de Software · Full Stack Pleno",
-    SCOPE: "Da interface à arquitetura, em Java e TypeScript. Mais de 4 anos.",
+    YEARS: "4+ ANOS", SCOPE: "de engenharia de software, da interface à arquitetura, em TypeScript e Java.",
     HUD: ["Abertura", "Olhar", "Tese", "Mergulho", "Casos", "Esta página"],
-    CASE: "Caso", ENTER: "Entrar no caso →", SEE: "Ver o trabalho e as frentes ↓", INDEX: "Índice ↓", SKIP: "Pular para o índice",
+    CASE: "Caso", ENTER: "Entrar no caso →", SEE: "Ver o trabalho e as frentes ↓", INDEX: "Trabalho ↓", SKIP: "Ir direto ao trabalho ↓",
     UI: "Interface", SYS: "Sistema", ARCH: "Arquitetura do", CODE: "// DA INTERFACE À ARQUITETURA",
   },
   en: {
@@ -47,9 +47,9 @@ const TXT = {
     SELF_LABEL: "This page", SELF_TITLE: "IS A CASE TOO.",
     SELF_BODY: "An ASCII renderer written from scratch on canvas, no graphics library. Measured: 45 fps on an emulated phone with a 4× slower CPU.",
     EYEBROW: "Software Engineer · Mid-level Full Stack",
-    SCOPE: "From interface to architecture, in Java and TypeScript. 4+ years.",
+    YEARS: "4+ YEARS", SCOPE: "of software engineering, from interface to architecture, in TypeScript and Java.",
     HUD: ["Opening", "Gaze", "Thesis", "Dive", "Cases", "This page"],
-    CASE: "Case", ENTER: "Enter the case →", SEE: "See the work and the fronts ↓", INDEX: "Index ↓", SKIP: "Skip to the index",
+    CASE: "Case", ENTER: "Enter the case →", SEE: "See the work and the fronts ↓", INDEX: "Work ↓", SKIP: "Skip to the work ↓",
     UI: "Interface", SYS: "System", ARCH: "Architecture of", CODE: "// FROM INTERFACE TO ARCHITECTURE",
   },
 }
@@ -91,12 +91,13 @@ const PROOFS = proofsFor("pt") // shape and count only (doors); copy comes from 
 const grow = (sp: number, h: number) => (sp < 0.3 ? (sp / 0.3) * h : sp < 0.75 ? h + ((sp - 0.3) / 0.45) * 0.06 : h + 0.06 + ((sp - 0.75) / 0.25) * (0.94 - h))
 const DOOR_W = 640, DOOR_H = 400 // the doorway's DOM box before scaling (same 1.6 ratio as the ASCII frame)
 
-// The timeline above is written in its own units; the hero's scroll distance (vh) is mapped onto it here. Opening,
-// gaze and thesis keep their pace; the dive and the portals are short, so the first readable case comes a screen
-// sooner; and "this page" stays on screen after the tunnel has gone, so it is read on a calm background.
-const HERO_VH = 520
+// The timeline above is written in its own units; the hero's scroll distance (vh) is mapped onto it here. The
+// stretches with nothing to read (the gaze before the thesis, the dive before the first portal) pass quickly; the
+// thesis and each case keep about a third of a screen each, enough to read; "this page" stays on screen after the
+// tunnel has gone. Three screens of scroll in all, down from four: a recruiter reaches the profile sooner.
+const HERO_VH = 400
 const KNOTS: [number, number][] = [
-  [0, 0], [177, 0.34], [245, 0.52], [258, 0.55], [292, 0.66], [296, 0.67], [330, 0.78], [334, 0.79], [368, 0.9], [392, 0.97], [420, 1],
+  [0, 0], [30, 0.08], [62, 0.2], [118, 0.34], [150, 0.52], [158, 0.55], [190, 0.66], [193, 0.67], [225, 0.78], [228, 0.79], [260, 0.9], [280, 0.97], [300, 1],
 ]
 const timeline = (scroll: number) => {
   const v = scroll * (HERO_VH - 100)
@@ -733,14 +734,15 @@ export function EyePage({ pal }: { pal: Palette }) {
           <div ref={(el) => { chapters.current[0] = el }} className="pointer-events-none absolute inset-0">
             <div className="pointer-events-auto flex items-start justify-between gap-4 px-5 pt-20 md:px-12 md:pt-24">
               <div>
-                <p className="font-mono text-[13px] md:text-[15px]" style={{ color: pal.fg }}><ShuffleText text={tx.EYEBROW} delay={900} radius={60} inherit /></p>
+                <p className="font-mono text-[12px] font-bold uppercase tracking-[0.03em] sm:text-[14px] sm:tracking-[0.08em] md:text-[17px]" style={{ color: pal.fg }}><ShuffleText text={tx.EYEBROW} delay={900} radius={60} inherit /></p>
                 <h1 className="mt-2 text-[clamp(2.4rem,4.6vw,4.6rem)] leading-[0.85]" style={display}>
                   <ShuffleText text={"SÉRGIO\nALEXANDRE"} accent={pal.a1} />
                 </h1>
               </div>
             </div>
-            <div className="absolute inset-x-0 bottom-0 px-5 pb-20 md:px-12">
-              <p className={`${body} max-w-md`}>{tx.SCOPE}</p>
+            <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 px-5 pb-20 md:gap-6 md:px-12">
+              <span className="shrink-0 text-[clamp(3.2rem,6vw,5.4rem)] leading-[0.8]" style={{ ...display, color: pal.a1 }}>{tx.YEARS}</span>
+              <p className={`${body} max-w-xs pb-0.5`}>{tx.SCOPE}</p>
             </div>
           </div>
 
@@ -774,8 +776,8 @@ export function EyePage({ pal }: { pal: Palette }) {
 
           {/* index + a way out for people who only want to evaluate */}
           <div className={`${label} absolute bottom-6 left-5 flex items-center gap-4 whitespace-nowrap md:left-12 md:gap-5`} style={{ color: pal.mute }}>
-            <span ref={hud} style={{ color: pal.a1 }}>01 / 06 · {tx.HUD[0]}</span>
-            <button onClick={go("index")} data-cursor={lang === "en" ? "go ↓" : "ir ↓"} className="s-link"><span className="md:hidden">{tx.INDEX}</span><span className="hidden md:inline">{tx.SKIP}</span></button>
+            <span ref={hud} className="hidden sm:inline" style={{ color: pal.a1 }}>01 / 06 · {tx.HUD[0]}</span>
+            <button onClick={go("index")} data-cursor={lang === "en" ? "go ↓" : "ir ↓"} className="s-ghost border px-3 py-1.5" style={{ borderColor: `${pal.fg}66`, color: pal.fg }}><span className="md:hidden">{tx.INDEX}</span><span className="hidden md:inline">{tx.SKIP}</span></button>
           </div>
         </div>
       </section>
