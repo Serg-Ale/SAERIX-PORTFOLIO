@@ -11,6 +11,7 @@ import type { Palette } from "../palettes"
 import { CASES } from "./sections"
 import { DEPTH } from "./eye-sections"
 import { ArchDiagram, ARCHS } from "./arch"
+import { Blueprint } from "./blueprint"
 import { HoleTrigger } from "./egg"
 import { Reveal } from "./reveal"
 import { clamp, smooth, useStickyProgress } from "./scroll"
@@ -120,6 +121,7 @@ export function CasePage({ pal, slug }: { pal: Palette; slug: string }) {
       <style>{`html,body{background:${pal.bg} !important}`}</style>
       <StudioNav pal={pal} current={slug} />
       <Revelation pal={pal} i={i} />
+      <Blueprint pal={pal} i={i} title={c.t} />
 
       <section id="leitura" className="grid gap-12 px-5 py-20 md:px-12 md:py-28 lg:grid-cols-12 lg:gap-16">
         <aside className="lg:col-span-4"><div className="lg:sticky lg:top-24"><Sheet pal={pal} i={i} /></div></aside>

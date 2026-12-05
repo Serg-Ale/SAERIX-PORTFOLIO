@@ -10,15 +10,17 @@
 import { useEffect, useState } from "react"
 import type { Palette } from "../palettes"
 
-type Kind = "entry" | "core" | "service" | "data" | "external" | "device" | "decision" | "result" | "ops" | "security"
+type Kind = "entry" | "core" | "service" | "data" | "external" | "device" | "decision" | "result" | "ops" | "security" | "org"
 type Node = { id: string; kind: Kind; label: string; sub?: string; tag?: string; x: number; y: number; w: number; h: number }
-type Edge = { pts: [number, number][]; label?: string; v?: "hot" | "dashed"; lx?: number; ly?: number }
+type Edge = { pts: [number, number][]; label?: string; v?: "hot" | "dashed"; lx?: number; ly?: number; f?: string; t?: string }
 type Bound = { label: string; x: number; y: number; w: number; h: number; at?: "bottom" | "end" }
-export type Arch = { nodes: Node[]; edges: Edge[]; bounds: Bound[]; flow: [number, number][][]; path: string }
+type Lane = { label: string; y: number; h: number }
+type Marker = { n: number; x: number; y: number }
+export type Arch = { nodes: Node[]; edges: Edge[]; bounds: Bound[]; flow: [number, number][][]; path: string; w?: number; h?: number; lanes?: Lane[]; markers?: Marker[] }
 
 const KIND: Record<Kind, string> = {
   entry: "ENTRADA", core: "NÚCLEO", service: "SERVIÇO", data: "DADOS", external: "EXTERNO",
-  device: "DISPOSITIVO", decision: "DECISÃO", result: "RESULTADO", ops: "ENTREGA", security: "ACESSO",
+  device: "DISPOSITIVO", decision: "DECISÃO", result: "RESULTADO", ops: "ENTREGA", security: "ACESSO", org: "TIME",
 }
 
 export const ARCHS: Arch[] = [
@@ -120,14 +122,19 @@ const mid = (e: Edge): [number, number] => {
   return at
 }
 
-export function ArchDiagram({ pal, arch, className, label: aria, legend = true }: { pal: Palette; arch: Arch; className?: string; label: string; legend?: boolean }) {
+// focus: ids of the components a view is about (null = everything); markers: numbered decisions, shown on demand
+export function ArchDiagram({ pal, arch, className, label: aria, legend = true, focus = null, markers = false, onMarker, active }:
+  { pal: Palette; arch: Arch; className?: string; label: string; legend?: boolean; focus?: Set<string> | null; markers?: boolean; onMarker?: (n: number) => void; active?: number }) {
+  const W = arch.w ?? 640, H = arch.h ?? 400
+  const lit = (id?: string) => !focus || (id !== undefined && focus.has(id))
+  const fade = { transition: "opacity .45s ease" }
   const [motion, setMotion] = useState(false)
   useEffect(() => setMotion(!matchMedia("(prefers-reduced-motion: reduce)").matches), [])
   const mono = { fontFamily: "var(--font-geist-mono), ui-monospace, monospace" }
   const stroke = (k: Kind) => (k === "core" ? pal.a2 : k === "result" ? pal.a1 : k === "external" || k === "decision" ? `${pal.fg}55` : `${pal.fg}8c`)
   const id = aria.replace(/\W+/g, "")
   return (
-    <svg viewBox={`0 0 640 ${legend ? 424 : 400}`} className={className} role="img" aria-label={aria} style={mono}>
+    <svg viewBox={`0 0 ${W} ${legend ? H + 24 : H}`} className={className} role="img" aria-label={aria} style={mono}>
       <defs>
         <marker id={`ah-${id}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L8,4 L0,8 z" fill={`${pal.fg}8c`} />
@@ -142,7 +149,16 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true }
           <feGaussianBlur stdDeviation="6" />
         </filter>
       </defs>
-      <rect width="640" height="424" fill={`url(#grid-${id})`} />
+      <rect width={W} height={H + 24} fill={`url(#grid-${id})`} />
+
+      {/* layers, as in an architecture document */}
+      {arch.lanes?.map((l, i) => (
+        <g key={l.label}>
+          <rect x="4" y={l.y} width={W - 8} height={l.h} fill={i % 2 ? `${pal.fg}05` : "transparent"} />
+          <line x1="4" x2={W - 4} y1={l.y} y2={l.y} stroke={`${pal.fg}14`} />
+          {l.label.split("\n").map((t, k) => <text key={k} x="14" y={l.y + 16 + k * 11} fontSize="8" letterSpacing="1.4" fill={pal.mute}>{t}</text>)}
+        </g>
+      ))}
 
       {/* boundaries */}
       {arch.bounds.map((b) => (
@@ -156,8 +172,9 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true }
       {arch.edges.map((e, i) => {
         const hot = e.v === "hot"
         const [mx, my] = mid(e)
+        const on = !focus || (lit(e.f) && lit(e.t))
         return (
-          <g key={i}>
+          <g key={i} style={{ ...fade, opacity: on ? 1 : 0.12 }}>
             <path d={d(e.pts)} fill="none" stroke={hot ? pal.a1 : `${pal.fg}66`} strokeWidth={hot ? 1.6 : 1} strokeDasharray={e.v === "dashed" ? "4 4" : undefined}
               markerEnd={`url(#${hot ? "ahh" : "ah"}-${id})`} />
             {e.label && (
@@ -174,7 +191,7 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true }
       {arch.nodes.map((n) => {
         const core = n.kind === "core"
         return (
-          <g key={n.id}>
+          <g key={n.id} style={{ ...fade, opacity: lit(n.id) ? 1 : 0.16 }}>
             {core && <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="5" fill={pal.a2} opacity="0.28" filter={`url(#glow-${id})`} />}
             <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="5" fill={core ? `${pal.a2}1a` : pal.bg} stroke={stroke(n.kind)} strokeWidth={core ? 1.5 : 1}
               strokeDasharray={n.kind === "external" ? "3 3" : undefined} />
@@ -193,8 +210,16 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true }
         )
       })}
 
+      {/* numbered decisions */}
+      {markers && arch.markers?.map((m) => (
+        <g key={m.n} onClick={() => onMarker?.(m.n)} style={{ cursor: onMarker ? "pointer" : undefined }}>
+          <circle cx={m.x} cy={m.y} r={active === m.n ? 12 : 10} fill={active === m.n ? pal.a1 : pal.bg} stroke={pal.a1} strokeWidth="1.5" />
+          <text x={m.x} y={m.y + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={active === m.n ? pal.bg : pal.a1}>{m.n}</text>
+        </g>
+      ))}
+
       {/* requests travelling the critical path */}
-      {motion && arch.flow.map((f, i) => {
+      {motion && (!focus || focus.has("__flow")) && arch.flow.map((f, i) => {
         const dur = (lenOf(f) / 150).toFixed(2)
         return [0, 1, 2].map((k) => (
           <circle key={`${i}-${k}`} r="3.2" fill={pal.a1} opacity="0" style={{ filter: `drop-shadow(0 0 4px ${pal.a1})` }}>
@@ -206,8 +231,8 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true }
 
       {legend && (
         <g>
-          <line x1="30" y1="412" x2="52" y2="412" stroke={pal.a1} strokeWidth="1.6" />
-          <text x="60" y="415" fontSize="9" fill={pal.mute}>caminho crítico: <tspan fill={pal.fg}>{arch.path}</tspan></text>
+          <line x1="30" y1={H + 12} x2="52" y2={H + 12} stroke={pal.a1} strokeWidth="1.6" />
+          <text x="60" y={H + 15} fontSize="9" fill={pal.mute}>caminho crítico: <tspan fill={pal.fg}>{arch.path}</tspan></text>
         </g>
       )}
     </svg>
