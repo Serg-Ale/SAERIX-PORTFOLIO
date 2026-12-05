@@ -20,11 +20,11 @@ const FACTS: [string, string][] = [
 
 // how decisions are made; each principle points at the case that proves it (case index, or -1 for stockrush)
 const CRITERIA: { t: string; d: string; proof: string; c: number }[] = [
-  { t: "Validação do problema", d: "Produto definido com o time e o PO antes da primeira linha de código.", proof: "Corta-aí: proposto e validado internamente, hoje em piloto com duas barbearias.", c: 0 },
-  { t: "Regra de negócio como contrato", d: "Regras que custam dinheiro viram teste automatizado.", proof: "Corta-aí: dupla reserva, multi-tenancy e prazo de cancelamento cobertos por testes e2e.", c: 0 },
-  { t: "Custo de operar, não só de construir", d: "Escolha de infraestrutura pelo custo de manter em produção.", proof: "Corta-aí: Evolution API self-hosted, mais barata que a API oficial da Meta, com transbordo humano.", c: 0 },
-  { t: "Decisão registrada", d: "Escolhas de arquitetura documentadas para quem chega depois.", proof: "Atrium: ADRs do acesso temporário, entrega contínua por GitLab CI até o Kubernetes.", c: 1 },
-  { t: "Prova sob concorrência", d: "Comportamento crítico demonstrado em teste, não em promessa.", proof: "stockrush: 200 compradores disputando 50 unidades, sem venda a mais.", c: -1 },
+  { t: "Validação do problema", d: "Defino o produto com o time e o PO antes da primeira linha de código.", proof: "Corta-aí: proposto e validado internamente, hoje em piloto com duas barbearias.", c: 0 },
+  { t: "Regra de negócio como contrato", d: "Regra que custa dinheiro vira teste automatizado.", proof: "Corta-aí: dupla reserva, multi-tenancy e prazo de cancelamento cobertos por testes e2e.", c: 0 },
+  { t: "Custo de operar, não só de construir", d: "Escolho infraestrutura pelo custo de manter em produção.", proof: "Corta-aí: Evolution API self-hosted, mais barata que a API oficial da Meta, com transbordo humano.", c: 0 },
+  { t: "Decisão registrada", d: "Documento as decisões de arquitetura para quem chega depois.", proof: "Atrium: ADRs do acesso temporário, entrega contínua por GitLab CI até o Kubernetes.", c: 1 },
+  { t: "Prova sob concorrência", d: "Provo o comportamento crítico em teste, não em promessa.", proof: "stockrush: 200 compradores disputando 50 unidades, sem venda a mais.", c: -1 },
 ]
 
 // one line of result per case, from the live LinkedIn "Sobre"
@@ -45,6 +45,13 @@ const SKILLS: [string, string[]][] = [
   ["Qualidade e IA", ["Testes automatizados", "Observabilidade", "n8n", "Claude Code e agentes", "Scrum", "Clean Code e SOLID"]],
 ]
 
+const PROOF = [
+  { n: "0", l: "vendas a mais com 200 compradores disputando 50 unidades (stockrush, Java e Spring Boot)" },
+  { n: "2 anos", l: "de júnior a pleno na Aeon Tech, hoje liderando um produto próprio" },
+  { n: "80%+", l: "de cobertura de testes no Corta-aí, com as regras de negócio em e2e" },
+  { n: "30–50", l: "incidentes por mês em on-call noturno de uma grande rede varejista (TCS)" },
+]
+
 const row = (pal: Palette) => ({ borderTop: `1px solid ${pal.fg}26` })
 
 export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
@@ -56,17 +63,14 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
       <div className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-20">
         <Reveal>
           <p className={label} style={{ color: pal.a2 }}>Perfil</p>
+          {/* DRAFT */}
           <h2 className="mt-3 max-w-5xl text-[clamp(2.8rem,6.4vw,6.2rem)] leading-[0.86]" style={display}>
-            Full stack pleno, do produto <span style={{ color: pal.a1 }}>à infraestrutura.</span>
+            Do problema à produção, <span style={{ color: pal.a1 }}>e respondo pelo que entrego.</span>
           </h2>
           <p className="mt-8 max-w-3xl text-[clamp(1.1rem,1.6vw,1.4rem)] leading-relaxed" style={sans}>
-            Desenvolvedor Full Stack Pleno com mais de 4 anos em produtos web nos setores de SaaS, varejo, controle de
-            acesso e plataformas de áudio. Responsável técnico por produtos do zero à produção, do front-end à
-            infraestrutura, com foco em confiabilidade.
-          </p>
-          <p className="mt-5 max-w-3xl text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
-            Experiência em automação de atendimento, integração com WhatsApp, pagamentos e sistemas orientados a eventos,
-            com desenvolvimento assistido por IA: especificação, testes primeiro e revisão.
+            Full stack pleno, 4+ anos. Na Aeon Tech, propus e lidero o Corta-aí, SaaS para barbearias que já roda em
+            piloto: agenda, WhatsApp, cobrança Pix e analytics. Na Kaizen, sou sócio e respondo pelo acesso facial do
+            Atrium, do cadastro à porta abrir.
           </p>
         </Reveal>
         <Reveal delay={120}>
@@ -81,14 +85,24 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
         </Reveal>
       </div>
 
+      {/* ---------- proof: why hire, in numbers (all verified: résumé / LinkedIn) ---------- */}
+      <div className="mt-16 grid grid-cols-2 gap-px lg:grid-cols-4" style={{ background: `${pal.fg}1f` }}>
+        {PROOF.map((x, i) => (
+          <Reveal key={x.n} delay={i * 70} style={{ background: pal.bg }} className="flex flex-col justify-between gap-4 p-5 md:p-7">
+            <span className="block text-[clamp(3rem,6vw,5.6rem)] leading-[0.8]" style={{ ...display, color: i === 0 ? pal.a1 : pal.fg }}>{x.n}</span>
+            <span className="text-[14px] leading-snug md:text-[15px]" style={{ ...sans, color: pal.mute }}>{x.l}</span>
+          </Reveal>
+        ))}
+      </div>
+
       {/* ---------- criteria: the critical reading, each with its proof ---------- */}
       <Reveal className="mt-28 md:mt-36">
         <p className={label} style={{ color: pal.a2 }}>Critério</p>
         {/* DRAFT */}
         <h2 className="mt-3 max-w-4xl text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.86]" style={display}>Como as decisões são tomadas.</h2>
         <p className="mt-5 max-w-2xl text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
-          Leitura do produto inteiro antes de escolher a solução: o problema, a regra de negócio, o custo de operar e o
-          que precisa ser provado. Cada critério abaixo tem um caso como evidência.
+          Antes de escolher a solução, leio o produto inteiro: o problema, a regra de negócio, o custo de operar e o
+          que precisa ser provado. Cada critério tem um caso como evidência.
         </p>
       </Reveal>
       <ol className="mt-10" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
@@ -196,7 +210,7 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
       {/* ---------- direction ---------- */}
       <Reveal className="mt-20 flex flex-wrap items-end justify-between gap-6 pt-8" style={row(pal)}>
         <p className="max-w-2xl text-[clamp(1.1rem,1.6vw,1.4rem)] leading-relaxed" style={sans}>
-          Aberto a conexões e conversas sobre desenvolvimento de produtos web, automação e IA aplicada.
+          Se o seu produto precisa de alguém que entregue de ponta a ponta, vamos conversar.
         </p>
         <GoLink pal={pal} href={`${base}/estudio`} title="ESTÚDIO" kicker="Como o trabalho acontece" className={`${label} underline decoration-1 underline-offset-4`} style={{ color: pal.fg }}>
           Estúdio: método, ferramentas e currículo →
