@@ -104,6 +104,64 @@ const mix = (a: string, b: string, t: number) => {
 // reflected screen inside the pupil, in pupil units (centre, half width, half height)
 const RCX = 0.08, RCY = 0.12, RHW = 0.44, RHH = 0.28
 
+// each portal shows its product's real screen, translated into glyphs: brightness picks the glyph, hue the colour
+const SAMPLE_W = 160, SAMPLE_H = 90
+type Shot = { lum: Float32Array; hue: Uint8Array } // hue: 0 neutral, 1 warm, 2 cool
+function loadShot(src: string, photo: boolean): Promise<Shot> {
+  return new Promise((res, rej) => {
+    const img = new Image()
+    img.onload = () => {
+      const c = document.createElement("canvas")
+      c.width = SAMPLE_W
+      c.height = SAMPLE_H
+      const x = c.getContext("2d", { willReadFrequently: true })!
+      x.drawImage(img, 0, 0, SAMPLE_W, SAMPLE_H)
+      const d = x.getImageData(0, 0, SAMPLE_W, SAMPLE_H).data
+      const n = SAMPLE_W * SAMPLE_H
+      const lum = new Float32Array(n), hue = new Uint8Array(n), satv = new Float32Array(n)
+      let mx = 0.001
+      for (let i = 0; i < n; i++) {
+        const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]
+        const l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+        lum[i] = l
+        if (l > mx) mx = l
+        const sat = Math.max(r, g, b) - Math.min(r, g, b)
+        hue[i] = sat < 40 ? 0 : r > b + 20 ? 1 : 2
+        satv[i] = sat / 255
+      }
+      // dark UI: card backgrounds sit in the mid-greys and turn into a wall of ':'. Push them down with a curve, and
+      // lift the edges (text, chart lines, borders) with a local-contrast term so the screen still reads
+      const base = Float32Array.from(lum, (l) => l / mx)
+      if (photo) {
+        // a photo keeps its shading: stretch between its own 10th and 97th percentiles
+        const sorted = Float32Array.from(base).sort()
+        const lo = sorted[Math.floor(n * 0.1)], hi = Math.max(lo + 0.01, sorted[Math.floor(n * 0.97)])
+        for (let i = 0; i < n; i++) lum[i] = Math.min(1, Math.max(0, (base[i] - lo) / (hi - lo)) ** 1.1)
+        res({ lum, hue })
+        return
+      }
+      for (let y = 0; y < SAMPLE_H; y++)
+        for (let x = 0; x < SAMPLE_W; x++) {
+          const i = y * SAMPLE_W + x
+          let sum = 0, cnt = 0
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const xx = x + dx, yy = y + dy
+              if (xx < 0 || yy < 0 || xx >= SAMPLE_W || yy >= SAMPLE_H) continue
+              sum += base[yy * SAMPLE_W + xx]
+              cnt++
+            }
+          const edge = Math.abs(base[i] - sum / cnt)
+          const tone = Math.pow(Math.max(0, (base[i] - 0.22) / 0.78), 1.4)
+          lum[i] = Math.min(1, Math.max(tone, edge * 3.2, satv[i] > 0.25 ? 0.55 + satv[i] * 0.4 : 0)) // colour accents (chart lines, buttons) always show
+        }
+      res({ lum, hue })
+    }
+    img.onerror = rej
+    img.src = src
+  })
+}
+
 export function EyePage({ pal }: { pal: Palette }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const chapters = useRef<(HTMLDivElement | null)[]>([])
@@ -130,6 +188,8 @@ export function EyePage({ pal }: { pal: Palette }) {
     let W = 0, H = 0, raf = 0, lastP = -1, chapter = -1, glitchUntil = 0, alive = true
     let shift = new Int8Array(0)
     const eye = { x: 0, y: 0, A: 1 } // iris centre and size, for the input handlers
+    const shots: (Shot | null)[] = CASES.map(() => null) // case 01 is a UI screenshot, the others are photos
+    CASES.forEach((c, i) => loadShot(c.img, i !== 0).then((sh) => (shots[i] = sh)).catch(() => {}))
 
     const setup = () => {
       if (!grid) return
@@ -543,6 +603,29 @@ export function EyePage({ pal }: { pal: Palette }) {
         for (let r = r0 + 1; r < r1; r++) {
           grid!.put(c0, r, G_BAR, A1, lv)
           grid!.put(c1, r, G_BAR, A1, lv)
+        }
+        // the product's screen inside the frame; it hides the tunnel behind it
+        const shot = shots[i]
+        const fade = clamp(sp * 2.2) * k
+        const lx = cxT - hw, ly = cyT - hh
+        for (let r = Math.max(0, r0 + 1); r < Math.min(rows, r1); r++) {
+          const v = ((r + 0.5) * cellH - ly) / (2 * hh)
+          const sy = Math.min(SAMPLE_H - 1, Math.max(0, Math.floor(v * SAMPLE_H)))
+          for (let c = Math.max(0, c0 + 1); c < Math.min(cols, c1); c++) {
+            if (!shot) {
+              grid!.put(c, r, RAMP_G[0], FG, 0)
+              continue
+            }
+            const u = ((c + 0.5) * cellW - lx) / (2 * hw)
+            const si = sy * SAMPLE_W + Math.min(SAMPLE_W - 1, Math.max(0, Math.floor(u * SAMPLE_W)))
+            const L = shot.lum[si]
+            if (L < 0.14) {
+              grid!.put(c, r, RAMP_G[0], FG, 0)
+              continue
+            }
+            const hu = shot.hue[si]
+            grid!.put(c, r, RAMP_G[Math.min(RAMP_G.length - 1, 1 + Math.floor(L * (RAMP_G.length - 1)))], hu === 1 ? A1 : hu === 2 ? A2 : FG, level(Math.min(1, L * 1.25 + 0.15) * fade))
+          }
         }
         const tag = `[ ${String(i + 1).padStart(2, "0")} / 03 ]`
         if (r0 - 1 >= 0) grid!.text(Math.floor(cxT / cellW - tag.length / 2), r0 - 1, tag, A2, lv)
