@@ -9,6 +9,7 @@
 import type { Palette } from "../palettes"
 import { CASES } from "./sections"
 import { Reveal } from "./reveal"
+import { Threads } from "./threads"
 import { CASE_META, GoLink, OTHER_FRONTS, PortalLink, SLUGS, display, label, localeOf, sans, useBase } from "./studio"
 
 const FACTS: [string, string][] = [
@@ -46,7 +47,7 @@ const SKILLS: [string, string[]][] = [
 ]
 
 const PROOF = [
-  { n: "0", l: "vendas a mais com 200 compradores disputando 50 unidades (stockrush, Java e Spring Boot)" },
+  { n: "200", l: "compradores simultâneos disputando 50 unidades, sem uma venda a mais (stockrush, Java e Spring Boot)" },
   { n: "2 anos", l: "de júnior a pleno na Aeon Tech, hoje liderando um produto próprio" },
   { n: "80%+", l: "de cobertura de testes no Corta-aí, com as regras de negócio em e2e" },
   { n: "30–50", l: "incidentes por mês em on-call noturno de uma grande rede varejista (TCS)" },
@@ -178,13 +179,14 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
       <Reveal className="mt-28 md:mt-36">
         <p className={label} style={{ color: pal.a2 }}>Além do produto</p>
         {/* DRAFT */}
-        <h2 className="mt-3 max-w-4xl text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.86]" style={display}>A mesma análise, outros assuntos.</h2>
+        <h2 className="mt-3 max-w-4xl text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.86]" style={display}>As perguntas que atravessam o trabalho.</h2>
         <p className="mt-5 max-w-2xl text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
-          Escrita técnica, ensaios e música fazem parte do estúdio. São o mesmo exercício de entender como algo
-          funciona por dentro e explicar de forma direta.
+          Sete notas de laboratório e oito ensaios, de arquitetura de IA à história da informação no Brasil. Os temas
+          voltam de um texto para outro: cada fio abaixo liga os textos em que uma mesma pergunta aparece.
         </p>
       </Reveal>
-      <div className="mt-10 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: `${pal.fg}1f` }}>
+      <Reveal><Threads pal={pal} /></Reveal>
+      <div className="mt-20 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: `${pal.fg}1f` }}>
         {fronts.map((f, i) => (
           <Reveal key={f.k} delay={i * 80} style={{ background: pal.bg }}>
             <GoLink pal={pal} href={f.href} title={f.k.toUpperCase()} kicker={f.n} className="group flex h-full sm:min-h-[14rem] flex-col justify-between gap-6 p-6 md:p-7">
