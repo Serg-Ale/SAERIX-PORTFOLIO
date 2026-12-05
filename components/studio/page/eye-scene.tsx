@@ -228,15 +228,17 @@ export function EyePage({ pal }: { pal: Palette }) {
       const dive = Math.pow(smooth(ZOOM[0], ZOOM[1], p), 2.6)
       const zc = smooth(ZOOM[0], ZOOM[0] + 0.08, p) // the pupil slides to the centre before the fall
       const field = 1 - smooth(ZOOM[0], ZOOM[0] + 0.07, p)
-      const come = 0.88 + smooth(0.05, 0.35, p) * 0.12
+      const come = 0.94 + smooth(0.05, 0.35, p) * 0.06
       // portrait: the iris fills the width. The fall is exponential, so it feels like acceleration
-      const A = (narrow ? W * 0.56 : Math.min(W * 0.34, H * 0.7)) * come * Math.pow(90, dive)
-      const B = A * (narrow ? 0.66 : 0.55)
-      const ri = A * (narrow ? 0.5 : 0.43)
+      const A = (narrow ? W * 0.74 : Math.min(W * 0.37, H * 0.78)) * come * Math.pow(90, dive)
+      const ri = A * (narrow ? 0.5 : 0.42)
+      // the lids are sized from the iris, so the iris reads round: at rest the upper lid just covers its top (the
+      // look of an eye paying attention), the lower lid meets its base; scrolled open, the whole iris shows
+      const B = ri * 1.33
 
       // waking up on its own, then the scroll opens it wide
-      // it opens most of the way by itself, so the first frame already reads as an eye
-      const intro = reduce ? 0.75 : smooth(0.4, 1.4, tSec) * 0.75
+      // it opens almost all the way by itself, so the first frame is already a round, looking eye
+      const intro = reduce ? 0.92 : smooth(0.4, 1.4, tSec) * 0.92
       let open = Math.max(intro, smooth(0.06, 0.28, p))
       if (!reduce && open > 0.25 && dive < 0.005) {
         if (tSec > s.nextBlink) {
@@ -271,12 +273,12 @@ export function EyePage({ pal }: { pal: Palette }) {
       const hb = reduce ? 0 : beat(t)
       const beatPh = reduce ? 0 : (t % BEAT) / BEAT
       const hippus = reduce ? 0 : Math.sin(t * 1.7) * 0.015 + Math.sin(t * 0.63) * 0.01
-      const rp = ri * (0.3 + smooth(0.2, 0.34, p) * 0.3 + smooth(ZOOM[0], ZOOM[1] - 0.06, p) * 0.36 + hb * 0.045 + hippus) * (1 - s.light * 0.32)
+      const rp = ri * (0.34 + smooth(0.2, 0.34, p) * 0.3 + smooth(ZOOM[0], ZOOM[1] - 0.06, p) * 0.36 + hb * 0.045 + hippus) * (1 - s.light * 0.32)
 
       // centre: the eye owns the middle of the screen; while diving, the reflected screen slides to the centre
-      const cx0 = W / 2, cy0 = H * (narrow ? 0.42 : 0.47)
+      const cx0 = W / 2, cy0 = H * (narrow ? 0.45 : 0.47)
       const cx = cx0 + (W / 2 - (cx0 + gx)) * zc
-      const cy = cy0 + (H * (narrow ? 0.42 : 0.47) - (cy0 + gy)) * zc
+      const cy = cy0 + (H * (narrow ? 0.45 : 0.47) - (cy0 + gy)) * zc
       const icx = cx + gx, icy = cy + gy
       eye.x = icx
       eye.y = icy
@@ -285,11 +287,11 @@ export function EyePage({ pal }: { pal: Palette }) {
       const wOf = (u: number) => Math.max(0, u < 0 ? 1 - Math.pow(-u, 2.4) : 1 - u * u) // round inner corner, pointed outer
       const lidU = (u: number) => {
         const w = wOf(u)
-        return cy + B * 0.18 * w - open * B * 0.82 * Math.pow(w, narrow ? 1 : 0.75)
+        return cy + B * 0.18 * w - open * B * 0.95 * Math.pow(w, narrow ? 0.8 : 0.62)
       }
       const lidL = (u: number) => {
         const w = wOf(u)
-        return cy + B * 0.18 * w + open * B * 0.5 * Math.pow(w, 1.1)
+        return cy + B * 0.18 * w + open * B * 0.62 * Math.pow(w, 0.9)
       }
       const crease = (u: number) => lidU(u) - (B * 0.26 + open * B * 0.1) * Math.pow(wOf(u), 0.9)
       const slopeOf = (f: (u: number) => number, u: number) => Math.atan((f(u + 0.01) - f(u - 0.01)) / (0.02 * A))
@@ -298,7 +300,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       const { cw, ch, px } = grid.spec
       const cellW = cw * px, cellH = ch * px
       const cols = grid.cols, rows = grid.rows
-      const R1 = A * 1.16
+      const R1 = A * 1.08
       const rot = (reduce ? 0 : t * 0.04) + s.gx * 0.15
       const maxWH = Math.max(W, H)
       const codeLevel = 1
@@ -320,6 +322,12 @@ export function EyePage({ pal }: { pal: Palette }) {
               grid.put(c, r, Math.abs(ang) < 0.18 ? G_EQ : dirGlyph(ang), FG, 3)
               continue
             }
+            // lashes: a short stroke every third column along the upper lid, leaning towards the outer corner
+            if (open > 0.3 && au > 0.12 && au < 0.93 && c % 3 === 0 && py > yu - cellH * 2.4 && py <= yu - cellH * 1.1) {
+              const ang = slopeOf(lidU, u) - Math.PI / 2 + u * 0.7
+              grid.put(c, r, dirGlyph(ang), FG, 2)
+              continue
+            }
             if (open > 0.03 && Math.abs(py - yl) < cellH * 0.5 && au < 0.97) {
               grid.put(c, r, dirGlyph(slopeOf(lidL, u)), FG, 1)
               continue
@@ -336,7 +344,7 @@ export function EyePage({ pal }: { pal: Palette }) {
 
               // catch lights: a window with four panes, and a small second one
               const hx = ix + ri * 0.4, hy = iy + ri * 0.36
-              const hw = Math.max(ri * 0.15, cellW * 1.2), hh = Math.max(ri * 0.11, cellH * 0.9)
+              const hw = Math.max(ri * 0.19, cellW * 1.4), hh = Math.max(ri * 0.14, cellH * 1.1)
               if (dive < 0.05 && (hx * hx) / (hw * hw) + (hy * hy) / (hh * hh) < 1.2 && Math.abs(hx) < hw && Math.abs(hy) < hh) {
                 const mull = Math.abs(hx) < Math.max(ri * 0.02, cellW * 0.5) || Math.abs(hy) < Math.max(ri * 0.018, cellH * 0.5)
                 grid.put(c, r, mull ? G_DOT : G_BLOCK, FG, mull ? 1 : 3)
