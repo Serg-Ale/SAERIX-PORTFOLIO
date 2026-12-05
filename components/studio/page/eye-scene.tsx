@@ -16,7 +16,7 @@
 import { useEffect, useRef } from "react"
 import { rgb, type Palette } from "../palettes"
 import { CASES } from "./sections"
-import { SYSTEMS } from "./eye-sections"
+import { ArchDiagram, ARCHS } from "./arch"
 import { HomeIndex } from "./home-index"
 import { SLUGS, useArrived, useBase, usePortal } from "./studio"
 import { EyeOutro } from "./eye-outro"
@@ -69,7 +69,7 @@ const STATIONS: [number, number][] = [[0.55, 0.66], [0.67, 0.78], [0.79, 0.9]] /
 const OUT: [number, number] = [0.9, 0.97]
 // each portal proves the thesis once: the product's real screen fills the doorway (interface), the scan line turns
 // it into its architecture (system), and the caption closes on a number (result)
-const PROOFS = CASES.map((c, i) => ({ k: c.t, v: c.d, tag: c.status, img: c.img, sys: SYSTEMS[i], stat: c.stat }))
+const PROOFS = CASES.map((c, i) => ({ k: c.t, v: c.d, tag: c.status, img: c.img, stat: c.stat }))
 // within a station the doorway grows fast, then creeps while the proof is read, then rushes past
 const grow = (sp: number, h: number) => (sp < 0.3 ? (sp / 0.3) * h : sp < 0.75 ? h + ((sp - 0.3) / 0.45) * 0.06 : h + 0.06 + ((sp - 0.75) / 0.25) * (0.94 - h))
 const DOOR_W = 640, DOOR_H = 400 // the doorway's DOM box before scaling (same 1.6 ratio as the ASCII frame)
@@ -691,8 +691,8 @@ export function EyePage({ pal }: { pal: Palette }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pr.img} alt="" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
               <div ref={(el) => { doors.current[i].out = el }} className="absolute inset-0 overflow-hidden" style={{ transform: "translateX(100%)" }}>
-                <div ref={(el) => { doors.current[i].inn = el }} className="absolute inset-0 flex items-center justify-center" style={{ background: pal.bg, transform: "translateX(-100%)" }}>
-                  <pre className="font-mono text-[11px] leading-[1.25]" style={{ color: pal.a2 }} aria-label={`Diagrama do sistema do ${pr.k}`}>{pr.sys}</pre>
+                <div ref={(el) => { doors.current[i].inn = el }} className="absolute inset-0" style={{ background: pal.bg, transform: "translateX(-100%)" }}>
+                  <ArchDiagram pal={pal} arch={ARCHS[i]} label={`Arquitetura do ${pr.k}`} className="absolute inset-x-2 bottom-1 top-9 h-[calc(100%-2.5rem)] w-[calc(100%-1rem)]" />
                 </div>
                 <i aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: pal.a1, boxShadow: `0 0 18px ${pal.a1}` }} />
               </div>

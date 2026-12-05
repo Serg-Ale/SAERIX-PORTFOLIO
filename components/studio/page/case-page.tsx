@@ -2,14 +2,15 @@
 // not a show: the product's screen fills the viewport and the scroll drags a scan line across it, uncovering the
 // system behind. Then the case is written like a studio's: a spec sheet (context, role, fronts, stack, status), and
 // fixed blocks — the decision, what I did, what was guaranteed, results. Long text is set in a sans, for reading.
-// Facts only from CASES / DEPTH / SYSTEMS. Motion: transform/opacity only; reduced motion = a static half split.
+// Facts only from CASES / DEPTH / ARCHS. Motion: transform/opacity only; reduced motion = a static half split.
 
 "use client"
 
 import { useEffect, useRef } from "react"
 import type { Palette } from "../palettes"
 import { CASES } from "./sections"
-import { DEPTH, SYSTEMS } from "./eye-sections"
+import { DEPTH } from "./eye-sections"
+import { ArchDiagram, ARCHS } from "./arch"
 import { HoleTrigger } from "./egg"
 import { Reveal } from "./reveal"
 import { clamp, smooth, useStickyProgress } from "./scroll"
@@ -47,7 +48,7 @@ function Revelation({ pal, i }: { pal: Palette; i: number }) {
         <div ref={outer} className="absolute inset-0 overflow-hidden" style={{ transform: "translateX(100%)" }}>
           <div ref={inner} className="absolute inset-0 flex items-center justify-center" style={{ transform: "translateX(-100%)", background: pal.bg }}>
             <div aria-hidden className="absolute inset-0 opacity-40" style={{ backgroundImage: `radial-gradient(${pal.fg}2e 1px, transparent 1px)`, backgroundSize: "18px 18px" }} />
-            <div className="relative -mt-[12vh] shrink-0 whitespace-pre font-mono text-[7.5px] leading-[1.25] sm:text-[10px] md:text-[13px] lg:text-[15px]" style={{ color: pal.a2 }} aria-label={`Diagrama do sistema do ${c.t}`}>{SYSTEMS[i]}</div>
+            <ArchDiagram pal={pal} arch={ARCHS[i]} label={`Arquitetura do ${c.t}`} className="relative -mt-[14vh] w-[min(94vw,64rem)] max-h-[62vh]" />
           </div>
         </div>
         {/* scan line */}
