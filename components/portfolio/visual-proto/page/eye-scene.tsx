@@ -16,7 +16,8 @@
 import { useEffect, useRef } from "react"
 import { rgb, type Palette } from "../palettes"
 import { CASES } from "./sections"
-import { CasesXRay, Rigor, StackPlain } from "./eye-sections"
+import { HomeIndex } from "./home-index"
+import { SLUGS, useArrived, useBase, usePortal } from "./studio"
 import { EyeOutro } from "./eye-outro"
 import { HoleTrigger } from "./egg"
 import { ShuffleText } from "./shuffle"
@@ -57,7 +58,7 @@ const CODE = [
 // no '#', '@' or '%' in the drawing: at 4–5 px a cell they binarise into blobs that read as stray currency signs
 const G_DOT = glyph("·"), G_PLUS = glyph("+"), G_BLOCK = glyph("█"), G_COLON = glyph(":"), G_EQ = glyph("="), G_TILDE = glyph("~"), G_BAR = glyph("|")
 
-const HIDE_EGG_OVER = ["cases", "rigor", "stack"]
+const HIDE_EGG_OVER = ["index"]
 const HUD = ["Abertura", "Olhar", "Tese", "Mergulho", "Casos", "Esta página"]
 const chapterAt = (p: number) => (p < 0.06 ? 0 : p < 0.2 ? 1 : p < 0.34 ? 2 : p < 0.5 ? 3 : p < 0.9 ? 4 : 5)
 // timeline (scroll progress of the hero)
@@ -130,9 +131,13 @@ export function EyePage({ pal }: { pal: Palette }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const chapters = useRef<(HTMLDivElement | null)[]>([])
   const hud = useRef<HTMLSpanElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const base = useBase()
+  const portal = usePortal(pal)
+  useArrived()
   const st = useRef({
     p: 0, inView: true, tx: 0, ty: 0, gx: 0, gy: 0, mjx: 0, mjy: 0, light: 0, lightT: 0,
-    lastInput: -99, vel: 0, prevP: 0, lastT: 0, nextSaccade: 0, nextMicro: 0, blinkT: -9, nextBlink: 3.2,
+    lastInput: -99, station: -1, vel: 0, prevP: 0, lastT: 0, nextSaccade: 0, nextMicro: 0, blinkT: -9, nextBlink: 3.2,
   })
 
   const ref = useStickyProgress<HTMLElement>((p, inView) => {
@@ -495,14 +500,20 @@ export function EyePage({ pal }: { pal: Palette }) {
       [0.955, 0.975, 1.01, 1.02],
     ]
     const overlays = (p: number) => {
+      let station = -1
       chapters.current.forEach((el, i) => {
         if (!el) return
         const [a, b, c2, d] = ranges[i]
         const o = smooth(a, b, p) * (1 - smooth(c2, d, p))
+        if (i >= 2 && i <= 4 && o > 0.6) station = i - 2 // a portal is on screen: the whole stage becomes its door
         el.style.opacity = String(o)
         el.style.visibility = o < 0.01 ? "hidden" : "visible"
         el.style.transform = `translateY(${Math.round((1 - o) * 6) * 4}px)`
       })
+      if (station !== s.station) {
+        s.station = station
+        if (stage.current) stage.current.style.cursor = station >= 0 ? "pointer" : ""
+      }
     }
 
     // One cell seen from inside the eye: iris fibres stretched to infinity and rings of dots rushing past. Each cell is
@@ -617,6 +628,15 @@ export function EyePage({ pal }: { pal: Palette }) {
   }, [pal])
 
   const go = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+  // the portal frame on screen is about a third of the stage, centred; the transition grows from there
+  const enter = (i: number) => {
+    const W = innerWidth, H = innerHeight
+    portal(`${base}/casos/${SLUGS[i]}`, new DOMRect(W * 0.3, H * 0.25, W * 0.4, H * 0.4), PROOFS[i].k, `Caso ${String(i + 1).padStart(2, "0")} / 03`)
+  }
+  // only a click on the drawing itself (not on a caption, a button or the index link) goes through the door
+  const onStage = (e: React.MouseEvent) => {
+    if (st.current.station >= 0 && e.target instanceof HTMLCanvasElement) enter(st.current.station)
+  }
   // every chapter caption sits in the same place: bottom-left, on the page grid, over a static scrim
   const caption = "pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-20 opacity-0 md:px-12 md:pb-20"
   return (
@@ -624,7 +644,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       {/* the site's body is light; on this page any overscroll or gap must stay dark */}
       <style>{`html,body{background:${pal.bg} !important}`}</style>
       <section ref={ref} id="hero" className="relative" style={{ height: `${HERO_VH}vh` }}>
-        <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div ref={stage} onClick={onStage} className="sticky top-0 h-[100svh] overflow-hidden">
           <canvas ref={canvas} className="absolute left-0 top-0" style={{ imageRendering: "pixelated" }} aria-hidden />
           {/* vignette, scanlines and the caption scrim: static layers, no per-frame cost */}
           <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 47%, transparent 42%, rgba(0,0,0,.6) 100%)" }} />
@@ -659,6 +679,7 @@ export function EyePage({ pal }: { pal: Palette }) {
               <p className={label} style={{ color: pal.a2 }}>Caso {String(i + 1).padStart(2, "0")} / 03 · {pr.tag}</p>
               <h3 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{pr.k}</h3>
               <p className={`${body} mt-3 max-w-md`}>{pr.v}</p>
+              <button onClick={(e) => { e.stopPropagation(); enter(i) }} className={`${label} pointer-events-auto mt-5 px-4 py-2 font-bold`} style={{ background: pal.a1, color: pal.bg }}>Entrar no caso →</button>
             </div>
           ))}
 
@@ -667,19 +688,17 @@ export function EyePage({ pal }: { pal: Palette }) {
             <p className={label} style={{ color: pal.a2 }}>{SELF_LABEL}</p>
             <h2 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{SELF_TITLE}</h2>
             <p className={`${body} mt-3 max-w-md`} style={{ color: pal.mute }}>{SELF_BODY}</p>
-            <button onClick={go("cases")} className={`${label} pointer-events-auto mt-5 border px-4 py-2`} style={{ borderColor: pal.fg, color: pal.fg }}>Ver os casos por dentro ↓</button>
+            <button onClick={go("index")} className={`${label} pointer-events-auto mt-5 border px-4 py-2`} style={{ borderColor: pal.fg, color: pal.fg }}>Ver o trabalho e as frentes ↓</button>
           </div>
 
           {/* index + a way out for people who only want to evaluate */}
           <div className={`${label} absolute bottom-6 left-5 flex items-center gap-4 whitespace-nowrap md:left-12 md:gap-5`} style={{ color: pal.mute }}>
             <span ref={hud} style={{ color: pal.a1 }}>01 / 06 · Abertura</span>
-            <button onClick={go("cases")} className="underline decoration-1 underline-offset-4 hover:opacity-80"><span className="md:hidden">Casos ↓</span><span className="hidden md:inline">Pular para os casos</span></button>
+            <button onClick={go("index")} className="underline decoration-1 underline-offset-4 hover:opacity-80"><span className="md:hidden">Índice ↓</span><span className="hidden md:inline">Pular para o índice</span></button>
           </div>
         </div>
       </section>
-      <CasesXRay pal={pal} id="cases" />
-      <Rigor pal={pal} id="rigor" />
-      <StackPlain pal={pal} id="stack" />
+      <HomeIndex pal={pal} id="index" />
       <EyeOutro pal={pal} id="contact" />
       <HoleTrigger pal={pal} hideOver={HIDE_EGG_OVER} />
     </main>

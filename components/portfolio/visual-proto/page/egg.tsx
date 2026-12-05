@@ -48,7 +48,11 @@ export function HoleTrigger({ pal, hideOver = [] }: { pal: Palette; hideOver?: s
   }, [key])
   const dive = (e: React.MouseEvent) => {
     setDisc({ x: e.clientX, y: e.clientY })
-    setTimeout(() => { router.replace(`${pathname}?v=1&c=brasa`, { scroll: false }); window.scrollTo(0, 0) }, 850)
+    // the backstage has its own address; remember the page you fell from, so "back to the surface" returns there
+    sessionStorage.setItem("egg-return", location.pathname + location.search)
+    const i = pathname.indexOf("/proto-visual")
+    const base = i >= 0 ? pathname.slice(0, i + "/proto-visual".length) : pathname
+    setTimeout(() => { router.push(`${base}/bastidores`); window.scrollTo(0, 0) }, 850)
   }
   return (
     <>
@@ -83,7 +87,12 @@ export function SurfaceLink({ pal }: { pal: Palette }) {
   const router = useRouter()
   const pathname = usePathname()
   return (
-    <button onClick={() => { router.replace(`${pathname}?v=2`, { scroll: false }); window.scrollTo(0, 0) }}
+    <button onClick={() => {
+      const back = sessionStorage.getItem("egg-return")
+      const i = pathname.indexOf("/proto-visual")
+      router.push(back ?? (i >= 0 ? pathname.slice(0, i + "/proto-visual".length) : `${pathname}?v=2`))
+      window.scrollTo(0, 0)
+    }}
       className="fixed bottom-4 right-4 z-[60] px-3 py-2 font-mono sm:bottom-6 sm:right-6 sm:px-4 sm:py-2.5 text-[11px] uppercase tracking-[0.3em]"
       style={{ background: pal.bg, color: pal.fg, border: `1.5px solid ${pal.fg}`, boxShadow: `4px 4px 0 ${pal.a1}` }}>
       ↑ <span className="hidden sm:inline">voltar à </span>superfície

@@ -23,7 +23,7 @@ const body = "font-mono text-[13px] leading-relaxed md:text-[14px]"
 const display = { fontFamily: "var(--font-bebas)" } as const
 
 // what the screen does not show, one per case (box drawing; only components named in CASES)
-const SYSTEMS: string[] = [
+export const SYSTEMS: string[] = [
   `┌────────────────────┐      ┌──────────────┐
 │ PAINEL WEB         │      │ WHATSAPP     │
 │ Next.js            │      └──────┬───────┘
@@ -80,7 +80,7 @@ const SYSTEMS: string[] = [
 ]
 
 // the one decision worth explaining per case, and what is protected or delivered (all from CASES)
-const DEPTH: { decision: string; guard: string }[] = [
+export const DEPTH: { decision: string; guard: string }[] = [
   {
     decision: "O agendamento começou como agente de IA no MVP (n8n, LangChain, tool calling) e evoluiu para fluxos fixos com transbordo para atendimento humano, a custo menor que a API oficial da Meta.",
     guard: "Testes e2e nas regras que custam caro: dupla reserva, multi-tenancy e prazo de cancelamento.",
