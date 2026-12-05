@@ -942,3 +942,44 @@
 }
 .ed-codeblock pre { margin: 0; padding: 18px 20px; font-size: 0.8125rem; line-height: 1.65; background: var(--ed-surface) !important; tab-size: 4; }
 .ed-codeblock pre code { font-size: inherit; background: none; padding: 0; }
+
+/* ---------- the studio's voice (ed-studio.tsx feeds the palette into the tokens above) ----------
+   Square edges like the rest of the site. The lab is a technical notebook: blueprint grid, a2 accent, display
+   titles. Essays are long-form reading: clean page, a1 accent, serif titles. */
+.ed :is(a, button, div, aside, details, figure, table, th, td, span, nav, section, input, summary, ol, ul, dl, dd, li, p, code, pre, img) { border-radius: 0 !important; }
+.ed { --ed-display: var(--font-bebas), var(--ed-sans); }
+
+.ed[data-series="lab"] {
+  background-image: linear-gradient(var(--ed-grid) 1px, transparent 1px), linear-gradient(90deg, var(--ed-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.ed[data-series="lab"] .ed-title,
+.ed[data-series="lab"] .ed-head h1 {
+  font-family: var(--ed-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 0.86;
+}
+.ed[data-series="lab"] .ed-title { font-size: clamp(3.6rem, 7.2vw, 7rem); }
+.ed[data-series="lab"] .ed-head h1 { font-size: clamp(3rem, 6.6vw, 5.8rem); }
+.ed-row[data-series="lab"] .ed-row-title {
+  font-family: var(--ed-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em;
+  font-size: clamp(1.9rem, 3.2vw, 2.7rem); line-height: 0.95;
+}
+
+.ed[data-series="essay"] .ed-title {
+  font-family: var(--ed-serif); font-weight: 600; letter-spacing: -0.03em; line-height: 0.98;
+  font-size: clamp(3.4rem, 8vw, 6.6rem);
+}
+.ed[data-series="essay"] .ed-head h1 { font-size: clamp(2.4rem, 5.4vw, 4.2rem); }
+
+/* series labels in the studio's mono caps */
+.ed .ed-mono, .ed .ed-count, .ed .ed-rail h2, .ed .ed-props dt {
+  font-family: var(--ed-mono); text-transform: uppercase; letter-spacing: 0.18em;
+}
+
+/* rows lead somewhere: the same wash and leading bar as the studio's rows, in the series' colour */
+.ed .ed-row { position: relative; isolation: isolate; }
+.ed .ed-row::before { content: ""; position: absolute; inset: 0 -16px; z-index: -1; background: color-mix(in srgb, var(--ed-text) 5%, transparent); opacity: 0; transition: opacity .3s; }
+.ed .ed-row::after { content: ""; position: absolute; left: -16px; top: 0; bottom: 0; width: 3px; background: var(--ed-accent); transform: scaleY(0); transform-origin: top; transition: transform .4s cubic-bezier(.76,0,.24,1); }
+.ed .ed-row:hover::before { opacity: 1; }
+.ed .ed-row:hover::after { transform: scaleY(1); }
+.ed .ed-row .ed-row-go { color: var(--ed-accent); }
+@media (prefers-reduced-motion: reduce) { .ed .ed-row::after { transition: none; } }

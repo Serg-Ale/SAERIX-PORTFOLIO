@@ -2,8 +2,7 @@ import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { getAllEssays, getAllLaboratoryEntries } from "@/lib/blog/server"
 import { getEditorialGraph, type SeriesType } from "@/lib/blog/graph"
-import { EditorialNav } from "./editorial-nav"
-import { EditorialFooter } from "./editorial-footer"
+import { EdFooter, EdStudio } from "./ed-studio"
 import { SkipLink } from "@/components/shared/skip-link"
 import { BASE_URL } from "@/lib/constants"
 import { EditorialIndex } from "./editorial-index"
@@ -46,10 +45,10 @@ export async function IndexPage({ series, locale }: { series: SeriesType; locale
   return (
     <main className="min-h-screen">
       <SkipLink targetId="editorial-content" />
-      <div id="editorial-content" className="ed">
-        <EditorialNav />
+      <div id="editorial-content" className="ed" data-series={series}>
+        <EdStudio series={series} />
         <EditorialIndex series={series} entries={entries} counts={{ essay: essays.length, lab: labs.length }} graph={graph} />
-        <EditorialFooter />
+        <EdFooter />
       </div>
     </main>
   )

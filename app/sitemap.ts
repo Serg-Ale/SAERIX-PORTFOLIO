@@ -2,6 +2,7 @@ import { MetadataRoute } from "next"
 import { getAllPosts } from "@/lib/blog/server"
 import { routing } from "@/i18n/routing"
 import { BASE_URL } from "@/lib/constants"
+import { SLUGS } from "@/components/studio/page/slugs"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages = routing.locales.flatMap((locale) => [
@@ -11,6 +12,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 1,
     },
+    {
+      url: `${BASE_URL}/${locale}/estudio`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    },
+    ...SLUGS.map((slug) => ({
+      url: `${BASE_URL}/${locale}/casos/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
     {
       url: `${BASE_URL}/${locale}/dev`,
       lastModified: new Date(),

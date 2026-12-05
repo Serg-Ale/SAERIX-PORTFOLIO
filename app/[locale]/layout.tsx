@@ -9,6 +9,7 @@ import { routing } from "@/i18n/routing"
 import { notFound } from "next/navigation"
 import { ThemeProvider } from "@/components/shared/theme-provider"
 import { MagneticCursor } from "@/components/shared/magnetic-cursor"
+import { paletteScript } from "@/components/studio/palettes"
 import "./globals.css"
 
 const geist = Geist({ 
@@ -119,10 +120,10 @@ export async function generateMetadata({
       type: "website",
       images: [
         {
-          url: "/og-default.png",
+          url: locale === "en" ? "/og-default-en.png" : "/og-default.png",
           width: 1200,
           height: 630,
-          alt: "Sérgio Alexandre — Software Engineer",
+          alt: locale === "en" ? "Sérgio Alexandre, Software Engineer · Mid-level Full Stack, 4+ years" : "Sérgio Alexandre, Engenheiro de Software · Full Stack Pleno, 4+ anos",
         },
       ],
     },
@@ -132,7 +133,7 @@ export async function generateMetadata({
       creator: "@lxndr_dev",
       title: titles[locale as keyof typeof titles] || titles.en,
       description: descriptions[locale as keyof typeof descriptions] || descriptions.en,
-      images: ["/og-default.png"],
+      images: [locale === "en" ? "/og-default-en.png" : "/og-default.png"],
     },
     icons: {
       icon: [
@@ -175,6 +176,10 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: paletteScript }} />
+        <style>{`html[data-pal-wait] body{visibility:hidden}`}</style>
+      </head>
       <body className={`${geist.variable} ${geistMono.variable} ${bebasNeue.variable} ${interTight.variable} ${literata.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"

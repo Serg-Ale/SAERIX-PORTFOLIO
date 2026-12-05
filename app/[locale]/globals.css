@@ -662,22 +662,11 @@
   z-index: -1;
 }
 
-/* Magnetic cursor - hide default cursor on desktop */
-@media (min-width: 768px) {
-  body {
-    cursor: none;
-    @media (prefers-reduced-motion: reduce) {
-      cursor: default;
-    }
-  }
-  
-  a, button, [data-magnetic], [role="button"] {
-    cursor: none;
-    @media (prefers-reduced-motion: reduce) {
-      cursor: default;
-    }
-  }
-}
+/* The site's cursor (components/shared/magnetic-cursor.tsx) hides the system one only while it runs */
+html.cursor-on, html.cursor-on * { cursor: none !important; }
+html.cursor-on :is(input, textarea, select, [contenteditable="true"]) { cursor: text !important; }
+/* without it (touch, reduced motion, before it loads) the system cursor says what is clickable */
+:is(a[href], button, [role="tab"], summary, [data-cursor]) { cursor: pointer; }
 
 /* Grain texture overlay */
 .grain-overlay {
