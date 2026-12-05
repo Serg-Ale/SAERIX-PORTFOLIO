@@ -8,8 +8,10 @@ import { PALETTES } from "./palettes"
 import { PageDescent } from "./page/pages"
 import { RecruiterStrip } from "./page/recruiter"
 import { TerrainPage } from "./page/terrain"
+import { AsciiTerrainPage } from "./page/ascii-terrain"
 
 const VARIANTS = [
+  { key: "3", name: "Página · Sinal ASCII", defaultPal: "sinal" },
   { key: "2", name: "Página · Sinal", defaultPal: "papel" },
   { key: "1", name: "Easter egg · Descida", defaultPal: "brasa" },
 ] as const
@@ -18,7 +20,7 @@ export function VisualProtoHost() {
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
-  const current = params.get("v") ?? "2"
+  const current = params.get("v") ?? "3"
   const active = VARIANTS.find((v) => v.key === current) ?? VARIANTS[0]
   const pal = PALETTES.find((p) => p.key === params.get("c")) ?? PALETTES.find((p) => p.key === active.defaultPal) ?? PALETTES[0]
 
@@ -60,6 +62,7 @@ export function VisualProtoHost() {
       <div key={`${active.key}-${pal.key}`}>
         {active.key === "1" && <PageDescent pal={pal} />}
         {active.key === "2" && <TerrainPage pal={pal} />}
+        {active.key === "3" && <AsciiTerrainPage pal={pal} />}
       </div>
       {process.env.NODE_ENV !== "production" && (
         <div className="fixed left-1/2 top-3 z-[999] flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/30 bg-white px-3 py-2 font-mono text-xs text-black shadow-xl">
