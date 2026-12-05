@@ -16,7 +16,8 @@
 import { useEffect, useRef } from "react"
 import { rgb, type Palette } from "../palettes"
 import { CASES } from "./sections"
-import { CasesXRay, ContactCalm, Rigor, StackPlain } from "./eye-sections"
+import { CasesXRay, Rigor, StackPlain } from "./eye-sections"
+import { EyeOutro } from "./eye-outro"
 import { HoleTrigger } from "./egg"
 import { ShuffleText } from "./shuffle"
 import { clamp, smooth, useStickyProgress } from "./scroll"
@@ -728,7 +729,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       <CasesXRay pal={pal} id="cases" />
       <Rigor pal={pal} id="rigor" />
       <StackPlain pal={pal} id="stack" />
-      <ContactCalm pal={pal} id="contact" />
+      <EyeOutro pal={pal} id="contact" />
       <HoleTrigger pal={pal} />
     </main>
   )
