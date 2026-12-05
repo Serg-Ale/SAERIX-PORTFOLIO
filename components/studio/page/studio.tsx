@@ -76,19 +76,29 @@ function transition(pal: Palette, push: (h: string) => void, href: string, o: Go
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
   const W = innerWidth, H = innerHeight
   const path = href.replace(/^\/(en|pt-BR)(?=\/|$|#)/, "") || "/"
+  // the lab is a technical notebook (a2, blueprint grid); essays are long-form reading (a1, serif, clean page)
+  const series = /^\/laboratorio(\/|$)/.test(path) ? "lab" : /^\/ensaios(\/|$)/.test(path) ? "essay" : null
+  const acc = series === "lab" ? pal.a2 : pal.a1
+  const long = (o.title ?? "").length > 16
+  const grid = series === "lab"
+    ? `background-image:linear-gradient(${pal.fg}1c 1px,transparent 1px),linear-gradient(90deg,${pal.fg}1c 1px,transparent 1px);background-size:32px 32px`
+    : series === "essay" ? "" : `background-image:radial-gradient(${pal.fg}2e 1px,transparent 1px);background-size:18px 18px`
+  const face = series === "essay"
+    ? `font-family:var(--font-literata),Georgia,serif;font-weight:600;letter-spacing:-.02em;font-size:${long ? "clamp(2.2rem,5.4vw,4.6rem)" : "clamp(3rem,8vw,7rem)"};line-height:1.04`
+    : `font-family:var(--font-bebas);font-size:${long ? "clamp(2.8rem,7vw,6rem)" : "clamp(3.2rem,10vw,9rem)"};line-height:.85`
   const root = document.createElement("div")
   root.setAttribute("aria-hidden", "true")
   root.style.cssText = "position:fixed;inset:0;z-index:1000;pointer-events:auto"
   const panel = document.createElement("div")
   panel.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${pal.bg};transform-origin:0 0;will-change:transform`
   const line = (side: "left" | "right") =>
-    `<div data-${side} style="position:absolute;top:0;bottom:0;${side}:-1px;width:2px;background:${pal.a1};box-shadow:0 0 24px 2px ${pal.a1}"></div>`
+    `<div data-${side} style="position:absolute;top:0;bottom:0;${side}:-1px;width:2px;background:${acc};box-shadow:0 0 24px 2px ${acc}"></div>`
   panel.innerHTML = `${line("left")}${line("right")}
-    <div style="position:absolute;inset:0;opacity:.35;background-image:radial-gradient(${pal.fg}2e 1px,transparent 1px);background-size:18px 18px"></div>
+    <div style="position:absolute;inset:0;opacity:.35;${grid}"></div>
     <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 1.25rem">
       <div data-t style="opacity:0;transition:opacity 220ms 200ms ease">
-        <div style="font:11px var(--font-geist-mono),monospace;letter-spacing:.22em;text-transform:uppercase;color:${pal.a2}">${o.kicker ?? ""}</div>
-        <div data-title style="font-family:var(--font-bebas);color:${pal.fg};font-size:clamp(3.2rem,10vw,9rem);line-height:.85;margin-top:.6rem;white-space:nowrap"></div>
+        <div style="font:11px var(--font-geist-mono),monospace;letter-spacing:.22em;text-transform:uppercase;color:${series ? acc : pal.a2}">${o.kicker ?? ""}</div>
+        <div data-title style="${face};color:${pal.fg};margin:.6rem auto 0;max-width:${long ? "16ch" : "none"};white-space:${long ? "normal" : "nowrap"};text-wrap:balance"></div>
         <div style="font:11px var(--font-geist-mono),monospace;letter-spacing:.14em;color:${pal.mute};margin-top:1rem">${path}</div>
       </div>
     </div>`
@@ -106,7 +116,7 @@ function transition(pal: Palette, push: (h: string) => void, href: string, o: Go
     panel.style.transition = "opacity 200ms ease"
   } else if (portal) {
     const r = o.from!
-    panel.style.outline = `1px solid ${pal.a1}`
+    panel.style.outline = `1px solid ${acc}`
     lead.style.opacity = "0"
     panel.style.transform = `translate(${r.left}px, ${r.top}px) scale(${r.width / W}, ${r.height / H})`
     panel.style.transition = `transform 680ms ${EASE}`

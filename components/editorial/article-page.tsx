@@ -5,8 +5,7 @@ import { Link } from "@/i18n/routing"
 import { MDXRemote } from "next-mdx-remote/rsc"
 import { getAllEssays, getAllLaboratoryEntries, getEssayBySlug, getLaboratoryEntryBySlug, generateTOC } from "@/lib/blog/server"
 import { getEditorialGraph, type SeriesType } from "@/lib/blog/graph"
-import { EditorialNav } from "./editorial-nav"
-import { EditorialFooter } from "./editorial-footer"
+import { EdFooter, EdStudio } from "./ed-studio"
 import { SkipLink } from "@/components/shared/skip-link"
 import { BASE_URL } from "@/lib/constants"
 import { getEdMdxComponents } from "./ed-mdx"
@@ -119,7 +118,7 @@ export async function ArticlePage({ series, params }: { series: SeriesType; para
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SkipLink targetId="article-content" />
       <div className="ed" data-series={series}>
-        <EditorialNav />
+        <EdStudio series={series} />
         <ReadingProgress />
         <div className="ed-wrap">
           <ReadingShell
@@ -213,7 +212,7 @@ export async function ArticlePage({ series, params }: { series: SeriesType; para
 
           </ReadingShell>
         </div>
-        <EditorialFooter />
+        <EdFooter />
       </div>
     </main>
   )

@@ -59,7 +59,7 @@ export function StudioNav({ pal, current, home = false }: { pal: Palette; curren
           <GoLink pal={pal} href={studio.href} title={studio.title} kicker={studio.kicker} className={`${label} ${item}`} style={on("estudio")}>Estúdio</GoLink>
           <span aria-hidden className="h-4 w-px" style={{ background: `${pal.fg}40` }} />
           {others.map((o) => (
-            <GoLink key={o.k} pal={pal} href={o.href} title={o.title} kicker={o.kicker} className={`${label} ${item} normal-case tracking-[0.08em]`} style={{ opacity: 0.5 }}>{o.k}</GoLink>
+            <GoLink key={o.k} pal={pal} href={o.href} title={o.title} kicker={o.kicker} className={`${label} ${item} normal-case tracking-[0.08em]`} style={current && o.href.endsWith(`/${current}`) ? on(current) : { opacity: 0.5 }}>{o.k}</GoLink>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-3">
