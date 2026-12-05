@@ -70,7 +70,7 @@ const PROOFS = CASES.map((c) => ({ k: c.t, v: c.d, tag: c.status }))
 
 // The timeline above is written in its own units; the hero's scroll distance (vh) is mapped onto it here. Opening,
 // gaze and thesis keep their pace; the dive and the portals are short, so the first readable case comes a screen
-// screens sooner; and "this page" stays on screen after the tunnel has gone, so it is read on a calm background.
+// sooner; and "this page" stays on screen after the tunnel has gone, so it is read on a calm background.
 const HERO_VH = 520
 const KNOTS: [number, number][] = [
   [0, 0], [177, 0.34], [245, 0.52], [258, 0.55], [292, 0.66], [296, 0.67], [330, 0.78], [334, 0.79], [368, 0.9], [392, 0.97], [420, 1],
