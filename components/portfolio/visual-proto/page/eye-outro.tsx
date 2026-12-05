@@ -14,7 +14,7 @@ import { AsciiCanvas, FrameBudget, RAMP, glyph, type GridSpec } from "./ascii-en
 const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 const body = "font-mono text-[13px] leading-relaxed md:text-[15px]"
 const display = { fontFamily: "var(--font-bebas)" } as const
-const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês EF SET 72/100"
+const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês C2"
 
 const FG = 1, A1 = 2, A2 = 3, AMB = 4
 const DIR_G = [..."-\\|/"].map(glyph)

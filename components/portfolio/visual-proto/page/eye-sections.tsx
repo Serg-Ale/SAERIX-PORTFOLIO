@@ -238,7 +238,7 @@ export function StackPlain({ pal, id }: { pal: Palette; id?: string }) {
 }
 
 // ---------- contact: sober; availability is the owner's call ----------
-const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês EF SET 72/100"
+const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês C2"
 export function ContactCalm({ pal, id }: { pal: Palette; id?: string }) {
   return (
     <section id={id} className="relative px-5 pb-20 pt-28 md:px-12 md:pt-36" style={{ background: pal.bg, color: pal.fg, borderTop: `1px solid ${pal.fg}33` }}>

@@ -52,7 +52,7 @@ const PROOFS = [
   { k: "HARDWARE E NUVEM", v: "Atrium: acesso facial em Kubernetes, time em 3 países." },
   { k: "RIGOR DE ENGENHARIA", v: "Stockrush: 200 compradores, 50 unidades, 0 vendas a mais." },
 ]
-const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês EF SET 72/100"
+const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês C2"
 
 const Rule = ({ pal }: { pal: Palette }) => <div className="h-px w-full" style={{ background: `${pal.fg}55` }} />
 
