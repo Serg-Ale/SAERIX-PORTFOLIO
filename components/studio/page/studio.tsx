@@ -1,4 +1,4 @@
-// PROTOTYPE — the site cut into pages, studio-style. Each page has its own job and its own "wow":
+// The site cut into pages, studio-style. Each page has its own job and its own "wow":
 //   home     = the piece (immersion: the eye) + an index of work by front + contact
 //   /casos/x = revelation (a full-screen X-ray), then a case written to be read: what, why/how, what was guaranteed
 //   /estudio = proof (the Stockrush race, live), how the work is done, tools, credentials, CV
@@ -43,11 +43,13 @@ export const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 export const display = { fontFamily: "var(--font-bebas)" } as const
 export const sans = { fontFamily: "var(--font-geist), system-ui, sans-serif" } as const
 
-// "/pt-BR/proto-visual/casos/atrium" -> "/pt-BR/proto-visual"
+// the site's root for the current locale: "/pt-BR/casos/atrium" -> "/pt-BR"
+export const baseOf = (pathname: string) => {
+  const seg = pathname.split("/")[1]
+  return `/${seg === "en" || seg === "pt-BR" ? seg : "pt-BR"}`
+}
 export function useBase() {
-  const pathname = usePathname() ?? ""
-  const i = pathname.indexOf("/proto-visual")
-  return i >= 0 ? pathname.slice(0, i + "/proto-visual".length) : "/pt-BR/proto-visual"
+  return baseOf(usePathname() ?? "")
 }
 export const localeOf = (base: string) => base.split("/")[1] || "pt-BR"
 
@@ -73,7 +75,7 @@ function transition(pal: Palette, push: (h: string) => void, href: string, o: Go
   busy = true
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
   const W = innerWidth, H = innerHeight
-  const path = href.replace(/^\/[^/]+\/proto-visual/, "") || "/"
+  const path = href.replace(/^\/(en|pt-BR)(?=\/|$|#)/, "") || "/"
   const root = document.createElement("div")
   root.setAttribute("aria-hidden", "true")
   root.style.cssText = "position:fixed;inset:0;z-index:1000;pointer-events:auto"

@@ -7,6 +7,7 @@ import { useRouter, usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import type { Palette } from "../palettes"
 import type { CaseItem } from "./tunnel-section"
+import { baseOf } from "./studio"
 
 export const EGG_ITEMS: CaseItem[] = [
   {
@@ -50,8 +51,7 @@ export function HoleTrigger({ pal, hideOver = [] }: { pal: Palette; hideOver?: s
     setDisc({ x: e.clientX, y: e.clientY })
     // the backstage has its own address; remember the page you fell from, so "back to the surface" returns there
     sessionStorage.setItem("egg-return", location.pathname + location.search)
-    const i = pathname.indexOf("/proto-visual")
-    const base = i >= 0 ? pathname.slice(0, i + "/proto-visual".length) : pathname
+    const base = baseOf(pathname)
     setTimeout(() => { router.push(`${base}/bastidores`); window.scrollTo(0, 0) }, 850)
   }
   return (
@@ -89,8 +89,7 @@ export function SurfaceLink({ pal }: { pal: Palette }) {
   return (
     <button onClick={() => {
       const back = sessionStorage.getItem("egg-return")
-      const i = pathname.indexOf("/proto-visual")
-      router.push(back ?? (i >= 0 ? pathname.slice(0, i + "/proto-visual".length) : `${pathname}?v=2`))
+      router.push(back ?? baseOf(pathname))
       window.scrollTo(0, 0)
     }}
       className="fixed bottom-4 right-4 z-[60] px-3 py-2 font-mono sm:bottom-6 sm:right-6 sm:px-4 sm:py-2.5 text-[11px] uppercase tracking-[0.3em]"
