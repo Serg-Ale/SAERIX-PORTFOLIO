@@ -4,14 +4,14 @@
 
 "use client"
 
-import Link from "next/link"
 import type { Palette } from "../palettes"
 import { CASES } from "./sections"
 import { RaceSim } from "./more-sections"
 import { STACK_GROUPS } from "./stack"
 import { HoleTrigger } from "./egg"
 import { Reveal } from "./reveal"
-import { FRONTS, SLUGS, SiteHeader, StudioFooter, display, label, sans, useArrived, useBase } from "./studio"
+import { FRONTS, GoLink, OTHER_FRONTS, SLUGS, StudioFooter, display, label, localeOf, sans, useArrived, useBase } from "./studio"
+import { StudioNav } from "./studio-nav"
 
 // DRAFT: how the work is done, written from facts already on the site (ADRs, e2e on costly rules, MVP → fixed flows)
 const METHOD: { k: string; t: string; d: string }[] = [
@@ -23,11 +23,10 @@ const METHOD: { k: string; t: string; d: string }[] = [
 export function StudioPage({ pal }: { pal: Palette }) {
   useArrived()
   const base = useBase()
-  const locale = base.split("/")[1] ?? "pt-BR"
   return (
     <main style={{ background: pal.bg, color: pal.fg }}>
       <style>{`html,body{background:${pal.bg} !important}`}</style>
-      <SiteHeader pal={pal} current="estudio" />
+      <StudioNav pal={pal} current="estudio" />
 
       {/* proof first */}
       <section className="grid min-h-[100svh] items-center gap-10 px-5 pb-16 pt-28 md:px-12 lg:grid-cols-12">
@@ -68,13 +67,16 @@ export function StudioPage({ pal }: { pal: Palette }) {
               <p className="text-[clamp(2rem,3.4vw,3rem)] leading-none" style={display}>{f.t.toUpperCase()}</p>
               <p className="mt-3 max-w-md text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>{f.d}</p>
               <p className={`${label} mt-5 flex flex-wrap gap-x-4 gap-y-2`}>
-                {f.cases.map((ci) => <Link key={ci} href={`${base}/casos/${SLUGS[ci]}`} className="underline underline-offset-4" style={{ color: pal.fg }}>{CASES[ci].t} →</Link>)}
+                {f.cases.map((ci) => <GoLink key={ci} pal={pal} href={`${base}/casos/${SLUGS[ci]}`} title={CASES[ci].t} kicker={`Caso ${CASES[ci].n} / 03`} className="underline underline-offset-4" style={{ color: pal.fg }}>{CASES[ci].t} →</GoLink>)}
               </p>
             </div>
           ))}
         </div>
         <p className="mt-8 max-w-2xl text-[15px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
-          Fora da engenharia, o estúdio também escreve e toca: <Link href={`/${locale}/laboratorio`} className="underline underline-offset-4" style={{ color: pal.fg }}>Laboratório</Link>, <Link href={`/${locale}/ensaios`} className="underline underline-offset-4" style={{ color: pal.fg }}>Ensaios</Link> e <Link href={`/${locale}/saerix`} className="underline underline-offset-4" style={{ color: pal.fg }}>SAERIX</Link>.
+          Fora da engenharia, o estúdio também escreve e toca:{" "}
+          {OTHER_FRONTS(localeOf(base)).map((o, i, arr) => (
+            <span key={o.k}><GoLink pal={pal} href={o.href} title={o.k.toUpperCase()} kicker={o.n} className="underline underline-offset-4" style={{ color: pal.fg }}>{o.k}</GoLink>{i < arr.length - 2 ? ", " : i === arr.length - 2 ? " e " : "."}</span>
+          ))}
         </p>
       </section>
 

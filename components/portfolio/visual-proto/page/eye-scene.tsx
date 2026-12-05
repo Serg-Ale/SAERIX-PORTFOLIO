@@ -653,14 +653,13 @@ export function EyePage({ pal }: { pal: Palette }) {
 
           {/* 01 · opening: who, in the corner; the eye owns the middle */}
           <div ref={(el) => { chapters.current[0] = el }} className="pointer-events-none absolute inset-0">
-            <div className="pointer-events-auto flex items-start justify-between gap-4 px-5 pt-6 md:px-12 md:pt-9">
+            <div className="pointer-events-auto flex items-start justify-between gap-4 px-5 pt-20 md:px-12 md:pt-24">
               <div>
                 <p className="font-mono text-[13px] md:text-[15px]" style={{ color: pal.fg }}><ShuffleText text={EYEBROW} delay={900} radius={60} inherit /></p>
                 <h1 className="mt-2 text-[clamp(2.4rem,4.6vw,4.6rem)] leading-[0.85]" style={display}>
                   <ShuffleText text={"SÉRGIO\nALEXANDRE"} accent={pal.a1} />
                 </h1>
               </div>
-              <button onClick={go("contact")} className={`${label} shrink-0 px-4 py-2 font-bold`} style={{ background: pal.a1, color: pal.bg }}>Falar comigo</button>
             </div>
             <div className="absolute inset-x-0 bottom-0 px-5 pb-20 md:px-12">
               <p className={`${body} max-w-md`}>{SCOPE}</p>

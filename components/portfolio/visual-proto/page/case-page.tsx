@@ -13,7 +13,8 @@ import { DEPTH, SYSTEMS } from "./eye-sections"
 import { HoleTrigger } from "./egg"
 import { Reveal } from "./reveal"
 import { clamp, smooth, useStickyProgress } from "./scroll"
-import { CASE_META, PortalLink, SLUGS, SiteHeader, StudioFooter, display, label, sans, useArrived, useBase } from "./studio"
+import { CASE_META, PortalLink, SLUGS, StudioFooter, display, label, sans, useArrived, useBase } from "./studio"
+import { StudioNav } from "./studio-nav"
 
 function Revelation({ pal, i }: { pal: Palette; i: number }) {
   const c = CASES[i]
@@ -116,7 +117,7 @@ export function CasePage({ pal, slug }: { pal: Palette; slug: string }) {
   return (
     <main style={{ background: pal.bg, color: pal.fg }}>
       <style>{`html,body{background:${pal.bg} !important}`}</style>
-      <SiteHeader pal={pal} current={slug} />
+      <StudioNav pal={pal} current={slug} />
       <Revelation pal={pal} i={i} />
 
       <section id="leitura" className="grid gap-12 px-5 py-20 md:px-12 md:py-28 lg:grid-cols-12 lg:gap-16">

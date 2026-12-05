@@ -10,6 +10,7 @@ import { RecruiterStrip } from "./page/recruiter"
 import { TerrainPage } from "./page/terrain"
 import { AsciiTerrainPage } from "./page/ascii-terrain"
 import { EyePage } from "./page/eye-scene"
+import { StudioNav } from "./page/studio-nav"
 
 const VARIANTS = [
   { key: "4", name: "Página · Olho", defaultPal: "sinal" },
@@ -60,7 +61,7 @@ export function VisualProtoHost() {
 
   return (
     <>
-      <RecruiterStrip pal={pal} />
+      {active.key === "4" ? <StudioNav pal={pal} home /> : <RecruiterStrip pal={pal} />}
       <div key={`${active.key}-${pal.key}`}>
         {active.key === "1" && <PageDescent pal={pal} />}
         {active.key === "2" && <TerrainPage pal={pal} />}
@@ -68,7 +69,7 @@ export function VisualProtoHost() {
         {active.key === "4" && <EyePage pal={pal} />}
       </div>
       {process.env.NODE_ENV !== "production" && (
-        <div className="fixed left-1/2 top-3 z-[999] flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/30 bg-white px-3 py-2 font-mono text-xs text-black shadow-xl">
+        <div className="fixed bottom-3 left-1/2 z-[999] scale-90 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/30 bg-white px-3 py-2 font-mono text-xs text-black shadow-xl">
           <button onClick={() => goVariant(-1)} aria-label="Variante anterior" className="px-2 text-base">←</button>
           <span className="min-w-[13rem] text-center font-bold">{active.key} — {active.name}</span>
           <button onClick={() => goVariant(1)} aria-label="Próxima variante" className="px-2 text-base">→</button>
