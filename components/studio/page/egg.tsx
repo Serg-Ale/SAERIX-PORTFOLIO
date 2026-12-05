@@ -30,6 +30,7 @@ export const EGG_ITEMS: CaseItem[] = [
 // the dot: small, dark, pulsing, with a title that only dares you. Click: a black disc grows from the click point.
 // hideOver: ids of text sections; the dot steps aside while one of them is under it, so it never covers a line
 export function HoleTrigger({ pal, hideOver = [] }: { pal: Palette; hideOver?: string[] }) {
+  const en = baseOf(usePathname() ?? "").startsWith("/en")
   const router = useRouter()
   const pathname = usePathname()
   const [disc, setDisc] = useState<{ x: number; y: number } | null>(null)
@@ -56,7 +57,7 @@ export function HoleTrigger({ pal, hideOver = [] }: { pal: Palette; hideOver?: s
   }
   return (
     <>
-      <button onClick={dive} title="não clique" aria-label="Entrar nos bastidores"
+      <button onClick={dive} title={en ? "don’t click" : "não clique"} aria-label={en ? "Enter the backstage" : "Entrar nos bastidores"}
         aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined}
         className={`group fixed bottom-6 right-6 z-[60] grid h-9 w-9 place-items-center rounded-full transition-opacity duration-300 ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}>
         <span aria-hidden className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ background: pal.fg }} />

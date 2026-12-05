@@ -9,6 +9,8 @@
 
 import { useEffect, useState } from "react"
 import type { Palette } from "../palettes"
+import { ARCH_EN } from "./arch-en"
+import { useLang } from "./studio"
 
 type Kind = "entry" | "core" | "service" | "data" | "external" | "device" | "decision" | "result" | "ops" | "security" | "org"
 type Node = { id: string; kind: Kind; label: string; sub?: string; tag?: string; x: number; y: number; w: number; h: number }
@@ -126,6 +128,8 @@ const mid = (e: Edge): [number, number] => {
 export function ArchDiagram({ pal, arch, className, label: aria, legend = true, focus = null, markers = false, onMarker, active }:
   { pal: Palette; arch: Arch; className?: string; label: string; legend?: boolean; focus?: Set<string> | null; markers?: boolean; onMarker?: (n: number) => void; active?: number }) {
   const W = arch.w ?? 640, H = arch.h ?? 400
+  const en = useLang() === "en"
+  const L = (x?: string) => (x && en ? ARCH_EN[x] ?? x : x ?? "")
   const lit = (id?: string) => !focus || (id !== undefined && focus.has(id))
   const fade = { transition: "opacity .45s ease" }
   const [motion, setMotion] = useState(false)
@@ -156,7 +160,7 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true, 
         <g key={l.label}>
           <rect x="4" y={l.y} width={W - 8} height={l.h} fill={i % 2 ? `${pal.fg}05` : "transparent"} />
           <line x1="4" x2={W - 4} y1={l.y} y2={l.y} stroke={`${pal.fg}14`} />
-          {l.label.split("\n").map((t, k) => <text key={k} x="14" y={l.y + 16 + k * 11} fontSize="8" letterSpacing="1.4" fill={pal.mute}>{t}</text>)}
+          {L(l.label).split("\n").map((t, k) => <text key={k} x="14" y={l.y + 16 + k * 11} fontSize="8" letterSpacing="1.4" fill={pal.mute}>{t}</text>)}
         </g>
       ))}
 
@@ -164,7 +168,7 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true, 
       {arch.bounds.map((b) => (
         <g key={b.label}>
           <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="6" fill={`${pal.a2}08`} stroke={`${pal.a2}66`} strokeDasharray="5 4" />
-          <text x={b.at === "end" ? b.x + b.w - 8 : b.x + 8} y={b.at === "bottom" ? b.y + b.h + 11 : b.y - 4} textAnchor={b.at === "end" ? "end" : "start"} fontSize="8.5" letterSpacing="1.6" fill={pal.a2}>{b.label}</text>
+          <text x={b.at === "end" ? b.x + b.w - 8 : b.x + 8} y={b.at === "bottom" ? b.y + b.h + 11 : b.y - 4} textAnchor={b.at === "end" ? "end" : "start"} fontSize="8.5" letterSpacing="1.6" fill={pal.a2}>{L(b.label)}</text>
         </g>
       ))}
 
@@ -179,8 +183,8 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true, 
               markerEnd={`url(#${hot ? "ahh" : "ah"}-${id})`} />
             {e.label && (
               <g>
-                <rect x={mx - e.label.length * 2.9 - 5} y={my - 8} width={e.label.length * 5.8 + 10} height="15" rx="3" fill={pal.bg} stroke={hot ? `${pal.a1}88` : `${pal.fg}33`} />
-                <text x={mx} y={my + 3} textAnchor="middle" fontSize="9" fill={hot ? pal.a1 : pal.mute}>{e.label}</text>
+                <rect x={mx - L(e.label).length * 2.9 - 5} y={my - 8} width={L(e.label).length * 5.8 + 10} height="15" rx="3" fill={pal.bg} stroke={hot ? `${pal.a1}88` : `${pal.fg}33`} />
+                <text x={mx} y={my + 3} textAnchor="middle" fontSize="9" fill={hot ? pal.a1 : pal.mute}>{L(e.label)}</text>
               </g>
             )}
           </g>
@@ -197,9 +201,9 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true, 
               strokeDasharray={n.kind === "external" ? "3 3" : undefined} />
             {n.kind === "data" && <path d={`M${n.x + 8},${n.y + 9} h${n.w - 16} M${n.x + 8},${n.y + 13} h${n.w - 16}`} stroke={`${pal.fg}22`} />}
             <rect x={n.x} y={n.y + 8} width="2.5" height={n.h - 16} fill={core ? pal.a2 : n.kind === "result" ? pal.a1 : `${pal.fg}55`} />
-            <text x={n.x + n.w - 8} y={n.y + 12} textAnchor="end" fontSize="7" letterSpacing="1.2" fill={pal.mute}>{KIND[n.kind]}</text>
-            <text x={n.x + 12} y={n.y + (n.sub ? n.h / 2 + 1 : n.h / 2 + 4)} fontSize="11.5" fontWeight="700" letterSpacing="0.6" fill={n.kind === "result" ? pal.a1 : pal.fg}>{n.label}</text>
-            {n.sub && <text x={n.x + 12} y={n.y + n.h / 2 + 15} fontSize="9" fill={core ? pal.fg : pal.mute} opacity={core ? 0.78 : 1}>{n.sub}</text>}
+            <text x={n.x + n.w - 8} y={n.y + 12} textAnchor="end" fontSize="7" letterSpacing="1.2" fill={pal.mute}>{L(KIND[n.kind])}</text>
+            <text x={n.x + 12} y={n.y + (n.sub ? n.h / 2 + 1 : n.h / 2 + 4)} fontSize="11.5" fontWeight="700" letterSpacing="0.6" fill={n.kind === "result" ? pal.a1 : pal.fg}>{L(n.label)}</text>
+            {n.sub && <text x={n.x + 12} y={n.y + n.h / 2 + 15} fontSize="9" fill={core ? pal.fg : pal.mute} opacity={core ? 0.78 : 1}>{L(n.sub)}</text>}
             {n.tag && (
               <g>
                 <rect x={n.x + n.w - n.tag.length * 5.2 - 14} y={n.y + n.h - 7} width={n.tag.length * 5.2 + 10} height="14" rx="7" fill={pal.bg} stroke={`${pal.a1}99`} />
@@ -232,7 +236,7 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true, 
       {legend && (
         <g>
           <line x1="30" y1={H + 12} x2="52" y2={H + 12} stroke={pal.a1} strokeWidth="1.6" />
-          <text x="60" y={H + 15} fontSize="9" fill={pal.mute}>caminho crítico: <tspan fill={pal.fg}>{arch.path}</tspan></text>
+          <text x="60" y={H + 15} fontSize="9" fill={pal.mute}>{L("caminho crítico:")} <tspan fill={pal.fg}>{L(arch.path)}</tspan></text>
         </g>
       )}
     </svg>

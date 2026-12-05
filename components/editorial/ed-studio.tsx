@@ -27,9 +27,9 @@ html, body { background: ${p.bg}; }`
 }
 
 // a readable name for the destination of an editorial link
-function describe(a: HTMLAnchorElement, path: string) {
+function describe(a: HTMLAnchorElement, path: string, en: boolean) {
   const m = path.match(/^\/(laboratorio|ensaios)(?:\/([^/?#]+))?/)
-  const kicker = !m ? "Início" : m[1] === "laboratorio" ? "Laboratório" : m[2] ? "Ensaio" : "Ensaios"
+  const kicker = !m ? (en ? "Home" : "Início") : m[1] === "laboratorio" ? (en ? "Laboratory" : "Laboratório") : m[2] ? (en ? "Essay" : "Ensaio") : (en ? "Essays" : "Ensaios")
   if (!m) return { title: "SÉRGIO ALEXANDRE", kicker }
   if (!m[2]) return { title: kicker.toUpperCase(), kicker }
   const named = a.querySelector(".ed-row-title, h2, h3, strong")?.textContent || a.textContent || m[2].replace(/-/g, " ")
@@ -45,7 +45,7 @@ export function EdStudio({ series }: { series: "lab" | "essay" }) {
     const onClick = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = (e.target as Element).closest?.("a") as HTMLAnchorElement | null
-      if (!a || !a.closest(".ed") || a.target || a.hasAttribute("download")) return
+      if (!a || !a.closest(".ed") || a.hasAttribute("data-go") || a.target || a.hasAttribute("download")) return
       const url = new URL(a.href, location.href)
       if (url.origin !== location.origin) return
       if (url.pathname === location.pathname) return // same page: anchors, filters
@@ -55,7 +55,7 @@ export function EdStudio({ series }: { series: "lab" | "essay" }) {
       e.stopPropagation()
       const locale = location.pathname.match(/^\/(en|pt-BR)(?=\/|$)/)?.[0] ?? ""
       const dest = /^\/(en|pt-BR)(\/|$)/.test(url.pathname) ? url.pathname : locale + url.pathname
-      go(dest + url.search + url.hash, describe(a, path))
+      go(dest + url.search + url.hash, describe(a, path, locale === "/en"))
     }
     document.addEventListener("click", onClick, true)
     return () => document.removeEventListener("click", onClick, true)

@@ -11,16 +11,19 @@ import { rgb, type Palette } from "../palettes"
 import { LINKS } from "./terrain-sections"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 import { AsciiCanvas, FrameBudget, RAMP, glyph, type GridSpec } from "./ascii-engine"
+import { CREDS, CREDS_EN, langOf, useBase } from "./studio"
 
 const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 const body = "font-mono text-[13px] leading-relaxed md:text-[15px]"
 const display = { fontFamily: "var(--font-bebas)" } as const
-const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês C2"
 
 const FG = 1, A1 = 2, A2 = 3, AMB = 4
 // DRAFT: the second sentence is new copy
-const RING_A = "TODA INTERFACE ESCONDE UM SISTEMA · ", RING_B = "O PRÓXIMO PODE SER O SEU · "
-const RING = [...(RING_A + RING_B)].map((c, i) => ({ g: glyph(c), b: i >= RING_A.length }))
+const ring = (a: string, b: string) => [...(a + b)].map((c, i) => ({ g: glyph(c), b: i >= a.length }))
+const RINGS = {
+  pt: ring("TODA INTERFACE ESCONDE UM SISTEMA · ", "O PRÓXIMO PODE SER O SEU · "),
+  en: ring("EVERY INTERFACE HIDES A SYSTEM · ", "THE NEXT ONE COULD BE YOURS · "),
+}
 const DIR_G = [..."-\\|/"].map(glyph)
 const RAMP_G = [...RAMP].map(glyph)
 const G_DOT = glyph("·"), G_BLOCK = glyph("█"), G_HASH = glyph("#"), G_EQ = glyph("="), G_TILDE = glyph("~")
@@ -45,6 +48,8 @@ const mix = (a: string, b: string, t: number) => {
 }
 
 export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
+  const en = langOf(useBase()) === "en"
+  const RING = RINGS[en ? "en" : "pt"]
   const canvas = useRef<HTMLCanvasElement>(null)
   const text = useRef<HTMLDivElement>(null)
   const st = useRef({ p: 0, inView: false, tx: 0, ty: 0, gx: 0, gy: 0, lastInput: -99, nextSaccade: 0, blinkT: -9, nextBlink: 2 })
@@ -262,10 +267,10 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 42%, transparent 38%, rgba(0,0,0,.55) 100%)" }} />
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.22) 3px 4px)" }} />
         <div ref={text} className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center opacity-0 md:px-12">
-          <p className={label} style={{ color: pal.a2 }}>Contato</p>
+          <p className={label} style={{ color: pal.a2 }}>{en ? "Contact" : "Contato"}</p>
           {/* DRAFT */}
-          <h2 className="mt-3 text-[clamp(3.4rem,10vw,9rem)] leading-[0.82]" style={display}>VAMOS CONVERSAR.</h2>
-          <p className={`${body} mx-auto mt-4 max-w-xl`} style={{ color: pal.mute }}>Engenheiro de Software · Full Stack Pleno. {CREDS}.</p>
+          <h2 className="mt-3 text-[clamp(3.4rem,10vw,9rem)] leading-[0.82]" style={display}>{en ? "LET’S TALK." : "VAMOS CONVERSAR."}</h2>
+          <p className={`${body} mx-auto mt-4 max-w-xl`} style={{ color: pal.mute }}>{en ? `Software Engineer · Mid-level Full Stack. ${CREDS_EN}.` : `Engenheiro de Software · Full Stack Pleno. ${CREDS}.`}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {LINKS.map((l, i) => (
               <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
@@ -278,7 +283,7 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
           <div className={`${label} absolute inset-x-5 bottom-6 flex flex-wrap items-center justify-between gap-3 pt-4 pr-16 text-left md:inset-x-12 md:bottom-8`} style={{ color: pal.mute, borderTop: `1px solid ${pal.fg}22` }}>
             <span>© 2026 Sérgio Alexandre</span>
             {/* DRAFT */}
-            <span>Desenhado em glifos, renderizado do zero</span>
+            <span>{en ? "Drawn in glyphs, rendered from scratch" : "Desenhado em glifos, renderizado do zero"}</span>
           </div>
         </div>
       </div>

@@ -8,18 +8,19 @@
 
 import { useEffect, useRef } from "react"
 import type { Palette } from "../palettes"
-import { CASES } from "./sections"
-import { DEPTH } from "./eye-sections"
+import { casesFor } from "./sections"
+import { DEPTH, DEPTH_EN } from "./eye-sections"
 import { ArchDiagram, ARCHS } from "./arch"
 import { Blueprint } from "./blueprint"
 import { HoleTrigger } from "./egg"
 import { Reveal } from "./reveal"
 import { clamp, smooth, useStickyProgress } from "./scroll"
-import { CASE_META, PortalLink, SLUGS, StudioFooter, display, label, sans, useArrived, useBase } from "./studio"
+import { CASE_META, CASE_META_EN, PortalLink, SLUGS, StudioFooter, display, label, sans, useArrived, useBase, useLang } from "./studio"
 import { StudioNav } from "./studio-nav"
 
 function Revelation({ pal, i }: { pal: Palette; i: number }) {
-  const c = CASES[i]
+  const en = useLang() === "en"
+  const c = casesFor(en ? "en" : "pt")[i]
   const outer = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   const line = useRef<HTMLDivElement>(null)
@@ -55,27 +56,28 @@ function Revelation({ pal, i }: { pal: Palette; i: number }) {
         {/* scan line */}
         <div ref={line} className="pointer-events-none absolute inset-0" style={{ transform: "translateX(100%)" }} aria-hidden>
           <div className="absolute inset-y-0 left-0 w-px" style={{ background: pal.a1, boxShadow: `0 0 18px ${pal.a1}` }} />
-          <span ref={sideS} className={`${label} absolute right-[calc(100%+0.75rem)] top-24 whitespace-nowrap px-1.5 py-0.5`} style={{ background: pal.bg, color: pal.a1 }}>Superfície</span>
-          <span ref={sideY} className={`${label} absolute left-3 top-24 whitespace-nowrap px-1.5 py-0.5`} style={{ background: pal.bg, color: pal.a2 }}>Sistema</span>
+          <span ref={sideS} className={`${label} absolute right-[calc(100%+0.75rem)] top-24 whitespace-nowrap px-1.5 py-0.5`} style={{ background: pal.bg, color: pal.a1 }}>{en ? "Surface" : "Superfície"}</span>
+          <span ref={sideY} className={`${label} absolute left-3 top-24 whitespace-nowrap px-1.5 py-0.5`} style={{ background: pal.bg, color: pal.a2 }}>{en ? "System" : "Sistema"}</span>
         </div>
         {/* title over both layers */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-10 md:px-12 md:pb-14">
-          <p className={label} style={{ color: pal.a2 }}>Caso {c.n} / 03 · {c.status}</p>
+          <p className={label} style={{ color: pal.a2 }}>{en ? "Case" : "Caso"} {c.n} / 03 · {c.status}</p>
           <h1 className="mt-2 text-[clamp(4rem,13vw,12rem)] leading-[0.82]" style={display}>{c.t}</h1>
           <p className="mt-3 max-w-xl text-[16px] leading-snug md:text-[19px]" style={sans}>{c.d}</p>
         </div>
-        <div ref={hint} className={`${label} pointer-events-none absolute right-5 top-20 md:bottom-10 md:right-12 md:top-auto`} style={{ color: pal.mute }}>Role para ver o sistema ↓</div>
+        <div ref={hint} className={`${label} pointer-events-none absolute right-5 top-20 md:bottom-10 md:right-12 md:top-auto`} style={{ color: pal.mute }}>{en ? "Scroll to see the system ↓" : "Role para ver o sistema ↓"}</div>
       </div>
     </section>
   )
 }
 
 function Sheet({ pal, i }: { pal: Palette; i: number }) {
-  const c = CASES[i], m = CASE_META[i]
+  const en = useLang() === "en"
+  const c = casesFor(en ? "en" : "pt")[i], m = (en ? CASE_META_EN : CASE_META)[i]
   const rows: [string, React.ReactNode][] = [
-    ["Contexto", m.context],
-    ["Papel", m.role],
-    ["Frentes", m.fronts.join(" · ")],
+    [en ? "Context" : "Contexto", m.context],
+    [en ? "Role" : "Papel", m.role],
+    [en ? "Fronts" : "Frentes", m.fronts.join(" · ")],
     ["Stack", c.chips.join(" · ")],
     ["Status", c.status],
   ]
@@ -88,10 +90,10 @@ function Sheet({ pal, i }: { pal: Palette; i: number }) {
         </div>
       ))}
       <div style={{ borderTop: `1px solid ${pal.fg}26`, paddingTop: "0.75rem" }}>
-        <dt className={label} style={{ color: pal.a2 }}>Em números</dt>
+        <dt className={label} style={{ color: pal.a2 }}>{en ? "In numbers" : "Em números"}</dt>
         <dd className="mt-1 flex items-baseline gap-3"><span className="text-5xl leading-none" style={{ ...display, color: pal.a1 }}>{c.stat.n}</span><span className="text-[14px] leading-snug" style={{ ...sans, color: pal.mute }}>{c.stat.l}</span></dd>
       </div>
-      <a href={c.url} target="_blank" rel="noreferrer" className={`${label} mt-2 inline-block self-start px-5 py-3`} style={{ background: pal.a1, color: pal.bg }}>Abrir ao vivo ↗</a>
+      <a href={c.url} target="_blank" rel="noreferrer" className={`${label} mt-2 inline-block self-start px-5 py-3`} style={{ background: pal.a1, color: pal.bg }}>{en ? "Open it live ↗" : "Abrir ao vivo ↗"}</a>
     </dl>
   )
 }
@@ -108,8 +110,10 @@ function Block({ pal, k, children, delay = 0 }: { pal: Palette; k: string; child
 export function CasePage({ pal, slug }: { pal: Palette; slug: string }) {
   useArrived()
   const base = useBase()
+  const en = useLang() === "en"
+  const CASES = casesFor(en ? "en" : "pt")
   const i = Math.max(0, SLUGS.indexOf(slug))
-  const c = CASES[i], d = DEPTH[i]
+  const c = CASES[i], d = (en ? DEPTH_EN : DEPTH)[i]
   const n = (i + 1) % CASES.length
   const list = (items: string[]) => (
     <ul className="flex flex-col gap-3 text-[16px] leading-relaxed md:text-[17px]" style={{ ...sans, color: pal.fg }}>
@@ -126,25 +130,25 @@ export function CasePage({ pal, slug }: { pal: Palette; slug: string }) {
       <section id="leitura" className="grid gap-12 px-5 py-20 md:px-12 md:py-28 lg:grid-cols-12 lg:gap-16">
         <aside className="lg:col-span-4"><div className="lg:sticky lg:top-24"><Sheet pal={pal} i={i} /></div></aside>
         <div className="lg:col-span-8">
-          <Block pal={pal} k="A decisão">
+          <Block pal={pal} k={en ? "The decision" : "A decisão"}>
             <p className="text-[22px] leading-snug md:text-[28px]" style={{ ...sans, letterSpacing: "-0.01em" }}>{d.decision}</p>
           </Block>
-          <Block pal={pal} k="O que eu fiz">{list(c.resp)}</Block>
-          <Block pal={pal} k="O que ficou garantido">
+          <Block pal={pal} k={en ? "What I did" : "O que eu fiz"}>{list(c.resp)}</Block>
+          <Block pal={pal} k={en ? "What is guaranteed" : "O que ficou garantido"}>
             <p className="text-[18px] leading-relaxed md:text-[20px]" style={sans}>{d.guard}</p>
           </Block>
-          <Block pal={pal} k="Resultados">{list(c.res)}</Block>
+          <Block pal={pal} k={en ? "Results" : "Resultados"}>{list(c.res)}</Block>
         </div>
       </section>
 
       {/* the next case is a door, like the portals on the home page */}
       <section id="proximo" className="px-5 pb-8 md:px-12">
-        <PortalLink pal={pal} href={`${base}/casos/${SLUGS[n]}`} title={CASES[n].t} kicker={`Caso ${CASES[n].n} / 03`}
+        <PortalLink pal={pal} href={`${base}/casos/${SLUGS[n]}`} title={CASES[n].t} kicker={`${en ? "Case" : "Caso"} ${CASES[n].n} / 03`}
           className="group relative block overflow-hidden" style={{ border: `1px solid ${pal.fg}33` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={CASES[n].img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20 transition-[opacity,transform] duration-700 group-hover:scale-[1.03] group-hover:opacity-45" />
           <div className="relative flex min-h-[46vh] flex-col justify-end p-6 md:p-10" style={{ background: `linear-gradient(to top, ${pal.bg}, transparent)` }}>
-            <p className={label} style={{ color: pal.a2 }}>Próximo caso · {CASES[n].n} / 03</p>
+            <p className={label} style={{ color: pal.a2 }}>{en ? "Next case" : "Próximo caso"} · {CASES[n].n} / 03</p>
             <p className="mt-2 text-[clamp(3.5rem,10vw,9rem)] leading-[0.82] transition-transform duration-500 group-hover:translate-x-2" style={display}>{CASES[n].t} →</p>
             <p className="mt-3 max-w-xl text-[16px]" style={{ ...sans, color: pal.mute }}>{CASES[n].d}</p>
           </div>

@@ -4,7 +4,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { CaseRoute } from "@/components/studio/routes"
 import { SLUGS } from "@/components/studio/page/slugs"
-import { CASES } from "@/components/studio/page/sections"
+import { casesFor } from "@/components/studio/page/sections"
 import { BASE_URL } from "@/lib/constants"
 
 interface PageProps {
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params
-  const c = CASES[SLUGS.indexOf(slug)]
+  const c = casesFor(locale === "en" ? "en" : "pt")[SLUGS.indexOf(slug)]
   if (!c) return {}
   const title = `${c.t} — Sérgio Alexandre`
   return {

@@ -20,6 +20,19 @@ export { SLUGS }
 export const caseIndex = (slug: string) => SLUGS.indexOf(slug)
 
 // facts only (from CASES and the owner's résumé): where each case was done and which fronts it covers
+export type Lang = "pt" | "en"
+export const langOf = (base: string): Lang => (base.startsWith("/en") ? "en" : "pt")
+export function useLang(): Lang {
+  return langOf(useBase())
+}
+// pick the edition of a piece of copy: tr(lang, { pt, en })
+export const tr = <V,>(lang: Lang, v: { pt: V; en: V }): V => v[lang]
+
+export const CASE_META_EN: { context: string; role: string; fronts: string[] }[] = [
+  { context: "A product I proposed, validated with the team and the PO", role: "Full stack, from product to billing", fronts: ["Product and systems", "Automation and AI"] },
+  { context: "Kaizen, as a partner; team across Madrid, Mexico City and Brazil", role: "Full stack, from registration to the door opening", fronts: ["Product and systems", "Integrations"] },
+  { context: "Aeon Tech, team of 4 to 5", role: "Product front end and landing page", fronts: ["Interface and motion", "Automation and AI"] },
+]
 export const CASE_META: { context: string; role: string; fronts: string[] }[] = [
   { context: "Produto proposto por mim, validado com o time e o PO", role: "Full stack, do produto à cobrança", fronts: ["Produto e sistemas", "Automação e IA"] },
   { context: "Kaizen, como sócio; time entre Madri, Cidade do México e Brasil", role: "Full stack, do cadastro à porta abrir", fronts: ["Produto e sistemas", "Integrações"] },
@@ -31,13 +44,24 @@ export const FRONTS: { t: string; d: string; cases: number[] }[] = [
   { t: "Automação e IA", d: "WhatsApp com n8n e Evolution API, agentes no MVP, transbordo humano.", cases: [0, 2] },
   { t: "Integrações", d: "Leitores faciais Hikvision e Control iD, webhooks idempotentes, Pix.", cases: [1, 0] },
 ]
+export const FRONTS_EN: { t: string; d: string; cases: number[] }[] = [
+  { t: "Product and systems", d: "Multi-tenant SaaS, APIs, billing, business rules protected by tests.", cases: [0, 1] },
+  { t: "Interface and motion", d: "Product front end, GSAP landing, custom canvas rendering.", cases: [2] },
+  { t: "Automation and AI", d: "WhatsApp with n8n and Evolution API, agents in the MVP, human handoff.", cases: [0, 2] },
+  { t: "Integrations", d: "Hikvision and Control iD facial readers, idempotent webhooks, Pix.", cases: [1, 0] },
+]
 // the studio's other fronts (counts from content/laboratory and content/essays). DRAFT descriptions
-export const OTHER_FRONTS = (locale: string) => [
+export const OTHER_FRONTS = (locale: string) => locale === "en" ? [
+  { k: "Laboratory", n: "7 notes", d: "Technical notes: Claude Code, a second brain, terminal animation. In Portuguese.", href: `/${locale}/laboratorio` },
+  { k: "Essays", n: "8 texts", d: "Technology and culture, from the LAN house to the feed. In Portuguese.", href: `/${locale}/ensaios` },
+  { k: "Sound", n: "SAERIX", d: "DJ and composer: from piano and sheet music to the dance floor.", href: `/${locale}/saerix` },
+] : [
   { k: "Laboratório", n: "7 notas", d: "Notas técnicas: Claude Code, segundo cérebro, animação no terminal.", href: `/${locale}/laboratorio` },
   { k: "Ensaios", n: "8 textos", d: "Tecnologia e cultura, da lan house ao feed.", href: `/${locale}/ensaios` },
   { k: "Som", n: "SAERIX", d: "DJ e compositor: do piano e da partitura à pista.", href: `/${locale}/saerix` },
 ]
 export const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês C2"
+export const CREDS_EN = "Aeon Tech · Kaizen · ex-TCS · English C2"
 
 export const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 export const display = { fontFamily: "var(--font-bebas)" } as const
@@ -188,7 +212,7 @@ export function useArrived() {
 export function GoLink({ pal, href, title, kicker, portal, className, style, children, onCovered }: { pal: Palette; href: string; title: string; kicker?: string; portal?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode; onCovered?: () => void }) {
   const go = useGo(pal)
   return (
-    <a href={href} className={className} style={style}
+    <a href={href} className={className} style={style} data-go=""
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
         e.preventDefault()
@@ -204,23 +228,24 @@ export function PortalLink(props: Omit<Parameters<typeof GoLink>[0], "portal">) 
 
 export function StudioFooter({ pal }: { pal: Palette }) {
   const base = useBase()
+  const en = langOf(base) === "en"
   return (
     <footer id="contato" className="px-5 pb-12 pt-24 md:px-12 md:pt-32" style={{ background: pal.bg, color: pal.fg, borderTop: `1px solid ${pal.fg}1f` }}>
-      <p className={label} style={{ color: pal.a2 }}>Contato</p>
+      <p className={label} style={{ color: pal.a2 }}>{en ? "Contact" : "Contato"}</p>
       {/* DRAFT */}
-      <p className="mt-3 max-w-3xl text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.86]" style={display}>VAMOS CONVERSAR.</p>
-      <p className="mt-4 max-w-xl text-[15px] leading-relaxed" style={{ ...sans, color: pal.mute }}>Engenheiro de Software · Full Stack Pleno. {CREDS}.</p>
+      <p className="mt-3 max-w-3xl text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.86]" style={display}>{en ? "LET’S TALK." : "VAMOS CONVERSAR."}</p>
+      <p className="mt-4 max-w-xl text-[15px] leading-relaxed" style={{ ...sans, color: pal.mute }}>{en ? `Software Engineer · Mid-level Full Stack. ${CREDS_EN}.` : `Engenheiro de Software · Full Stack Pleno. ${CREDS}.`}</p>
       <div className="mt-8 flex flex-wrap gap-3">
         {LINKS.map((l, i) => (
           <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
             className={`${label} px-5 py-3 transition-transform hover:-translate-y-0.5`}
             style={i === 0 ? { background: pal.a1, color: pal.bg } : { border: `1px solid ${pal.fg}`, color: pal.fg }}>{l.label} ↗</a>
         ))}
-        <a href="/cv-pt-br.pdf" className={`${label} px-5 py-3`} style={{ border: `1px solid ${pal.fg}55`, color: pal.fg }}>Currículo PDF ↓</a>
+        <a href={en ? "/cv-en.pdf" : "/cv-pt-br.pdf"} className={`${label} px-5 py-3`} style={{ border: `1px solid ${pal.fg}55`, color: pal.fg }}>{en ? "Résumé PDF ↓" : "Currículo PDF ↓"}</a>
       </div>
       <div className={`${label} mt-16 flex flex-wrap items-center justify-between gap-3 pt-4 pr-16`} style={{ color: pal.mute, borderTop: `1px solid ${pal.fg}1f` }}>
         <span>© 2026 Sérgio Alexandre</span>
-        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker="Início" className="underline underline-offset-4">Voltar ao início</GoLink>
+        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} className="underline underline-offset-4">{en ? "Back to the start" : "Voltar ao início"}</GoLink>
       </div>
     </footer>
   )

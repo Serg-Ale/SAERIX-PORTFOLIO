@@ -26,7 +26,7 @@ function Head({ pal, kicker, text }: { pal: Palette; kicker: string; text: strin
 
 // ---------- the race that must not oversell: fires by itself when it scrolls into view ----------
 const BUYERS = 200, STOCK = 50
-export function RaceSim({ pal }: { pal: Palette }) {
+export function RaceSim({ pal, en = false }: { pal: Palette; en?: boolean }) {
   const [ref, seen] = useOnView<HTMLDivElement>(0.5)
   const [n, setN] = useState(0)
   const [run, setRun] = useState(false)
@@ -49,14 +49,14 @@ export function RaceSim({ pal }: { pal: Palette }) {
   return (
     <div ref={ref} className="flex h-full flex-col justify-between p-5 md:p-6" style={{ border: `1.5px solid ${pal.fg}`, boxShadow: `8px 8px 0 ${pal.a1}`, background: pal.bg }}>
       <div className="flex items-center justify-between gap-3">
-        <p className={mono} style={{ color: pal.a1 }}>stockrush · 200 compradores · 50 unidades · teste local</p>
-        <button onClick={fire} disabled={run} className={`${mono} disabled:opacity-40`} style={{ color: pal.fg }}>↻ de novo</button>
+        <p className={mono} style={{ color: pal.a1 }}>{en ? "stockrush · 200 buyers · 50 units · local test" : "stockrush · 200 compradores · 50 unidades · teste local"}</p>
+        <button onClick={fire} disabled={run} className={`${mono} disabled:opacity-40`} style={{ color: pal.fg }}>{en ? "↻ again" : "↻ de novo"}</button>
       </div>
       <div className="mt-4 grid grid-cols-[repeat(40,minmax(0,1fr))] gap-[3px]" aria-hidden>
         {Array.from({ length: BUYERS }, (_, i) => <i key={i} className="block aspect-square" style={{ background: cell(i) }} />)}
       </div>
       <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-        {[[ok, "aceitos", pal.a1], [no, "recusados (409)", pal.fg], [Math.max(0, ok - STOCK), "a mais", pal.a2]].map(([v, l, c]) => (
+        {[[ok, en ? "accepted" : "aceitos", pal.a1], [no, en ? "refused (409)" : "recusados (409)", pal.fg], [Math.max(0, ok - STOCK), en ? "oversold" : "a mais", pal.a2]].map(([v, l, c]) => (
           <div key={l as string}>
             <div className="text-6xl leading-none" style={{ ...bebas, color: c as string }}>{v as number}</div>
             <p className={`${mono} mt-1`} style={{ color: pal.mute }}>{l as string}</p>

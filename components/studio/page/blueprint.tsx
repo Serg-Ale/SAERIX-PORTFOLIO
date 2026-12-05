@@ -9,7 +9,7 @@
 import { useMemo, useState } from "react"
 import type { Palette } from "../palettes"
 import { ArchDiagram, type Arch } from "./arch"
-import { display, label, sans } from "./studio"
+import { display, label, sans, useLang } from "./studio"
 
 // columns and layers on a 960×616 board
 const A = 130, B = 345, C = 560, D = 780
@@ -247,39 +247,134 @@ const PLANS: Plan[] = [
   },
 ]
 
+// English edition of the text around the drawing (labels inside it go through ARCH_EN): decisions, then the notes
+// of each reading in the same order as PLANS[i].views (Decisões has none)
+const VIEW_EN: Record<string, string> = { Fluxo: "Flow", Decisões: "Decisions", Confiabilidade: "Reliability", Organização: "Organisation" }
+const PLANS_EN: { decisions: Decision[]; notes: (string[] | undefined)[] }[] = [
+  {
+    decisions: [
+      { n: 1, t: "The AI agent off the decision path", d: "In the MVP, an agent (n8n, LangChain, tool calling) decided what to run. Who wrote, which barbershop, whether the slot is free: none of these questions needs a model, and a mistake in any of them is a business mistake. Routing became deterministic and testable, with handoff to a human." },
+      { n: 2, t: "Self-hosted WhatsApp", d: "A self-hosted Evolution API instead of Meta's official API: a lower cost per conversation, with running the service on us." },
+      { n: 3, t: "The barbershop as the boundary", d: "Multi-tenant from the start, with OTP login and per-barbershop roles (RBAC). The next barbershop comes in without rewriting anything." },
+      { n: 4, t: "Billing that never charges twice", d: "Daily Pix through the Asaas webhook, processed idempotently: the same event received twice neither charges nor blocks twice. Automatic trial, grace period and block." },
+      { n: 5, t: "An expensive rule becomes a test", d: "Double booking, multi-tenancy and cancellation deadline covered by e2e tests (Jest and Supertest), with coverage above 80%." },
+      { n: 6, t: "The cost of generalising early", d: "Multi-tenancy, roles and billing arrived before the product had proven demand. Part of it was right, part was scale nobody had asked for; today I watch for that tendency before each step." },
+    ],
+    notes: [
+      [
+        "The message arrives through WhatsApp, at the self-hosted Evolution API.",
+        "n8n runs fixed flows; the single entry resolves the barbershop from the number that received the message, and the role of whoever wrote.",
+        "That role's orchestrator calls the command handler, which only knows a few well-defined operations.",
+        "The schedule applies the rules and writes to PostgreSQL.",
+      ],
+      undefined,
+      [
+        "Isolation per barbershop: OTP and roles (RBAC) per tenant.",
+        "Pix webhooks processed idempotently.",
+        "Business rules in e2e tests; coverage above 80%.",
+        "Pre-commit hooks and CI/CD before every delivery; monitoring after launch.",
+      ],
+      [
+        "A product I proposed and validated with the team and the PO before the first line of code.",
+        "Prioritisation and QA with the PO.",
+        "Technical mentoring of an intern, with a structured development plan and 1:1s.",
+        "Pilot with two barbershops, more onboarding; whatever the flow cannot solve goes to a human.",
+      ],
+    ],
+  },
+  {
+    decisions: [
+      { n: 1, t: "Self-service", d: "From registration to access granted over WhatsApp, by facial recognition, without depending on the back office for the common case." },
+      { n: 2, t: "Two manufacturers, one flow", d: "Hikvision and Control iD facial readers integrated into the same registration and access flow." },
+      { n: 3, t: "Decisions written before the code", d: "Temporary access evolves guided by ADRs: each architecture decision is written down before it becomes code." },
+      { n: 4, t: "Continuous delivery", d: "A GitLab CI pipeline all the way to Kubernetes." },
+      { n: 5, t: "A distributed team", d: "Madrid, Mexico City and Brazil, working in English. As a partner, I answer for the flow from a person's registration to the door opening." },
+    ],
+    notes: [
+      [
+        "The person registers over WhatsApp, in a guided flow.",
+        "Temporary access sets the window and fires automatic events.",
+        "The integration hands face and access window to the Hikvision and Control iD readers.",
+        "Face recognised, the door opens.",
+      ],
+      undefined,
+      [
+        "Temporary access with automatic events, no manual step on the common path.",
+        "Temporary-access decisions recorded in ADRs.",
+        "Continuous delivery from GitLab CI to Kubernetes.",
+      ],
+      [
+        "Partner at Kaizen, responsible for the flow from registration to the door opening.",
+        "Team across Madrid, Mexico City and Brazil, working in English.",
+        "Product in development, with a back office for management.",
+      ],
+    ],
+  },
+  {
+    decisions: [
+      { n: 1, t: "Login without a password", d: "Phone OTP delivered over WhatsApp, with n8n and a self-hosted Evolution API, at a lower cost than Meta's official API." },
+      { n: 2, t: "Feedback pinned to time", d: "Comments marked on the track's timeline, over the SoundCloud player: feedback points at the moment, not the whole song." },
+      { n: 3, t: "One product, two distributions", d: "The platform runs open and also as a closed package for mentoring members." },
+      { n: 4, t: "Covered modules", d: "Feedback and profile covered by automated tests." },
+    ],
+    notes: [
+      [
+        "The member signs in with an OTP sent to their phone.",
+        "In the product, they open a track in the SoundCloud player.",
+        "Feedback (tags, votes and comments) is pinned to the exact moment of the track.",
+      ],
+      undefined,
+      [
+        "Feedback and profile covered by automated tests.",
+        "OTP login over self-hosted WhatsApp.",
+        "Landing in production at aeonaudio.com.br.",
+      ],
+      [
+        "Team of 4 to 5 people on the platform rebuild.",
+        "Responsible for the product front end and the landing page.",
+        "Open product and a closed package for mentoring members.",
+      ],
+    ],
+  },
+]
+
 export function Blueprint({ pal, i, title }: { pal: Palette; i: number; title: string }) {
+  const en = useLang() === "en"
   const plan = PLANS[i]
   const [v, setV] = useState(0)
   const [act, setAct] = useState<number | undefined>(undefined)
   const view = plan.views[v]
   const decisions = view.k === "Decisões"
   const focus = useMemo(() => (view.ids ? new Set(view.ids) : null), [view])
+  const decs = en ? PLANS_EN[i].decisions : plan.decisions
+  const notes = en ? PLANS_EN[i].notes[v] : view.notes
   return (
     <section id="planta" className="px-5 py-20 md:px-12 md:py-28" style={{ borderTop: `1px solid ${pal.fg}1f` }}>
-      <p className={label} style={{ color: pal.a2 }}>Planta de engenharia</p>
-      <h2 className="mt-3 max-w-4xl text-[clamp(2.4rem,5.6vw,5rem)] leading-[0.86]" style={display}>{title} por dentro.</h2>
+      <p className={label} style={{ color: pal.a2 }}>{en ? "Engineering blueprint" : "Planta de engenharia"}</p>
+      <h2 className="mt-3 max-w-4xl text-[clamp(2.4rem,5.6vw,5rem)] leading-[0.86]" style={display}>{en ? `Inside ${title}.` : `${title} por dentro.`}</h2>
       <p className="mt-4 max-w-2xl text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>
-        Do canal ao time, em camadas. Escolha uma leitura: o caminho de uma requisição, as decisões e seus custos, o que
-        protege o produto, ou como o trabalho foi organizado.
+        {en
+          ? "From the channel to the team, in layers. Pick a reading: the path of a request, the decisions and their costs, what protects the product, or how the work was organised."
+          : "Do canal ao time, em camadas. Escolha uma leitura: o caminho de uma requisição, as decisões e seus custos, o que protege o produto, ou como o trabalho foi organizado."}
       </p>
-      <div role="tablist" aria-label="Leituras da planta" className="mt-8 flex flex-wrap gap-2">
+      <div role="tablist" aria-label={en ? "Readings of the blueprint" : "Leituras da planta"} className="mt-8 flex flex-wrap gap-2">
         {plan.views.map((x, k) => (
           <button key={x.k} role="tab" aria-selected={k === v} onClick={() => { setV(k); setAct(x.k === "Decisões" ? 1 : undefined) }}
             className={`${label} border px-3.5 py-2 transition-colors`}
             style={{ borderColor: k === v ? pal.a1 : `${pal.fg}33`, background: k === v ? pal.a1 : "transparent", color: k === v ? pal.bg : pal.fg }}>
-            {x.k}
+            {en ? VIEW_EN[x.k] : x.k}
           </button>
         ))}
       </div>
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
         <div className="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
-          <ArchDiagram pal={pal} arch={plan.arch} label={`Planta de engenharia do ${title}`} className="w-full min-w-[820px]"
+          <ArchDiagram pal={pal} arch={plan.arch} label={en ? `Engineering blueprint of ${title}` : `Planta de engenharia do ${title}`} className="w-full min-w-[820px]"
             focus={focus} markers={decisions} active={act} onMarker={(n) => setAct(n)} />
         </div>
         <aside aria-live="polite">
           {decisions ? (
             <ol className="space-y-1">
-              {plan.decisions.map((d) => (
+              {decs.map((d) => (
                 <li key={d.n}>
                   <button onClick={() => setAct(d.n)} className="w-full py-3 text-left" style={{ borderTop: `1px solid ${pal.fg}22` }}>
                     <span className="flex items-baseline gap-3">
@@ -293,7 +388,7 @@ export function Blueprint({ pal, i, title }: { pal: Palette; i: number; title: s
             </ol>
           ) : (
             <ol className="space-y-4">
-              {view.notes?.map((n, k) => (
+              {notes?.map((n, k) => (
                 <li key={k} className="flex gap-3 text-[15px] leading-snug" style={sans}>
                   <span className={label} style={{ color: pal.a1 }}>{String(k + 1).padStart(2, "0")}</span>
                   <span>{n}</span>

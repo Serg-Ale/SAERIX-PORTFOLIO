@@ -58,4 +58,58 @@ export const CASES: CaseItem[] = [
   },
 ]
 
+// English edition of CASES: same facts, same order
+export const CASES_EN: CaseItem[] = [
+  {
+    ...CASES[0], status: "pilot", d: "SaaS for barbershops: scheduling, WhatsApp, Pix billing and per-plan analytics.",
+    stat: { n: "2", l: "barbershops in pilot, more onboarding" },
+    resp: [
+      "Multi-tenant SaaS in Next.js, NestJS, PostgreSQL and n8n",
+      "NestJS API with two entry points (web dashboard and chat) behind a BFF, with TypeORM migrations",
+      "WhatsApp through n8n and a self-hosted Evolution API, with fixed flows and handoff to a human",
+      "Recurring Pix billing (Asaas), plans, OTP login and per-barbershop roles (RBAC)",
+      "Quality: unit and e2e tests, pre-commit hooks and CI/CD",
+      "Prioritisation, QA, post-launch monitoring and technical mentoring of an intern",
+    ],
+    res: [
+      "Product I proposed and validated with the team and the PO; in pilot with 2 barbershops, more onboarding",
+      "The MVP's scheduling agent (n8n, LangChain, tool calling) evolved into fixed flows with human handoff, at a lower cost than Meta's official API",
+      "Daily billing with idempotent webhooks (trial, grace period and block) and per-plan analytics dashboards",
+      "Business rules protected by e2e tests: double booking, multi-tenancy and cancellation deadline",
+    ],
+  },
+  {
+    ...CASES[1], status: "partner · facial access", d: "Facial-recognition access for residential buildings, multi-tenant.",
+    stat: { n: "3", l: "countries in the team, working in English" },
+    resp: [
+      "The whole flow from a person's registration to the door opening, with temporary access and automatic events (NestJS, Next.js and Prisma)",
+      "Integration with Hikvision and Control iD facial-recognition readers, back office and WhatsApp flows",
+      "Continuous delivery through GitLab CI to Kubernetes",
+      "ADRs (architecture decision records) for temporary access",
+    ],
+    res: [
+      "Resident self-service over WhatsApp, from registration to access granted by facial recognition",
+      "Team spread across Madrid, Mexico City and Brazil, working in English",
+      "Decisions documented in ADRs that guide how temporary access evolves",
+    ],
+  },
+  {
+    ...CASES[2], status: "live", d: "Product front end and landing page, in the rebuild of the platform.",
+    stat: { n: "4–5", l: "people on the product team, landing live" },
+    resp: [
+      "Product front end (Next.js, React, TypeScript, Tailwind and GSAP) in the rebuild of the platform, in a team of 4 to 5",
+      "Profile page and feedback modules, with a SoundCloud player and time-stamped comments",
+      "Landing page with GSAP animation and kinetic type",
+      "WhatsApp automation base (self-hosted Evolution API and n8n) with phone OTP login",
+    ],
+    res: [
+      "Platform delivered as an open product and as a closed package for mentoring members",
+      "Landing page in production at aeonaudio.com.br",
+      "Sign-up and booking within 24h from a phone, at a lower cost than Meta's official API",
+      "Feedback and profile modules covered by automated tests",
+    ],
+  },
+]
+export const casesFor = (lang: "pt" | "en") => (lang === "en" ? CASES_EN : CASES)
+
 const label = "font-mono text-[11px] uppercase tracking-[0.3em]"

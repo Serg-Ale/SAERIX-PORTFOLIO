@@ -80,6 +80,20 @@ export const SYSTEMS: string[] = [
 ]
 
 // the one decision worth explaining per case, and what is protected or delivered (all from CASES)
+export const DEPTH_EN: { decision: string; guard: string }[] = [
+  {
+    decision: "Scheduling started as an AI agent in the MVP (n8n, LangChain, tool calling) and evolved into fixed flows with handoff to a human, at a lower cost than Meta's official API.",
+    guard: "e2e tests on the rules that cost the most: double booking, multi-tenancy and cancellation deadline.",
+  },
+  {
+    decision: "Temporary access evolves guided by ADRs: each architecture decision is written down before it becomes code.",
+    guard: "Continuous delivery through GitLab CI to Kubernetes, with the team across Madrid, Mexico City and Brazil.",
+  },
+  {
+    decision: "WhatsApp automation with a self-hosted Evolution API and n8n: sign-up and booking within 24h from a phone, at a lower cost than Meta's official API.",
+    guard: "Feedback and profile modules covered by automated tests.",
+  },
+]
 export const DEPTH: { decision: string; guard: string }[] = [
   {
     decision: "O agendamento começou como agente de IA no MVP (n8n, LangChain, tool calling) e evoluiu para fluxos fixos com transbordo para atendimento humano, a custo menor que a API oficial da Meta.",

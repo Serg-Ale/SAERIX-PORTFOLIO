@@ -15,10 +15,10 @@
 
 import { useEffect, useRef } from "react"
 import { rgb, type Palette } from "../palettes"
-import { CASES } from "./sections"
+import { casesFor } from "./sections"
 import { ArchDiagram, ARCHS } from "./arch"
 import { HomeIndex } from "./home-index"
-import { SLUGS, useArrived, useBase, usePortal } from "./studio"
+import { SLUGS, langOf, useArrived, useBase, usePortal } from "./studio"
 import { EyeOutro } from "./eye-outro"
 import { HoleTrigger } from "./egg"
 import { ShuffleText } from "./shuffle"
@@ -29,13 +29,30 @@ const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 const body = "font-mono text-[13px] leading-relaxed md:text-[15px]"
 const display = { fontFamily: "var(--font-bebas)" }
 // DRAFT copy, waiting for the owner's approval: THESIS, THESIS_BODY, SELF_*
-const THESIS = "TODA INTERFACE ESCONDE UM SISTEMA."
-const THESIS_BODY = "Meu trabalho começa nele: entender as regras, pesar as alternativas e entregar o que se sustenta em produção."
-const SELF_LABEL = "Esta página"
-const SELF_TITLE = "TAMBÉM É UM CASO."
-const SELF_BODY = "Renderer ASCII escrito do zero em canvas, sem biblioteca gráfica. Medido: 45 fps num celular emulado com CPU 4× mais lenta."
-const EYEBROW = "Engenheiro de Software · Full Stack Pleno"
-const SCOPE = "Da interface à arquitetura, em Java e TypeScript. Mais de 4 anos."
+const TXT = {
+  pt: {
+    THESIS: "TODA INTERFACE ESCONDE UM SISTEMA.",
+    THESIS_BODY: "Meu trabalho começa nele: entender as regras, pesar as alternativas e entregar o que se sustenta em produção.",
+    SELF_LABEL: "Esta página", SELF_TITLE: "TAMBÉM É UM CASO.",
+    SELF_BODY: "Renderer ASCII escrito do zero em canvas, sem biblioteca gráfica. Medido: 45 fps num celular emulado com CPU 4× mais lenta.",
+    EYEBROW: "Engenheiro de Software · Full Stack Pleno",
+    SCOPE: "Da interface à arquitetura, em Java e TypeScript. Mais de 4 anos.",
+    HUD: ["Abertura", "Olhar", "Tese", "Mergulho", "Casos", "Esta página"],
+    CASE: "Caso", ENTER: "Entrar no caso →", SEE: "Ver o trabalho e as frentes ↓", INDEX: "Índice ↓", SKIP: "Pular para o índice",
+    UI: "Interface", SYS: "Sistema", ARCH: "Arquitetura do", CODE: "// DA INTERFACE À ARQUITETURA",
+  },
+  en: {
+    THESIS: "EVERY INTERFACE HIDES A SYSTEM.",
+    THESIS_BODY: "My work starts there: understanding the rules, weighing the alternatives and shipping what holds up in production.",
+    SELF_LABEL: "This page", SELF_TITLE: "IS A CASE TOO.",
+    SELF_BODY: "An ASCII renderer written from scratch on canvas, no graphics library. Measured: 45 fps on an emulated phone with a 4× slower CPU.",
+    EYEBROW: "Software Engineer · Mid-level Full Stack",
+    SCOPE: "From interface to architecture, in Java and TypeScript. 4+ years.",
+    HUD: ["Opening", "Gaze", "Thesis", "Dive", "Cases", "This page"],
+    CASE: "Case", ENTER: "Enter the case →", SEE: "See the work and the fronts ↓", INDEX: "Index ↓", SKIP: "Skip to the index",
+    UI: "Interface", SYS: "System", ARCH: "Architecture of", CODE: "// FROM INTERFACE TO ARCHITECTURE",
+  },
+}
 
 // colour slots in the atlas (index + 1)
 const FG = 1, A1 = 2, A2 = 3, AMB = 4, DEEP = 5
@@ -54,13 +71,12 @@ const CODE = [
   "  REQUESTANIMATIONFRAME(DRAW)",
   "}",
   "",
-  "// DA INTERFACE À ARQUITETURA",
+  "",
 ].map((l) => [...l].map(glyph))
 // no '#', '@' or '%' in the drawing: at 4–5 px a cell they binarise into blobs that read as stray currency signs
 const G_DOT = glyph("·"), G_PLUS = glyph("+"), G_BLOCK = glyph("█"), G_COLON = glyph(":"), G_EQ = glyph("="), G_TILDE = glyph("~"), G_BAR = glyph("|")
 
 const HIDE_EGG_OVER = ["index"]
-const HUD = ["Abertura", "Olhar", "Tese", "Mergulho", "Casos", "Esta página"]
 const chapterAt = (p: number) => (p < 0.06 ? 0 : p < 0.2 ? 1 : p < 0.34 ? 2 : p < 0.5 ? 3 : p < 0.9 ? 4 : 5)
 // timeline (scroll progress of the hero)
 const ZOOM: [number, number] = [0.34, 0.52] // the camera falls into the pupil
@@ -69,7 +85,8 @@ const STATIONS: [number, number][] = [[0.55, 0.66], [0.67, 0.78], [0.79, 0.9]] /
 const OUT: [number, number] = [0.9, 0.97]
 // each portal proves the thesis once: the product's real screen fills the doorway (interface), the scan line turns
 // it into its architecture (system), and the caption closes on a number (result)
-const PROOFS = CASES.map((c, i) => ({ k: c.t, v: c.d, tag: c.status, img: c.img, stat: c.stat }))
+const proofsFor = (lang: "pt" | "en") => casesFor(lang).map((c) => ({ k: c.t, v: c.d, tag: c.status, img: c.img, stat: c.stat }))
+const PROOFS = proofsFor("pt") // shape and count only (doors); copy comes from proofsFor(lang)
 // within a station the doorway grows fast, then creeps while the proof is read, then rushes past
 const grow = (sp: number, h: number) => (sp < 0.3 ? (sp / 0.3) * h : sp < 0.75 ? h + ((sp - 0.3) / 0.45) * 0.06 : h + 0.06 + ((sp - 0.75) / 0.25) * (0.94 - h))
 const DOOR_W = 640, DOOR_H = 400 // the doorway's DOM box before scaling (same 1.6 ratio as the ASCII frame)
@@ -139,6 +156,10 @@ export function EyePage({ pal }: { pal: Palette }) {
   const stage = useRef<HTMLDivElement>(null)
   const doors = useRef<{ box: HTMLDivElement | null; out: HTMLDivElement | null; inn: HTMLDivElement | null; li: HTMLSpanElement | null; ls: HTMLSpanElement | null }[]>(PROOFS.map(() => ({ box: null, out: null, inn: null, li: null, ls: null })))
   const base = useBase()
+  const lang = langOf(base)
+  const tx = TXT[lang]
+  const proofs = proofsFor(lang)
+  const code = [...CODE.slice(0, -1), [...tx.CODE].map(glyph)]
   const portal = usePortal(pal)
   useArrived()
   const st = useRef({
@@ -189,7 +210,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       if (chap !== chapter) {
         if (chapter !== -1 && !reduce) glitchUntil = tms + 200
         chapter = chap
-        if (hud.current) hud.current.textContent = `0${chap + 1} / 06 · ${HUD[chap]}`
+        if (hud.current) hud.current.textContent = `0${chap + 1} / 06 · ${tx.HUD[chap]}`
       }
 
       // ---- timeline -------------------------------------------------------------------------------------------
@@ -342,7 +363,7 @@ export function EyePage({ pal }: { pal: Palette }) {
                     const li = Math.floor(rowF)
                     const fy = rowF - li
                     if (fy > 0.15 && fy < 0.85) {
-                      const line = CODE[li % CODE.length]
+                      const line = code[li % code.length]
                       const ci = Math.floor(((nx - RCX + RHW) * rp) / cellW) - 2
                       if (ci >= 0 && ci < line.length) {
                         if (line[ci]) grid.put(c, r, line[ci], li === 1 || li === 11 ? A1 : FG, codeLevel)
@@ -663,7 +684,7 @@ export function EyePage({ pal }: { pal: Palette }) {
   // the portal frame on screen is about a third of the stage, centred; the transition grows from there
   const enter = (i: number) => {
     const W = innerWidth, H = innerHeight
-    portal(`${base}/casos/${SLUGS[i]}`, new DOMRect(W * 0.3, H * 0.25, W * 0.4, H * 0.4), PROOFS[i].k, `Caso ${String(i + 1).padStart(2, "0")} / 03`)
+    portal(`${base}/casos/${SLUGS[i]}`, new DOMRect(W * 0.3, H * 0.25, W * 0.4, H * 0.4), proofs[i].k, `${tx.CASE} ${String(i + 1).padStart(2, "0")} / 03`)
   }
   // only a click on the drawing itself (not on a caption, a button or the index link) goes through the door
   const onStage = (e: React.MouseEvent) => {
@@ -692,13 +713,13 @@ export function EyePage({ pal }: { pal: Palette }) {
               <img src={pr.img} alt="" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
               <div ref={(el) => { doors.current[i].out = el }} className="absolute inset-0 overflow-hidden" style={{ transform: "translateX(100%)" }}>
                 <div ref={(el) => { doors.current[i].inn = el }} className="absolute inset-0" style={{ background: pal.bg, transform: "translateX(-100%)" }}>
-                  <ArchDiagram pal={pal} arch={ARCHS[i]} label={`Arquitetura do ${pr.k}`} className="absolute inset-x-2 bottom-1 top-9 h-[calc(100%-2.5rem)] w-[calc(100%-1rem)]" />
+                  <ArchDiagram pal={pal} arch={ARCHS[i]} label={`${tx.ARCH} ${pr.k}`} className="absolute inset-x-2 bottom-1 top-9 h-[calc(100%-2.5rem)] w-[calc(100%-1rem)]" />
                 </div>
                 <i aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: pal.a1, boxShadow: `0 0 18px ${pal.a1}` }} />
               </div>
               <span className="absolute left-3 top-3 font-mono text-[11px] uppercase tracking-[0.22em]">
-                <span ref={(el) => { doors.current[i].li = el }} className="absolute whitespace-nowrap px-2 py-1" style={{ background: pal.bg, color: pal.fg }}>Interface</span>
-                <span ref={(el) => { doors.current[i].ls = el }} className="absolute whitespace-nowrap px-2 py-1" style={{ background: pal.bg, color: pal.a2, opacity: 0 }}>Sistema</span>
+                <span ref={(el) => { doors.current[i].li = el }} className="absolute whitespace-nowrap px-2 py-1" style={{ background: pal.bg, color: pal.fg }}>{tx.UI}</span>
+                <span ref={(el) => { doors.current[i].ls = el }} className="absolute whitespace-nowrap px-2 py-1" style={{ background: pal.bg, color: pal.a2, opacity: 0 }}>{tx.SYS}</span>
               </span>
             </div>
           ))}
@@ -707,49 +728,49 @@ export function EyePage({ pal }: { pal: Palette }) {
           <div ref={(el) => { chapters.current[0] = el }} className="pointer-events-none absolute inset-0">
             <div className="pointer-events-auto flex items-start justify-between gap-4 px-5 pt-20 md:px-12 md:pt-24">
               <div>
-                <p className="font-mono text-[13px] md:text-[15px]" style={{ color: pal.fg }}><ShuffleText text={EYEBROW} delay={900} radius={60} inherit /></p>
+                <p className="font-mono text-[13px] md:text-[15px]" style={{ color: pal.fg }}><ShuffleText text={tx.EYEBROW} delay={900} radius={60} inherit /></p>
                 <h1 className="mt-2 text-[clamp(2.4rem,4.6vw,4.6rem)] leading-[0.85]" style={display}>
                   <ShuffleText text={"SÉRGIO\nALEXANDRE"} accent={pal.a1} />
                 </h1>
               </div>
             </div>
             <div className="absolute inset-x-0 bottom-0 px-5 pb-20 md:px-12">
-              <p className={`${body} max-w-md`}>{SCOPE}</p>
+              <p className={`${body} max-w-md`}>{tx.SCOPE}</p>
             </div>
           </div>
 
           {/* 03 · the thesis */}
           <div ref={(el) => { chapters.current[1] = el }} className={caption}>
-            <h2 className="max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{THESIS}</h2>
-            <p className={`${body} mt-3 max-w-md`} style={{ color: pal.mute }}>{THESIS_BODY}</p>
+            <h2 className="max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{tx.THESIS}</h2>
+            <p className={`${body} mt-3 max-w-md`} style={{ color: pal.mute }}>{tx.THESIS_BODY}</p>
           </div>
 
           {/* 05 · one case per portal */}
-          {PROOFS.map((pr, i) => (
+          {proofs.map((pr, i) => (
             <div key={pr.k} ref={(el) => { chapters.current[2 + i] = el }} className={caption}>
-              <p className={label} style={{ color: pal.a2 }}>Caso {String(i + 1).padStart(2, "0")} / 03 · {pr.tag}</p>
+              <p className={label} style={{ color: pal.a2 }}>{tx.CASE} {String(i + 1).padStart(2, "0")} / 03 · {pr.tag}</p>
               <h3 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{pr.k}</h3>
               <p className={`${body} mt-3 max-w-md`}>{pr.v}</p>
               <p className="mt-4 flex items-baseline gap-3">
                 <span className="text-[clamp(2.2rem,3.6vw,3.4rem)] leading-none" style={{ ...display, color: pal.a1 }}>{pr.stat.n}</span>
                 <span className={`${body} max-w-[16rem] leading-snug`} style={{ color: pal.mute }}>{pr.stat.l}</span>
               </p>
-              <button onClick={(e) => { e.stopPropagation(); enter(i) }} className={`${label} pointer-events-auto mt-5 px-4 py-2 font-bold`} style={{ background: pal.a1, color: pal.bg }}>Entrar no caso →</button>
+              <button onClick={(e) => { e.stopPropagation(); enter(i) }} className={`${label} pointer-events-auto mt-5 px-4 py-2 font-bold`} style={{ background: pal.a1, color: pal.bg }}>{tx.ENTER}</button>
             </div>
           ))}
 
           {/* 06 · the page itself as proof, then down into the cases */}
           <div ref={(el) => { chapters.current[5] = el }} className={caption}>
-            <p className={label} style={{ color: pal.a2 }}>{SELF_LABEL}</p>
-            <h2 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{SELF_TITLE}</h2>
-            <p className={`${body} mt-3 max-w-md`} style={{ color: pal.mute }}>{SELF_BODY}</p>
-            <button onClick={go("index")} className={`${label} pointer-events-auto mt-5 border px-4 py-2`} style={{ borderColor: pal.fg, color: pal.fg }}>Ver o trabalho e as frentes ↓</button>
+            <p className={label} style={{ color: pal.a2 }}>{tx.SELF_LABEL}</p>
+            <h2 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{tx.SELF_TITLE}</h2>
+            <p className={`${body} mt-3 max-w-md`} style={{ color: pal.mute }}>{tx.SELF_BODY}</p>
+            <button onClick={go("index")} className={`${label} pointer-events-auto mt-5 border px-4 py-2`} style={{ borderColor: pal.fg, color: pal.fg }}>{tx.SEE}</button>
           </div>
 
           {/* index + a way out for people who only want to evaluate */}
           <div className={`${label} absolute bottom-6 left-5 flex items-center gap-4 whitespace-nowrap md:left-12 md:gap-5`} style={{ color: pal.mute }}>
-            <span ref={hud} style={{ color: pal.a1 }}>01 / 06 · Abertura</span>
-            <button onClick={go("index")} className="underline decoration-1 underline-offset-4 hover:opacity-80"><span className="md:hidden">Índice ↓</span><span className="hidden md:inline">Pular para o índice</span></button>
+            <span ref={hud} style={{ color: pal.a1 }}>01 / 06 · {tx.HUD[0]}</span>
+            <button onClick={go("index")} className="underline decoration-1 underline-offset-4 hover:opacity-80"><span className="md:hidden">{tx.INDEX}</span><span className="hidden md:inline">{tx.SKIP}</span></button>
           </div>
         </div>
       </section>

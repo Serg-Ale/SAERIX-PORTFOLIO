@@ -798,11 +798,11 @@
     "series": {
       "essay": {
         "name": "Essays",
-        "blurb": "Long, personal pieces on power, media, attention and technology, plus the historical research behind them."
+        "blurb": "Long, personal pieces on power, media, attention and technology, plus the historical research behind them. The texts are written in Portuguese."
       },
       "lab": {
         "name": "Laboratory",
-        "blurb": "Method, tools and projects. How I think, decide and build, with the real cases that taught me."
+        "blurb": "Method, tools and projects. How I think, decide and build, with the real cases that taught me. The texts are written in Portuguese."
       }
     },
     "map": {

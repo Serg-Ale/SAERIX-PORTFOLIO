@@ -12,6 +12,10 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ico = any
 
+export const STACK_EN: Record<string, string> = {
+  Linguagens: "Languages", "Back end e dados": "Back end and data", "Automação e IA": "Automation and AI",
+  "Qualidade e entrega": "Quality and delivery", "Sistema e ferramentas": "System and tools", "Agentes de IA": "AI agents", "QML e Qt": "QML and Qt", "KDE e KWin": "KDE and KWin",
+}
 export const STACK_GROUPS: { t: string; items: [string, Ico][] }[] = [
   { t: "Linguagens", items: [["TypeScript", SiTypescript], ["JavaScript", SiJavascript], ["Java", SiOpenjdk], ["Python", SiPython], ["Bash", SiGnubash]] },
   { t: "Front end", items: [["React", SiReact], ["Next.js", SiNextdotjs], ["Angular", SiAngular], ["Tailwind", SiTailwindcss], ["React Query", SiReactquery], ["GSAP", SiGreensock]] },

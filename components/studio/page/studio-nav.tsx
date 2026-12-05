@@ -9,23 +9,42 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { usePathname } from "next/navigation"
 import type { Palette } from "../palettes"
-import { CASES } from "./sections"
-import { GoLink, OTHER_FRONTS, SLUGS, display, label, localeOf, sans, useBase } from "./studio"
+import { casesFor } from "./sections"
+import { GoLink, OTHER_FRONTS, SLUGS, display, label, langOf, localeOf, sans, useBase } from "./studio"
 
 type Item = { k: string; num: string; title: string; kicker: string; href: string; note: string; img?: string; big: boolean }
 
 function useItems(base: string): { work: Item[]; studio: Item; others: Item[] } {
   const locale = localeOf(base)
+  const en = langOf(base) === "en"
   return {
-    work: CASES.map((c, i) => ({ k: c.t, num: c.n, title: c.t, kicker: `Caso ${c.n} / 03`, href: `${base}/casos/${SLUGS[i]}`, note: c.d, img: c.img, big: true })),
-    studio: { k: "Estúdio", num: "—", title: "ESTÚDIO", kicker: "Como o trabalho acontece", href: `${base}/estudio`, note: "200 compradores, 50 unidades, 0 a mais: a prova ao vivo, o método, as ferramentas e o currículo.", big: true },
+    work: casesFor(langOf(base)).map((c, i) => ({ k: c.t, num: c.n, title: c.t, kicker: `${en ? "Case" : "Caso"} ${c.n} / 03`, href: `${base}/casos/${SLUGS[i]}`, note: c.d, img: c.img, big: true })),
+    studio: en
+      ? { k: "Studio", num: "—", title: "STUDIO", kicker: "How the work happens", href: `${base}/estudio`, note: "200 buyers, 50 units, not one oversold: the live proof, the method, the tools and the résumé.", big: true }
+      : { k: "Estúdio", num: "—", title: "ESTÚDIO", kicker: "Como o trabalho acontece", href: `${base}/estudio`, note: "200 compradores, 50 unidades, nenhuma vendida a mais: a prova ao vivo, o método, as ferramentas e o currículo.", big: true },
     others: OTHER_FRONTS(locale).map((f) => ({ k: f.k, num: f.n, title: f.k.toUpperCase(), kicker: f.n, href: f.href, note: f.d, big: false })),
   }
 }
 
+// the same page in the other language, leaving through the scan line
+function LangSwitch({ pal, className, onCovered }: { pal: Palette; className?: string; onCovered?: () => void }) {
+  const base = useBase()
+  const path = usePathname() ?? base
+  const en = langOf(base) === "en"
+  const to = (en ? "/pt-BR" : "/en") + (path.replace(/^\/(en|pt-BR)(?=\/|$)/, "") || "")
+  return (
+    <GoLink pal={pal} href={to} title={en ? "PORTUGUÊS" : "ENGLISH"} kicker={en ? "Idioma" : "Language"} onCovered={onCovered}
+      className={`${label} ${className ?? ""}`} style={{ color: pal.fg }}>
+      <span aria-hidden>{en ? "PT" : "EN"}</span><span className="sr-only">{en ? "Ver em português" : "View in English"}</span>
+    </GoLink>
+  )
+}
+
 export function StudioNav({ pal, current, home = false }: { pal: Palette; current?: string; home?: boolean }) {
   const base = useBase()
+  const en = langOf(base) === "en"
   const { studio, others } = useItems(base)
   const [open, setOpen] = useState(false)
   const [solid, setSolid] = useState(!home)
@@ -51,23 +70,24 @@ export function StudioNav({ pal, current, home = false }: { pal: Palette; curren
     <>
       <header className="fixed inset-x-0 top-0 z-[70] flex h-14 items-center justify-between gap-4 px-5 transition-[border-color] duration-500 md:px-12"
         style={{ background: solid ? `${pal.bg}e0` : `linear-gradient(to bottom, ${pal.bg} 0%, ${pal.bg}b3 60%, transparent 100%)`, backdropFilter: solid ? "blur(10px)" : "none", borderBottom: `1px solid ${solid ? `${pal.fg}1f` : "transparent"}`, color: pal.fg }}>
-        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker="Início" className="shrink-0 text-xl leading-none transition-opacity duration-500" style={{ ...display, opacity: home && !solid ? 0 : 1, pointerEvents: home && !solid ? "none" : "auto" }}>SÉRGIO ALEXANDRE</GoLink>
-        <nav aria-label="Principal" className="hidden items-center gap-6 lg:flex">
+        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} className="shrink-0 text-xl leading-none transition-opacity duration-500" style={{ ...display, opacity: home && !solid ? 0 : 1, pointerEvents: home && !solid ? "none" : "auto" }}>SÉRGIO ALEXANDRE</GoLink>
+        <nav aria-label={en ? "Main" : "Principal"} className="hidden items-center gap-6 lg:flex">
           {home
-            ? <a href="#index" onClick={toWork} className={`${label} ${item}`} style={on("trabalho")}>Trabalho</a>
-            : <GoLink pal={pal} href={`${base}#index`} title="TRABALHO" kicker="Trabalho selecionado" className={`${label} ${item}`} style={on("trabalho")}>Trabalho</GoLink>}
-          <GoLink pal={pal} href={studio.href} title={studio.title} kicker={studio.kicker} className={`${label} ${item}`} style={on("estudio")}>Estúdio</GoLink>
+            ? <a href="#index" onClick={toWork} className={`${label} ${item}`} style={on("trabalho")}>{en ? "Work" : "Trabalho"}</a>
+            : <GoLink pal={pal} href={`${base}#index`} title={en ? "WORK" : "TRABALHO"} kicker={en ? "Selected work" : "Trabalho selecionado"} className={`${label} ${item}`} style={on("trabalho")}>{en ? "Work" : "Trabalho"}</GoLink>}
+          <GoLink pal={pal} href={studio.href} title={studio.title} kicker={studio.kicker} className={`${label} ${item}`} style={on("estudio")}>{studio.k}</GoLink>
           <span aria-hidden className="h-4 w-px" style={{ background: `${pal.fg}40` }} />
           {others.map((o) => (
             <GoLink key={o.k} pal={pal} href={o.href} title={o.title} kicker={o.kicker} className={`${label} ${item} normal-case tracking-[0.08em]`} style={current && o.href.endsWith(`/${current}`) ? on(current) : { opacity: 0.5 }}>{o.k}</GoLink>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-3">
+          <LangSwitch pal={pal} className="hidden px-2 py-2 opacity-70 transition-opacity hover:opacity-100 sm:inline-block" />
           <button onClick={() => setOpen(true)} aria-expanded={open} aria-controls="studio-menu" className={`${label} group flex items-center gap-2.5 px-2 py-2`} style={{ color: pal.fg }}>
             <span aria-hidden className="flex w-5 flex-col gap-[5px]"><i className="block h-px w-full transition-transform duration-300 group-hover:translate-x-0.5" style={{ background: pal.fg }} /><i className="block h-px w-3/5 transition-[width] duration-300 group-hover:w-full" style={{ background: pal.fg }} /></span>
             Menu
           </button>
-          <a href="#contato" onClick={toContact} className={`${label} hidden px-4 py-2 font-bold sm:inline-block`} style={{ background: pal.a1, color: pal.bg }}>Falar comigo</a>
+          <a href="#contato" onClick={toContact} className={`${label} hidden px-4 py-2 font-bold sm:inline-block`} style={{ background: pal.a1, color: pal.bg }}>{en ? "Get in touch" : "Falar comigo"}</a>
         </div>
       </header>
       <StudioMenu pal={pal} open={open} onClose={() => setOpen(false)} current={current} />
@@ -77,6 +97,7 @@ export function StudioNav({ pal, current, home = false }: { pal: Palette; curren
 
 function StudioMenu({ pal, open, onClose, current }: { pal: Palette; open: boolean; onClose: () => void; current?: string }) {
   const base = useBase()
+  const en = langOf(base) === "en"
   const { work, studio, others } = useItems(base)
   const all = [...work, studio, ...others]
   const [hover, setHover] = useState(0)
@@ -128,14 +149,17 @@ function StudioMenu({ pal, open, onClose, current }: { pal: Palette; open: boole
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: `radial-gradient(${pal.fg}2e 1px, transparent 1px)`, backgroundSize: "18px 18px" }} />
       <div className="relative flex h-14 items-center justify-between px-5 md:px-12" style={{ borderBottom: `1px solid ${pal.fg}1f` }}>
         <span className="text-xl leading-none" style={display}>SÉRGIO ALEXANDRE</span>
-        <button ref={closeBtn} onClick={onClose} className={`${label} px-2 py-2`} style={{ color: pal.fg }}>Fechar ✕</button>
+        <span className="flex items-center gap-2">
+          <LangSwitch pal={pal} onCovered={onClose} className="px-2 py-2" />
+          <button ref={closeBtn} onClick={onClose} className={`${label} px-2 py-2`} style={{ color: pal.fg }}>{en ? "Close ✕" : "Fechar ✕"}</button>
+        </span>
       </div>
       <div className="relative grid gap-10 px-5 pb-12 pt-8 md:px-12 lg:grid-cols-12 lg:pt-12">
-        <nav aria-label="Índice do estúdio" className="lg:col-span-7">
-          <p className={label} style={{ ...stagger(0), color: pal.a2 }}>Trabalho</p>
+        <nav aria-label={en ? "Studio index" : "Índice do estúdio"} className="lg:col-span-7">
+          <p className={label} style={{ ...stagger(0), color: pal.a2 }}>{en ? "Work" : "Trabalho"}</p>
           <ul className="mt-3">{work.map((w, i) => row(w, i))}</ul>
           <ul className="mt-6" style={{ borderTop: `1px solid ${pal.fg}1f`, paddingTop: "1.25rem" }}>{row(studio, work.length)}</ul>
-          <p className={`${label} mt-10`} style={{ ...stagger(work.length + 1), color: pal.a2 }}>Outras frentes do estúdio</p>
+          <p className={`${label} mt-10`} style={{ ...stagger(work.length + 1), color: pal.a2 }}>{en ? "The studio’s other fronts" : "Outras frentes do estúdio"}</p>
           <ul className="mt-3 grid sm:grid-cols-3 sm:gap-6">{others.map((o, i) => row(o, work.length + 1 + i))}</ul>
         </nav>
         {/* preview: what is behind the item under the pointer */}
