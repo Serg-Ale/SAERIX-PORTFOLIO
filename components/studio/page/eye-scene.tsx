@@ -231,9 +231,8 @@ export function EyePage({ pal }: { pal: Palette }) {
       const come = 0.94 + smooth(0.05, 0.35, p) * 0.06
       // portrait: the iris fills the width. The fall is exponential, so it feels like acceleration
       const A = (narrow ? W * 0.74 : Math.min(W * 0.37, H * 0.78)) * come * Math.pow(90, dive)
-      const ri = A * (narrow ? 0.5 : 0.42)
-      // the lids are sized from the iris, so the iris reads round: at rest the upper lid just covers its top (the
-      // look of an eye paying attention), the lower lid meets its base; scrolled open, the whole iris shows
+      const ri = A * (narrow ? 0.45 : 0.39)
+      // the lids are drawn from the iris, with a human eye's proportions (see lidU/lidL below)
       const B = ri * 1.33
 
       // waking up on its own, then the scroll opens it wide
@@ -284,16 +283,24 @@ export function EyePage({ pal }: { pal: Palette }) {
       eye.y = icy
       eye.A = A
 
-      const wOf = (u: number) => Math.max(0, u < 0 ? 1 - Math.pow(-u, 2.4) : 1 - u * u) // round inner corner, pointed outer
+      // A human eye, not an ellipse. u runs from the inner corner (-1, by the nose) to the outer corner (+1).
+      // - The corners sit below the iris centre: the upper lid is a tall arc, the lower one shallow.
+      // - The upper arc peaks towards the inner side; the lower one dips towards the outer side.
+      // - The inner corner is blunt (the caruncle sits there); the outer corner is pointed and a little higher.
+      // - At rest the upper lid covers the top of the iris and the lower lid meets its base.
+      // - A blink is the upper lid coming down onto the lower one, which barely moves.
+      // - The upper lid follows the gaze up and down.
+      const tOf = (u: number) => (u + 1) / 2
+      const SU = (u: number) => { const k = tOf(u); return k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, 0.81)), 0.85) }
+      const SL = (u: number) => { const k = tOf(u); return k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, 1.36)), 1.3) }
+      const base = (u: number) => cy + ri * 0.35 + ri * (0.06 - 0.12 * tOf(u))
+      const lidL = (u: number) => base(u) + ri * 0.66 * SL(u) * (0.85 + 0.15 * open)
       const lidU = (u: number) => {
-        const w = wOf(u)
-        return cy + B * 0.18 * w - open * B * 0.95 * Math.pow(w, narrow ? 0.8 : 0.62)
+        const shut = base(u) + ri * 0.66 * 0.35 * SL(u)
+        const up = base(u) - ri * 1.32 * SU(u) + gy * 0.3 * SU(u)
+        return shut + (up - shut) * open
       }
-      const lidL = (u: number) => {
-        const w = wOf(u)
-        return cy + B * 0.18 * w + open * B * 0.62 * Math.pow(w, 0.9)
-      }
-      const crease = (u: number) => lidU(u) - (B * 0.26 + open * B * 0.1) * Math.pow(wOf(u), 0.9)
+      const crease = (u: number) => lidU(u) - (ri * 0.32 + open * ri * 0.12) * Math.pow(SU(u), 0.9)
       const slopeOf = (f: (u: number) => number, u: number) => Math.atan((f(u + 0.01) - f(u - 0.01)) / (0.02 * A))
 
       // ---- raster ----------------------------------------------------------------------------------------------
@@ -314,7 +321,7 @@ export function EyePage({ pal }: { pal: Palette }) {
           const u = (pxl - cx) / A
           const au = Math.abs(u)
 
-          if (au < 1.02 && wOf(u) > 0) {
+          if (au < 1) {
             const yu = lidU(u), yl = lidL(u)
             // upper lid margin: thick, the strongest line of the drawing
             if (py > yu - cellH * 1.1 && py < yu + cellH * 0.35 && au < 0.99) {
@@ -322,14 +329,20 @@ export function EyePage({ pal }: { pal: Palette }) {
               grid.put(c, r, Math.abs(ang) < 0.18 ? G_EQ : dirGlyph(ang), FG, 3)
               continue
             }
-            // lashes: a short stroke every third column along the upper lid, leaning towards the outer corner
-            if (open > 0.3 && au > 0.12 && au < 0.93 && c % 3 === 0 && py > yu - cellH * 2.4 && py <= yu - cellH * 1.1) {
+            // lashes: along the outer two thirds of the upper lid, longer towards the outer corner, leaning out
+            if (open > 0.3 && u > -0.35 && u < 0.9 && c % 3 === 0 && py > yu - cellH * (1.8 + Math.max(0, u) * 1.4) && py <= yu - cellH * 1.1) {
               const ang = slopeOf(lidU, u) - Math.PI / 2 + u * 0.7
               grid.put(c, r, dirGlyph(ang), FG, 2)
               continue
             }
-            if (open > 0.03 && Math.abs(py - yl) < cellH * 0.5 && au < 0.97) {
-              grid.put(c, r, dirGlyph(slopeOf(lidL, u)), FG, 1)
+            // lower lid: a firm margin, and a dotted waterline just inside it
+            if (Math.abs(py - yl) < cellH * 0.55 && au < 0.97) {
+              const ang = slopeOf(lidL, u)
+              grid.put(c, r, Math.abs(ang) < 0.18 ? G_EQ : dirGlyph(ang), FG, 2)
+              continue
+            }
+            if (open > 0.2 && py < yl - cellH * 0.55 && py > yl - cellH * 1.45 && au < 0.9 && c % 2 === 0 && Math.hypot(pxl - icx, py - icy) > ri) {
+              grid.put(c, r, G_DOT, FG, 1)
               continue
             }
             if (py < yu && au < 0.82 && Math.abs(py - crease(u)) < cellH * 0.45) {
