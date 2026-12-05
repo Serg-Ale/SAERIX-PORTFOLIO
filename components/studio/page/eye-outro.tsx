@@ -1,7 +1,8 @@
-// PROTOTYPE 4 — the closing. The page opened with an eye waking up; it ends with the same eye, smaller, looking at
-// you while you read the contact, and closing slowly as you reach the bottom. Same renderer and glyph language as the
-// hero, a lighter drawing (no tunnel, no reflection). Pointer/touch moves the gaze; reduced motion = static, still
-// closes with the scroll. Text sits in the same bottom-left caption band as the hero.
+// PROTOTYPE 4 — the closing. The page opened with an eye waking up; it does not close at the end, it opens onto you.
+// The eye wanders while a ring of glyphs repeats the thesis ("toda interface esconde um sistema") and adds the
+// invitation; then it stops and looks at the reader, the pupil dilates, and the scroll dives into it: the contact
+// lives inside the pupil. Same renderer and glyph language as the hero. Pointer/touch moves the gaze until it locks;
+// reduced motion = no blinking, saccades or rotation, the dive still follows the scroll.
 
 "use client"
 
@@ -17,6 +18,9 @@ const display = { fontFamily: "var(--font-bebas)" } as const
 const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês C2"
 
 const FG = 1, A1 = 2, A2 = 3, AMB = 4
+// DRAFT: the second sentence is new copy
+const RING_A = "TODA INTERFACE ESCONDE UM SISTEMA · ", RING_B = "O PRÓXIMO PODE SER O SEU · "
+const RING = [...(RING_A + RING_B)].map((c, i) => ({ g: glyph(c), b: i >= RING_A.length }))
 const DIR_G = [..."-\\|/"].map(glyph)
 const RAMP_G = [...RAMP].map(glyph)
 const G_DOT = glyph("·"), G_BLOCK = glyph("█"), G_HASH = glyph("#"), G_EQ = glyph("="), G_TILDE = glyph("~")
@@ -79,14 +83,18 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
       const t = reduce ? 0 : tms / 1000
       const narrow = W < 768
 
-      // text arrives first, then the eye closes over the last part of the scroll
-      const tIn = smooth(0.05, 0.3, p)
+      // wander → look at the reader → pupil dilates → dive into it; the contact is inside
+      const look = smooth(0.26, 0.42, p)
+      const dil = smooth(0.34, 0.56, p)
+      const dive = smooth(0.5, 0.86, p)
+      const tIn = smooth(0.76, 0.92, p)
       if (text.current) {
         text.current.style.opacity = String(tIn)
         text.current.style.transform = `translateY(${Math.round((1 - tIn) * 6) * 4}px)`
+        text.current.style.pointerEvents = tIn > 0.5 ? "auto" : "none"
       }
-      let open = 1 - smooth(0.55, 0.97, p)
-      if (!reduce && open > 0.3) {
+      let open = 1
+      if (!reduce && look < 0.5) {
         if (t > s.nextBlink) {
           s.blinkT = t
           s.nextBlink = t + 3 + Math.random() * 4
@@ -102,18 +110,24 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
       s.gx += (s.tx - s.gx) * 0.3
       s.gy += (s.ty - s.gy) * 0.3
 
-      const A = narrow ? W * 0.42 : Math.min(W * 0.2, H * 0.4)
+      const A0 = narrow ? W * 0.42 : Math.min(W * 0.2, H * 0.4)
+      const ri0 = A0 * (narrow ? 0.5 : 0.43)
+      const rpK = 0.36 + dil * 0.3
+      // zoom until the dilated pupil covers the whole screen
+      const z = 1 + Math.pow(dive, 2.2) * ((Math.hypot(W, H) * 0.62) / (ri0 * rpK) - 1)
+      const A = A0 * z
       const B = A * (narrow ? 0.66 : 0.55)
       const ri = A * (narrow ? 0.5 : 0.43)
-      const cx = W / 2, cy = H * (narrow ? 0.32 : 0.36)
-      const gx = s.gx * (A - ri) * 0.45, gy = s.gy * B * 0.3
+      const cx = W / 2, cy = H * ((narrow ? 0.4 : 0.42) + ((narrow ? 0.44 : 0.46) - (narrow ? 0.4 : 0.42)) * dive)
+      const free = 1 - look
+      const gx = s.gx * free * (A - ri) * 0.45, gy = s.gy * free * B * 0.3
       const icx = cx + gx, icy = cy + gy
       eye.x = icx
       eye.y = icy
       eye.A = A
       const hb = reduce ? 0 : beat(t)
       const beatPh = reduce ? 0 : (t % BEAT) / BEAT
-      const rp = ri * (0.36 + hb * 0.04)
+      const rp = ri * (rpK + hb * 0.04 * (1 - dive))
 
       const wOf = (u: number) => Math.max(0, u < 0 ? 1 - Math.pow(-u, 2.4) : 1 - u * u)
       const lidU = (u: number) => cy + B * 0.18 * wOf(u) - open * B * 0.82 * Math.pow(wOf(u), narrow ? 1 : 0.75)
@@ -144,7 +158,7 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
               const ix = pxl - icx, iy = py - icy
               const rr = Math.hypot(ix, iy)
               const hx = ix + ri * 0.4, hy = iy + ri * 0.36
-              if (Math.abs(hx) < Math.max(ri * 0.14, cellW) && Math.abs(hy) < Math.max(ri * 0.1, cellH * 0.8)) {
+              if (dive < 0.04 && Math.abs(hx) < Math.max(ri0 * 0.14, cellW) && Math.abs(hy) < Math.max(ri0 * 0.1, cellH * 0.8)) {
                 grid.put(c, r, G_BLOCK, FG, 3)
                 continue
               }
@@ -194,6 +208,20 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
           ang += out * 0.28 * (flip > 0.5 ? 1 : -1)
         }
       }
+      // the ring: the page's thesis and the invitation, turning around the eye, flying out with the dive
+      const Rr = A * (narrow ? 1.1 : 1.34)
+      if (Rr < Math.hypot(W, H)) {
+        // one glyph per cell along the ellipse, so letters neither collide on the sides nor gap at the top
+        const rot = (reduce ? 0 : t * 0.06) + p * 1.6
+        let a = rot - Math.PI / 2, k = 0
+        while (a < rot + Math.PI * 1.5 && k < 2000) {
+          const ch = RING[k++ % RING.length]
+          const da = 1.05 / Math.hypot((Rr * Math.sin(a)) / cellW, (Rr * 0.92 * Math.cos(a)) / cellH)
+          if (!ch.g) { a += da; continue }
+          grid.put(Math.floor((icx + Math.cos(a) * Rr) / cellW), Math.floor((cy + Math.sin(a) * Rr * 0.92) / cellH), ch.g, ch.b ? A1 : FG, ch.b ? 3 : 1)
+          a += da
+        }
+      }
       grid.flush()
     }
 
@@ -231,16 +259,14 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
     <section ref={ref} id={id} className="relative" style={{ height: "220vh", background: pal.bg, color: pal.fg }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden" style={{ borderTop: `1px solid ${pal.fg}33` }}>
         <canvas ref={canvas} className="absolute left-0 top-0" style={{ imageRendering: "pixelated" }} aria-hidden />
-        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 36%, transparent 38%, rgba(0,0,0,.55) 100%)" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 42%, transparent 38%, rgba(0,0,0,.55) 100%)" }} />
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.22) 3px 4px)" }} />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[50vh]" style={{ background: `linear-gradient(to top, ${pal.bg} 0%, ${pal.bg}e6 45%, transparent 100%)` }} />
-
-        <div ref={text} className="absolute inset-x-0 bottom-0 px-5 pb-10 opacity-0 md:px-12 md:pb-12">
+        <div ref={text} className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center opacity-0 md:px-12">
           <p className={label} style={{ color: pal.a2 }}>Contato</p>
           {/* DRAFT */}
           <h2 className="mt-3 text-[clamp(3.4rem,10vw,9rem)] leading-[0.82]" style={display}>VAMOS CONVERSAR.</h2>
-          <p className={`${body} mt-4 max-w-xl`} style={{ color: pal.mute }}>Engenheiro de Software · Full Stack Pleno. {CREDS}.</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <p className={`${body} mx-auto mt-4 max-w-xl`} style={{ color: pal.mute }}>Engenheiro de Software · Full Stack Pleno. {CREDS}.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             {LINKS.map((l, i) => (
               <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
                 className={`${label} px-5 py-3 transition-transform hover:-translate-y-0.5`}
@@ -249,7 +275,7 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
               </a>
             ))}
           </div>
-          <div className={`${label} mt-10 flex flex-wrap items-center justify-between gap-3 pt-4 pr-16`} style={{ color: pal.mute, borderTop: `1px solid ${pal.fg}22` }}>
+          <div className={`${label} absolute inset-x-5 bottom-6 flex flex-wrap items-center justify-between gap-3 pt-4 pr-16 text-left md:inset-x-12 md:bottom-8`} style={{ color: pal.mute, borderTop: `1px solid ${pal.fg}22` }}>
             <span>© 2026 Sérgio Alexandre</span>
             {/* DRAFT */}
             <span>Desenhado em glifos, renderizado do zero</span>
