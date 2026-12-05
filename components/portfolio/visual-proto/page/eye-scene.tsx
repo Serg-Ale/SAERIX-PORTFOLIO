@@ -47,8 +47,19 @@ const CODE = [
 ].map((l) => [...l].map(glyph))
 const G_DOT = glyph("·"), G_PLUS = glyph("+"), G_BLOCK = glyph("█"), G_HASH = glyph("#"), G_EQ = glyph("="), G_TILDE = glyph("~"), G_AT = glyph("@"), G_BAR = glyph("|")
 
-const HUD = ["I · DESPERTAR", "II · ABRINDO", "III · FOCO", "IV · MERGULHO", "V · DENTRO DA TELA"]
-const chapterAt = (p: number) => (p < 0.08 ? 0 : p < 0.3 ? 1 : p < 0.55 ? 2 : p < 0.9 ? 3 : 4)
+const HUD = ["I · DESPERTAR", "II · ABRINDO", "III · FOCO", "IV · MERGULHO", "V · TÚNEL", "VI · CHEGADA"]
+const chapterAt = (p: number) => (p < 0.06 ? 0 : p < 0.2 ? 1 : p < 0.34 ? 2 : p < 0.5 ? 3 : p < 0.9 ? 4 : 5)
+// timeline (scroll progress of the hero)
+const ZOOM: [number, number] = [0.34, 0.52] // the camera falls into the pupil
+const TUNNEL: [number, number] = [0.5, 0.56] // the pupil's darkness becomes a tunnel of iris fibres
+const STATIONS: [number, number][] = [[0.55, 0.66], [0.67, 0.78], [0.79, 0.9]] // one proof per portal
+const OUT: [number, number] = [0.9, 0.97]
+// facts, from the recruiter copy already approved for the page
+const PROOFS = [
+  { k: "COMPLETO, DO ZERO", v: "Corta-aí: SaaS com Pix, web e WhatsApp, em piloto com 2 barbearias." },
+  { k: "HARDWARE E NUVEM", v: "Atrium: acesso facial em Kubernetes, time em 3 países." },
+  { k: "RIGOR DE ENGENHARIA", v: "Stockrush: 200 compradores, 50 unidades, 0 vendas a mais." },
+]
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const dirGlyph = (ang: number) => {
@@ -97,7 +108,7 @@ export function EyePage({ pal }: { pal: Palette }) {
   const hud = useRef<HTMLSpanElement>(null)
   const st = useRef({
     p: 0, inView: true, tx: 0, ty: 0, gx: 0, gy: 0, mjx: 0, mjy: 0, light: 0, lightT: 0,
-    lastInput: -99, nextSaccade: 0, nextMicro: 0, blinkT: -9, nextBlink: 3.2,
+    lastInput: -99, vel: 0, prevP: 0, lastT: 0, nextSaccade: 0, nextMicro: 0, blinkT: -9, nextBlink: 3.2,
   })
 
   const ref = useStickyProgress<HTMLElement>((p, inView) => {
@@ -147,18 +158,28 @@ export function EyePage({ pal }: { pal: Palette }) {
       }
 
       // ---- timeline -------------------------------------------------------------------------------------------
-      const dive = Math.pow(smooth(0.55, 0.94, p), 2.4)
-      const zc = smooth(0.55, 0.75, p) // how far the dive target has slid to the centre
-      const field = 1 - smooth(0.55, 0.7, p)
+      // speed of the scroll, for the light-speed streaks
+      const dt = Math.max(0.016, (tms - s.lastT) / 1000)
+      s.vel = s.vel * 0.85 + (Math.abs(p - s.prevP) / dt) * 0.15
+      s.prevP = p
+      s.lastT = tms
+      if (p > TUNNEL[0] + 0.01) {
+        drawTunnel(p, t, tms)
+        return
+      }
+      const dive = Math.pow(smooth(ZOOM[0], ZOOM[1], p), 2.6)
+      const zc = smooth(ZOOM[0], ZOOM[0] + 0.08, p) // the pupil slides to the centre before the fall
+      const field = 1 - smooth(ZOOM[0], ZOOM[0] + 0.07, p)
       const come = 0.88 + smooth(0.05, 0.35, p) * 0.12
-      const A = (narrow ? W * 0.56 : Math.min(W * 0.34, H * 0.7)) // portrait: corners run off the edges, the iris fills the width * come * (1 + dive * 30)
+      // portrait: the iris fills the width. The fall is exponential, so it feels like acceleration
+      const A = (narrow ? W * 0.56 : Math.min(W * 0.34, H * 0.7)) * come * Math.pow(90, dive)
       const B = A * (narrow ? 0.66 : 0.55)
       const ri = A * (narrow ? 0.5 : 0.43)
 
       // waking up on its own, then the scroll opens it wide
       const intro = reduce ? 0.5 : smooth(0.7, 1.5, tSec) * 0.5
       let open = Math.max(intro, smooth(0.06, 0.28, p))
-      if (!reduce && open > 0.25 && dive < 0.02) {
+      if (!reduce && open > 0.25 && dive < 0.005) {
         if (tSec > s.nextBlink) {
           s.blinkT = tSec
           s.nextBlink = tSec + 2.6 + Math.random() * 4.5
@@ -181,7 +202,7 @@ export function EyePage({ pal }: { pal: Palette }) {
         }
         if (tSec - s.lastInput > 1.5) s.lightT *= 0.95
       }
-      const stare = 1 - smooth(0.45, 0.58, p) // before the dive it looks straight at you
+      const stare = 1 - smooth(0.26, 0.34, p) // before the dive it looks straight at you
       s.gx += ((s.tx + s.mjx) * stare - s.gx) * 0.32
       s.gy += ((s.ty + s.mjy) * stare - s.gy) * 0.32
       s.light += (s.lightT * stare - s.light) * 0.08
@@ -191,12 +212,12 @@ export function EyePage({ pal }: { pal: Palette }) {
       const hb = reduce ? 0 : beat(t)
       const beatPh = reduce ? 0 : (t % BEAT) / BEAT
       const hippus = reduce ? 0 : Math.sin(t * 1.7) * 0.015 + Math.sin(t * 0.63) * 0.01
-      const rp = ri * (0.3 + smooth(0.28, 0.55, p) * 0.36 + hb * 0.045 + hippus) * (1 - s.light * 0.32)
+      const rp = ri * (0.3 + smooth(0.2, 0.34, p) * 0.3 + smooth(ZOOM[0], ZOOM[1] - 0.06, p) * 0.36 + hb * 0.045 + hippus) * (1 - s.light * 0.32)
 
       // centre: the eye owns the middle of the screen; while diving, the reflected screen slides to the centre
       const cx0 = W / 2, cy0 = H * (narrow ? 0.5 : 0.52)
-      const cx = cx0 + (W / 2 - (cx0 + gx + RCX * rp)) * zc
-      const cy = cy0 + (H / 2 - (cy0 + gy + RCY * rp)) * zc
+      const cx = cx0 + (W / 2 - (cx0 + gx)) * zc
+      const cy = cy0 + (H / 2 - (cy0 + gy)) * zc
       const icx = cx + gx, icy = cy + gy
       eye.x = icx
       eye.y = icy
@@ -221,7 +242,8 @@ export function EyePage({ pal }: { pal: Palette }) {
       const R1 = A * 1.16
       const rot = (reduce ? 0 : t * 0.04) + s.gx * 0.15
       const maxWH = Math.max(W, H)
-      const codeLevel = dive > 0.05 ? 2 : 1
+      const codeLevel = 1
+      const showScreen = dive < 0.02 // the reflection belongs to the 'focus' beat; falling, the pupil is just dark
       grid.clear()
 
       for (let r = 0; r < rows; r++) {
@@ -268,7 +290,7 @@ export function EyePage({ pal }: { pal: Palette }) {
 
               if (rr < rp) {
                 // pupil: black, with the curved reflection of a screen
-                if (open > 0.4) {
+                if (open > 0.4 && showScreen) {
                   const nx = ix / rp, ny = iy / rp
                   const k = 1 + 0.25 * (nx * nx + ny * ny) // a cornea is curved: the frame bulges, the text stays on a grid
                   const mx = nx * k - RCX, my = ny * k - RCY
@@ -442,8 +464,17 @@ export function EyePage({ pal }: { pal: Palette }) {
         grid.flush(shift)
       } else grid.flush()
 
-      // text overlays, in 4 px steps like the grid
-      const ranges: [number, number, number, number][] = [[-1, -0.5, 0.05, 0.1], [0.3, 0.35, 0.5, 0.56], [0.9, 0.95, 1.01, 1.02]]
+      overlays(p)
+    }
+
+    // text overlays, in 4 px steps like the grid
+    const ranges: [number, number, number, number][] = [
+      [-1, -0.5, 0.04, 0.08],
+      [0.2, 0.24, 0.31, 0.35],
+      ...STATIONS.map(([a, b]): [number, number, number, number] => [a + 0.015, a + 0.035, b - 0.025, b - 0.005]),
+      [0.93, 0.96, 1.01, 1.02],
+    ]
+    const overlays = (p: number) => {
       chapters.current.forEach((el, i) => {
         if (!el) return
         const [a, b, c2, d] = ranges[i]
@@ -452,6 +483,80 @@ export function EyePage({ pal }: { pal: Palette }) {
         el.style.visibility = o < 0.01 ? "hidden" : "visible"
         el.style.transform = `translateY(${Math.round((1 - o) * 6) * 4}px)`
       })
+    }
+
+    // inside the eye: the iris fibres stretched to infinity, rushing past. Each cell is projected back to a depth
+    // (depth = focal / distance from the centre); a fibre lights the cells whose depth falls inside its moving dash.
+    // Scroll fast and the dashes stretch into light-speed streaks. Portals (one per proof) come from the centre.
+    const drawTunnel = (p: number, t: number, tms: number) => {
+      if (!grid) return
+      const { cw, ch, px } = grid.spec
+      const cellW = cw * px, cellH = ch * px
+      const cols = grid.cols, rows = grid.rows
+      const k = smooth(TUNNEL[0], TUNNEL[1], p) * (1 - smooth(OUT[0], OUT[1], p))
+      const hb = reduce ? 0 : beat(t)
+      const beatPh = reduce ? 0 : (t % BEAT) / BEAT
+      const cxT = W / 2 + (reduce ? 0 : Math.sin(t * 0.5) * W * 0.02), cyT = H / 2 + (reduce ? 0 : Math.cos(t * 0.37) * H * 0.015)
+      const focal = Math.min(W, H) * 0.5
+      const len = 0.05 + Math.min(0.6, s.vel * 3) // streak length grows with speed
+      const travel = p * 70 + t * 0.35
+      const bins = 120
+      const twist = (reduce ? 0 : t * 0.03) + p * 2
+      grid.clear()
+      for (let r = 0; r < rows; r++) {
+        const dy = (r + 0.5) * cellH - cyT
+        for (let c = 0; c < cols; c++) {
+          const dx = (c + 0.5) * cellW - cxT
+          const d = Math.hypot(dx, dy)
+          if (d < cellW) continue
+          const depth = focal / d
+          const near = clamp(1.6 / depth) // 1 at the edges (close to you), dim at the centre (far)
+          const ang = Math.atan2(dy, dx)
+          const bin = Math.floor((((ang + twist) / (2 * Math.PI)) % 1 + 1) % 1 * bins)
+          const h1 = hash(bin, 1)
+          if (h1 < 0.5) {
+            const v = depth * 0.5 + travel * (0.6 + h1) + h1 * 7
+            if (v - Math.floor(v) < len * (0.6 + near)) {
+              const tone = h1 < 0.17 ? A1 : h1 < 0.3 ? AMB : h1 < 0.45 ? A2 : FG
+              grid.put(c, r, dirGlyph(ang), tone, level(near * k * (0.7 + hb * 0.3) + 0.1))
+              continue
+            }
+          }
+          // tunnel wall: rings of dots rushing at you, brighter on the beat
+          const wv = depth * 0.3 + travel * 0.4
+          if (wv - Math.floor(wv) < 0.035 && (r + c) % 2 === 0) {
+            grid.put(c, r, G_DOT, FG, level(near * k * (0.45 + hb * 0.4)))
+            continue
+          }
+          // heartbeat shock ring, born at the centre
+          if (!reduce && Math.abs(d - beatPh * Math.max(W, H) * 0.75) < cellW * 0.6) grid.put(c, r, G_PLUS, A2, level(0.5 * k + 0.2))
+        }
+      }
+      // portals: a frame that grows from the vanishing point; you pass through it while its proof is on screen
+      STATIONS.forEach(([a, b], i) => {
+        const sp = (p - a) / (b - a)
+        if (sp <= 0 || sp >= 1.05) return
+        const R = focal * 0.05 * Math.pow(60, sp)
+        const hw = R * 1.6, hh = R
+        const lv = level(clamp(sp * 1.6) * k + 0.2)
+        const c0 = Math.floor((cxT - hw) / cellW), c1 = Math.floor((cxT + hw) / cellW)
+        const r0 = Math.floor((cyT - hh) / cellH), r1 = Math.floor((cyT + hh) / cellH)
+        for (let c = c0; c <= c1; c++) {
+          grid!.put(c, r0, G_EQ, A1, lv)
+          grid!.put(c, r1, G_EQ, A1, lv)
+        }
+        for (let r = r0 + 1; r < r1; r++) {
+          grid!.put(c0, r, G_BAR, A1, lv)
+          grid!.put(c1, r, G_BAR, A1, lv)
+        }
+        const tag = `[ ${String(i + 1).padStart(2, "0")} / 03 ]`
+        if (r0 - 1 >= 0) grid!.text(Math.floor(cxT / cellW - tag.length / 2), r0 - 1, tag, A2, lv)
+      })
+      // speedometer
+      const tel = `VEL ${String(Math.min(999, Math.round(s.vel * 2000))).padStart(3, "0")} C · ${BPM} BPM`
+      if (k > 0.3) grid.text(cols - tel.length - 3, W < 768 ? 8 : 5, tel, A2, 1)
+      grid.flush()
+      overlays(p)
     }
 
     const aim = (x: number, y: number) => {
@@ -489,7 +594,7 @@ export function EyePage({ pal }: { pal: Palette }) {
   const goContact = () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
   return (
     <main style={{ background: pal.bg, color: pal.fg }}>
-      <section ref={ref} id="hero" className="relative" style={{ height: "300vh" }}>
+      <section ref={ref} id="hero" className="relative" style={{ height: "620vh" }}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <canvas ref={canvas} className="absolute left-0 top-0" style={{ imageRendering: "pixelated" }} aria-hidden />
           {/* vignette pulls the eye to the centre; scanlines give the screen its grain. Both static, no per-frame cost */}
@@ -521,7 +626,17 @@ export function EyePage({ pal }: { pal: Palette }) {
             </div>
           </div>
 
-          <div ref={(el) => { chapters.current[2] = el }} className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 opacity-0">
+          {PROOFS.map((pr, i) => (
+            <div key={pr.k} ref={(el) => { chapters.current[2 + i] = el }} className="pointer-events-none absolute inset-x-0 bottom-[12vh] flex justify-center px-5 opacity-0">
+              <div className="max-w-xl px-5 py-4 text-center" style={{ background: pal.bg, borderTop: `1.5px solid ${pal.a1}` }}>
+                <p className={mono} style={{ color: pal.a2 }}>{String(i + 1).padStart(2, "0")} / 03</p>
+                <h3 className="mt-2 text-[clamp(2.4rem,5vw,5rem)] leading-[0.86]" style={{ fontFamily: "var(--font-bebas)" }}>{pr.k}</h3>
+                <p className="mt-3 text-lg italic leading-snug md:text-xl" style={{ fontFamily: "var(--font-literata)", color: pal.fg }}>{pr.v}</p>
+              </div>
+            </div>
+          ))}
+
+          <div ref={(el) => { chapters.current[5] = el }} className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 opacity-0">
             <div className="p-6 text-center md:p-9" style={{ background: pal.bg, border: `1.5px solid ${pal.a2}`, boxShadow: `8px 8px 0 ${pal.a1}` }}>
               <p className={mono} style={{ color: pal.a1 }}>$ status --disponivel</p>
               <h2 className="mt-3 text-[clamp(3rem,8vw,8rem)] leading-[0.84]" style={{ fontFamily: "var(--font-bebas)" }}>VAGAS DE<br />FULL STACK PLENO.</h2>
