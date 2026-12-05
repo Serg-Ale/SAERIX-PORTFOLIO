@@ -16,6 +16,7 @@
 import { useEffect, useRef } from "react"
 import { rgb, type Palette } from "../palettes"
 import { CASES } from "./sections"
+import { SYSTEMS } from "./eye-sections"
 import { HomeIndex } from "./home-index"
 import { SLUGS, useArrived, useBase, usePortal } from "./studio"
 import { EyeOutro } from "./eye-outro"
@@ -66,8 +67,12 @@ const ZOOM: [number, number] = [0.34, 0.52] // the camera falls into the pupil
 const TUNNEL: [number, number] = [0.5, 0.56] // the pupil's darkness becomes a tunnel of iris fibres
 const STATIONS: [number, number][] = [[0.55, 0.66], [0.67, 0.78], [0.79, 0.9]] // one proof per portal
 const OUT: [number, number] = [0.9, 0.97]
-// the portals are doorways, not proof: a case's name and one line go by, the X-ray section below shows the screens
-const PROOFS = CASES.map((c) => ({ k: c.t, v: c.d, tag: c.status }))
+// each portal proves the thesis once: the product's real screen fills the doorway (interface), the scan line turns
+// it into its architecture (system), and the caption closes on a number (result)
+const PROOFS = CASES.map((c, i) => ({ k: c.t, v: c.d, tag: c.status, img: c.img, sys: SYSTEMS[i], stat: c.stat }))
+// within a station the doorway grows fast, then creeps while the proof is read, then rushes past
+const grow = (sp: number, h: number) => (sp < 0.3 ? (sp / 0.3) * h : sp < 0.75 ? h + ((sp - 0.3) / 0.45) * 0.06 : h + 0.06 + ((sp - 0.75) / 0.25) * (0.94 - h))
+const DOOR_W = 640, DOOR_H = 400 // the doorway's DOM box before scaling (same 1.6 ratio as the ASCII frame)
 
 // The timeline above is written in its own units; the hero's scroll distance (vh) is mapped onto it here. Opening,
 // gaze and thesis keep their pace; the dive and the portals are short, so the first readable case comes a screen
@@ -132,6 +137,7 @@ export function EyePage({ pal }: { pal: Palette }) {
   const chapters = useRef<(HTMLDivElement | null)[]>([])
   const hud = useRef<HTMLSpanElement>(null)
   const stage = useRef<HTMLDivElement>(null)
+  const doors = useRef<{ box: HTMLDivElement | null; out: HTMLDivElement | null; inn: HTMLDivElement | null; li: HTMLSpanElement | null; ls: HTMLSpanElement | null }[]>(PROOFS.map(() => ({ box: null, out: null, inn: null, li: null, ls: null })))
   const base = useBase()
   const portal = usePortal(pal)
   useArrived()
@@ -196,6 +202,7 @@ export function EyePage({ pal }: { pal: Palette }) {
         drawTunnel(p, t)
         return
       }
+      hideDoors()
       const dive = Math.pow(smooth(ZOOM[0], ZOOM[1], p), 2.6)
       const zc = smooth(ZOOM[0], ZOOM[0] + 0.08, p) // the pupil slides to the centre before the fall
       const field = 1 - smooth(ZOOM[0], ZOOM[0] + 0.07, p)
@@ -547,6 +554,24 @@ export function EyePage({ pal }: { pal: Palette }) {
       return false
     }
 
+    const hideDoors = (except = -1) => doors.current.forEach((d, i) => {
+      if (i !== except && d.box && d.box.style.visibility !== "hidden") { d.box.style.opacity = "0"; d.box.style.visibility = "hidden" }
+    })
+    // the DOM doorway follows the ASCII frame (transform only): screen first, then the system slides in behind the scan
+    const placeDoor = (i: number, sp: number, x: number, y: number, hw: number, hh: number) => {
+      const d = doors.current[i]
+      if (!d.box) return
+      const o = smooth(0.06, 0.18, sp) * (1 - smooth(0.97, 1.04, sp)) // stays until you have passed through it
+      d.box.style.visibility = o < 0.01 ? "hidden" : "visible"
+      d.box.style.opacity = String(o)
+      d.box.style.transform = `translate(${(x - hw).toFixed(1)}px,${(y - hh).toFixed(1)}px) scale(${((2 * hw) / DOOR_W).toFixed(4)},${((2 * hh) / DOOR_H).toFixed(4)})`
+      const k = smooth(0.38, 0.6, sp)
+      if (d.out) d.out.style.transform = `translateX(${((1 - k) * 100).toFixed(2)}%)`
+      if (d.inn) d.inn.style.transform = `translateX(${(-(1 - k) * 100).toFixed(2)}%)`
+      if (d.li) d.li.style.opacity = String(1 - k)
+      if (d.ls) d.ls.style.opacity = String(k)
+    }
+
     const drawTunnel = (p: number, t: number) => {
       if (!grid) return
       const { cw, ch, px } = grid.spec
@@ -555,7 +580,9 @@ export function EyePage({ pal }: { pal: Palette }) {
       const k = smooth(TUNNEL[0], TUNNEL[1], p) * (1 - smooth(OUT[0], OUT[1], p))
       const hb = reduce ? 0 : beat(t)
       const beatPh = reduce ? 0 : (t % BEAT) / BEAT
-      const cxT = W / 2 + (reduce ? 0 : Math.sin(t * 0.5) * W * 0.02), cyT = H * (W < 768 ? 0.42 : 0.47) + (reduce ? 0 : Math.cos(t * 0.37) * H * 0.015)
+      const wide = W >= 1024
+      const shiftK = wide ? smooth(STATIONS[0][0] - 0.03, STATIONS[0][0] + 0.02, p) * (1 - smooth(OUT[0], OUT[1], p)) : 0 // make room for the caption, gradually
+      const cxT = W * (0.5 + 0.08 * shiftK) + (reduce ? 0 : Math.sin(t * 0.5) * W * 0.02), cyT = H * ((W < 768 ? 0.42 : 0.47) - 0.04 * (wide ? shiftK : smooth(STATIONS[0][0] - 0.03, STATIONS[0][0] + 0.02, p))) + (reduce ? 0 : Math.cos(t * 0.37) * H * 0.015)
       const focal = Math.min(W, H) * 0.5
       grid.clear()
       for (let r = 0; r < rows; r++) {
@@ -569,10 +596,11 @@ export function EyePage({ pal }: { pal: Palette }) {
         }
       }
       // portals: a frame that grows from the vanishing point; you pass through it while its proof is on screen
+      let shown = -1
       STATIONS.forEach(([a, b], i) => {
         const sp = (p - a) / (b - a)
         if (sp <= 0 || sp >= 1.05) return
-        const R = focal * 0.05 * Math.pow(60, sp)
+        const R = focal * 0.05 * Math.pow(60, grow(Math.min(1, sp), W < 768 ? 0.58 : 0.5) + Math.max(0, sp - 1))
         const hw = R * 1.6, hh = R
         const lv = level(clamp(sp * 1.6) * k + 0.2)
         const c0 = Math.floor((cxT - hw) / cellW), c1 = Math.floor((cxT + hw) / cellW)
@@ -590,7 +618,11 @@ export function EyePage({ pal }: { pal: Palette }) {
           for (let c = Math.max(0, c0 + 1); c < Math.min(cols, c1); c++) grid!.put(c, r, (r + c) % 6 === 0 && r % 3 === 0 ? G_DOT : RAMP_G[0], FG, 0)
         const tag = `[ ${String(i + 1).padStart(2, "0")} / 03 ]`
         if (r0 - 1 >= 0) grid!.text(Math.floor(cxT / cellW - tag.length / 2), r0 - 1, tag, A2, lv)
+        // the doorway's inside, between the frame's cells
+        placeDoor(i, sp, (c0 + c1 + 1) / 2 * cellW, (r0 + r1 + 1) / 2 * cellH, ((c1 - c0 - 1) / 2) * cellW, ((r1 - r0 - 1) / 2) * cellH)
+        shown = i
       })
+      hideDoors(shown)
       grid.flush()
       overlays(p)
     }
@@ -651,6 +683,26 @@ export function EyePage({ pal }: { pal: Palette }) {
           <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.22) 3px 4px)" }} />
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh]" style={{ background: `linear-gradient(to top, ${pal.bg} 0%, ${pal.bg}e6 38%, transparent 100%)` }} />
 
+          {/* the doorways: one per case, placed every frame by the tunnel */}
+          {PROOFS.map((pr, i) => (
+            <div key={pr.k} ref={(el) => { doors.current[i].box = el }} onClick={(e) => { e.stopPropagation(); enter(i) }}
+              className="absolute left-0 top-0 cursor-pointer overflow-hidden" style={{ width: DOOR_W, height: DOOR_H, transformOrigin: "0 0", opacity: 0, visibility: "hidden", background: pal.bg }}
+              role="link" aria-label={`Entrar no caso ${pr.k}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={pr.img} alt="" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
+              <div ref={(el) => { doors.current[i].out = el }} className="absolute inset-0 overflow-hidden" style={{ transform: "translateX(100%)" }}>
+                <div ref={(el) => { doors.current[i].inn = el }} className="absolute inset-0 flex items-center justify-center" style={{ background: pal.bg, transform: "translateX(-100%)" }}>
+                  <pre className="font-mono text-[11px] leading-[1.25]" style={{ color: pal.a2 }} aria-label={`Diagrama do sistema do ${pr.k}`}>{pr.sys}</pre>
+                </div>
+                <i aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: pal.a1, boxShadow: `0 0 18px ${pal.a1}` }} />
+              </div>
+              <span className="absolute left-3 top-3 font-mono text-[11px] uppercase tracking-[0.22em]">
+                <span ref={(el) => { doors.current[i].li = el }} className="absolute whitespace-nowrap px-2 py-1" style={{ background: pal.bg, color: pal.fg }}>Interface</span>
+                <span ref={(el) => { doors.current[i].ls = el }} className="absolute whitespace-nowrap px-2 py-1" style={{ background: pal.bg, color: pal.a2, opacity: 0 }}>Sistema</span>
+              </span>
+            </div>
+          ))}
+
           {/* 01 · opening: who, in the corner; the eye owns the middle */}
           <div ref={(el) => { chapters.current[0] = el }} className="pointer-events-none absolute inset-0">
             <div className="pointer-events-auto flex items-start justify-between gap-4 px-5 pt-20 md:px-12 md:pt-24">
@@ -678,6 +730,10 @@ export function EyePage({ pal }: { pal: Palette }) {
               <p className={label} style={{ color: pal.a2 }}>Caso {String(i + 1).padStart(2, "0")} / 03 · {pr.tag}</p>
               <h3 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{pr.k}</h3>
               <p className={`${body} mt-3 max-w-md`}>{pr.v}</p>
+              <p className="mt-4 flex items-baseline gap-3">
+                <span className="text-[clamp(2.2rem,3.6vw,3.4rem)] leading-none" style={{ ...display, color: pal.a1 }}>{pr.stat.n}</span>
+                <span className={`${body} max-w-[16rem] leading-snug`} style={{ color: pal.mute }}>{pr.stat.l}</span>
+              </p>
               <button onClick={(e) => { e.stopPropagation(); enter(i) }} className={`${label} pointer-events-auto mt-5 px-4 py-2 font-bold`} style={{ background: pal.a1, color: pal.bg }}>Entrar no caso →</button>
             </div>
           ))}
