@@ -26,7 +26,7 @@ function Head({ pal, kicker, text }: { pal: Palette; kicker: string; text: strin
 
 // ---------- the race that must not oversell: fires by itself when it scrolls into view ----------
 const BUYERS = 200, STOCK = 50
-function RaceSim({ pal }: { pal: Palette }) {
+export function RaceSim({ pal }: { pal: Palette }) {
   const [ref, seen] = useOnView<HTMLDivElement>(0.5)
   const [n, setN] = useState(0)
   const [run, setRun] = useState(false)

@@ -15,8 +15,8 @@
 
 import { useEffect, useRef } from "react"
 import { rgb, type Palette } from "../palettes"
-import { CasesProof, ContactScope, Counters } from "./terrain-sections"
-import { Decisions, SystemSection } from "./more-sections"
+import { CASES } from "./sections"
+import { CasesXRay, ContactCalm, Rigor, StackPlain } from "./eye-sections"
 import { HoleTrigger } from "./egg"
 import { ShuffleText } from "./shuffle"
 import { clamp, smooth, useStickyProgress } from "./scroll"
@@ -62,12 +62,8 @@ const ZOOM: [number, number] = [0.34, 0.52] // the camera falls into the pupil
 const TUNNEL: [number, number] = [0.5, 0.56] // the pupil's darkness becomes a tunnel of iris fibres
 const STATIONS: [number, number][] = [[0.55, 0.66], [0.67, 0.78], [0.79, 0.9]] // one proof per portal
 const OUT: [number, number] = [0.9, 0.97]
-// facts, from the recruiter copy already approved for the page
-const PROOFS = [
-  { k: "COMPLETO, DO ZERO", v: "Corta-aí: SaaS com Pix, web e WhatsApp, em piloto com 2 barbearias." },
-  { k: "HARDWARE E NUVEM", v: "Atrium: acesso facial em Kubernetes, time em 3 países." },
-  { k: "RIGOR DE ENGENHARIA", v: "Stockrush: 200 compradores, 50 unidades, 0 vendas a mais." },
-]
+// the portals show the surface of the same three cases the X-ray section opens below (no fourth project up here)
+const PROOFS = CASES.map((c) => ({ k: c.t, v: c.d, tag: c.status }))
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const dirGlyph = (ang: number) => {
@@ -625,7 +621,7 @@ export function EyePage({ pal }: { pal: Palette }) {
           {/* 05 · one case per portal */}
           {PROOFS.map((pr, i) => (
             <div key={pr.k} ref={(el) => { chapters.current[2 + i] = el }} className={caption}>
-              <p className={label} style={{ color: pal.a2 }}>Caso {String(i + 1).padStart(2, "0")} / 03</p>
+              <p className={label} style={{ color: pal.a2 }}>Caso {String(i + 1).padStart(2, "0")} / 03 · {pr.tag}</p>
               <h3 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{pr.k}</h3>
               <p className={`${body} mt-3 max-w-md`}>{pr.v}</p>
             </div>
@@ -646,11 +642,10 @@ export function EyePage({ pal }: { pal: Palette }) {
           </div>
         </div>
       </section>
-      <Counters pal={pal} id="proof" />
-      <CasesProof pal={pal} id="cases" />
-      <Decisions pal={pal} id="decisions" />
-      <SystemSection pal={pal} id="system" />
-      <ContactScope pal={pal} id="contact" />
+      <CasesXRay pal={pal} id="cases" />
+      <Rigor pal={pal} id="rigor" />
+      <StackPlain pal={pal} id="stack" />
+      <ContactCalm pal={pal} id="contact" />
       <HoleTrigger pal={pal} />
     </main>
   )

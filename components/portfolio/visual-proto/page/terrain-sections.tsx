@@ -288,7 +288,7 @@ export function StackMarquee({ pal }: { pal: Palette }) {
 }
 
 // ---------- contact: oscilloscope that spikes under the cursor ----------
-const LINKS = [
+export const LINKS = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/serg-alexandre/" },
   { label: "GitHub", href: "https://github.com/Serg-Ale" },
   { label: "E-mail", href: "mailto:sergioalexandre0716@gmail.com" },
