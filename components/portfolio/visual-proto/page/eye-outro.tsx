@@ -236,7 +236,7 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[50vh]" style={{ background: `linear-gradient(to top, ${pal.bg} 0%, ${pal.bg}e6 45%, transparent 100%)` }} />
 
         <div ref={text} className="absolute inset-x-0 bottom-0 px-5 pb-10 opacity-0 md:px-12 md:pb-12">
-          <p className={label} style={{ color: pal.a1 }}>Contato</p>
+          <p className={label} style={{ color: pal.a2 }}>Contato</p>
           {/* DRAFT */}
           <h2 className="mt-3 text-[clamp(3.4rem,10vw,9rem)] leading-[0.82]" style={display}>VAMOS CONVERSAR.</h2>
           <p className={`${body} mt-4 max-w-xl`} style={{ color: pal.mute }}>Engenheiro de Software · Full Stack Pleno. {CREDS}.</p>

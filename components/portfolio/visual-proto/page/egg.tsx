@@ -4,7 +4,7 @@
 "use client"
 
 import { useRouter, usePathname } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { Palette } from "../palettes"
 import type { CaseItem } from "./tunnel-section"
 
@@ -27,10 +27,25 @@ export const EGG_ITEMS: CaseItem[] = [
 ]
 
 // the dot: small, dark, pulsing, with a title that only dares you. Click: a black disc grows from the click point.
-export function HoleTrigger({ pal }: { pal: Palette }) {
+// hideOver: ids of text sections; the dot steps aside while one of them is under it, so it never covers a line
+export function HoleTrigger({ pal, hideOver = [] }: { pal: Palette; hideOver?: string[] }) {
   const router = useRouter()
   const pathname = usePathname()
   const [disc, setDisc] = useState<{ x: number; y: number } | null>(null)
+  const [hidden, setHidden] = useState(false)
+  const key = hideOver.join(",")
+  useEffect(() => {
+    const els = key ? key.split(",").map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e) : []
+    if (!els.length) return
+    const under = new Set<Element>()
+    // only the bottom band of the viewport counts: that is where the dot sits
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? under.add(e.target) : under.delete(e.target)))
+      setHidden(under.size > 0)
+    }, { rootMargin: "-88% 0px 0px 0px" })
+    els.forEach((e) => io.observe(e))
+    return () => io.disconnect()
+  }, [key])
   const dive = (e: React.MouseEvent) => {
     setDisc({ x: e.clientX, y: e.clientY })
     setTimeout(() => { router.replace(`${pathname}?v=1&c=brasa`, { scroll: false }); window.scrollTo(0, 0) }, 850)
@@ -38,7 +53,8 @@ export function HoleTrigger({ pal }: { pal: Palette }) {
   return (
     <>
       <button onClick={dive} title="não clique" aria-label="Entrar nos bastidores"
-        className="group fixed bottom-6 right-6 z-[60] grid h-9 w-9 place-items-center rounded-full">
+        aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined}
+        className={`group fixed bottom-6 right-6 z-[60] grid h-9 w-9 place-items-center rounded-full transition-opacity duration-300 ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}>
         <span aria-hidden className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ background: pal.fg }} />
         <span aria-hidden className="relative block h-4 w-4 rounded-full transition-transform duration-300 group-hover:scale-[2.2]" style={{ background: pal.fg, boxShadow: `0 0 0 3px ${pal.bg}, 0 0 0 4px ${pal.fg}` }} />
       </button>

@@ -52,11 +52,24 @@ export function ShuffleText({ text, className, style, accent, radius = 90, delay
       })
       if (reduce) return
       spans.forEach((s, i) => play(s, 7 + (i % 4), delay + i * 45))
+      // if the widths were taken on a fallback face, take them again once every letter has settled on the real one
+      timers.push(window.setTimeout(refreeze, delay + spans.length * 45 + 11 * 55 + 60))
+    }
+    const refreeze = () => {
+      spans.forEach((s) => {
+        if (s.dataset.ch === " ") return
+        s.style.width = ""
+        s.style.width = `${s.getBoundingClientRect().width}px`
+      })
     }
     const ready = (document as Document & { fonts?: FontFaceSet }).fonts?.ready ?? Promise.resolve()
     let cancelled = false
     let io: IntersectionObserver | undefined
-    ready.then(() => {
+    // fonts.ready can resolve before the display face has even started loading (nothing pending yet); then the widths
+    // are frozen on the fallback font and the word looks letter-spaced. Ask for the face itself first.
+    const fam = spans[0] ? getComputedStyle(spans[0]).fontFamily : ""
+    const face = fam ? ready.then(() => (document as Document & { fonts?: FontFaceSet }).fonts?.load(`1em ${fam}`)).catch(() => undefined) : ready
+    face.then(() => {
       if (cancelled) return
       if (!onView) return init()
       spans.forEach((s) => { s.style.visibility = "hidden" })
@@ -81,7 +94,13 @@ export function ShuffleText({ text, className, style, accent, radius = 90, delay
       })
     }
     addEventListener("pointermove", onMove)
+    // the size is fluid (clamp/vw): frozen widths must follow a resize or a rotated phone
+    let rz = 0
+    const onResize = () => { clearTimeout(rz); rz = window.setTimeout(refreeze, 120) }
+    addEventListener("resize", onResize)
     return () => {
+      clearTimeout(rz)
+      removeEventListener("resize", onResize)
       cancelled = true
       io?.disconnect()
       timers.forEach(clearTimeout)
