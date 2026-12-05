@@ -39,6 +39,19 @@ const STOCKRUSH = {
   r: "Pedidos e pagamentos em Java 25, Spring Boot e Angular, com outbox transacional e fila de falhas. Testes com 200 compradores disputando 50 unidades, sem venda a mais.",
 }
 
+// volunteer work, from the owner and the project's README (the repository is private, so it is not linked)
+const FRENTE = {
+  t: "FRENTE TRANS", href: "https://www.frentetranslondrina.com.br/", tags: ["Voluntário · dev principal", "lançamento em preparo"],
+  r: "Plataforma da Frente Trans de Londrina, desde nov/2026. Conduzo o desenvolvimento e a identidade visual com designers, o time e a própria frente: paleta, formas e materiais. Caminhos práticos no lugar de glossário, pensado para o celular e acessível.",
+}
+// where the work happens right now: the breadth of the profile in one row
+const NOW: [string, string, string][] = [
+  ["Trabalho", "Aeon Tech", "Corta-aí e Aeon Audio"],
+  ["Sociedade", "Kaizen", "Atrium, acesso facial"],
+  ["Voluntário", "Frente Trans Londrina", "dev principal da plataforma"],
+  ["Código aberto", "stockrush e laboratório", "Java, IA e ferramentas"],
+]
+
 const SKILLS: [string, string[]][] = [
   ["Front-end", ["TypeScript", "JavaScript", "React", "Next.js", "Angular", "HTML e CSS"]],
   ["Back-end", ["Node.js", "NestJS", "Java", "Spring Boot", "APIs REST", "Microsserviços", "RabbitMQ"]],
@@ -71,8 +84,18 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
           <p className="mt-8 max-w-3xl text-[clamp(1.1rem,1.6vw,1.4rem)] leading-relaxed" style={sans}>
             Full stack pleno, 4+ anos. Na Aeon Tech, propus e lidero o Corta-aí, SaaS para barbearias que já roda em
             piloto: agenda, WhatsApp, cobrança Pix e analytics. Na Kaizen, sou sócio e respondo pelo acesso facial do
-            Atrium, do cadastro à porta abrir.
+            Atrium, do cadastro à porta abrir. Como voluntário, sou o dev principal da plataforma da Frente Trans de
+            Londrina.
           </p>
+          <ul aria-label="Onde atuo hoje" className="mt-10 grid max-w-4xl grid-cols-2 gap-px md:grid-cols-4" style={{ background: `${pal.fg}1f`, border: `1px solid ${pal.fg}1f` }}>
+            {NOW.map(([k, w, d]) => (
+              <li key={k} className="flex flex-col gap-1.5 p-4" style={{ background: pal.bg }}>
+                <span className={label} style={{ color: pal.a1 }}>{k}</span>
+                <span className="text-[1.45rem] leading-none" style={display}>{w}</span>
+                <span className="text-[13.5px] leading-snug" style={{ ...sans, color: pal.mute }}>{d}</span>
+              </li>
+            ))}
+          </ul>
         </Reveal>
         <Reveal delay={120}>
           <dl className="lg:mt-9" style={{ borderBottom: `1px solid ${pal.fg}26` }}>
@@ -155,6 +178,18 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
               <span className="mt-3 block max-w-2xl text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{STOCKRUSH.r}</span>
             </span>
             <span className={`${label} leading-loose`} style={{ color: pal.a2 }}>{STOCKRUSH.tags[0]}<br /><span style={{ color: pal.mute }}>{STOCKRUSH.tags[1]} · GitHub</span></span>
+            <span aria-hidden className="hidden text-2xl transition-transform duration-500 group-hover:-translate-y-1 md:block" style={{ color: pal.a1 }}>↗</span>
+          </a>
+        </li>
+        <li style={row(pal)}>
+          <a href={FRENTE.href} target="_blank" rel="noreferrer"
+            className="group relative grid items-baseline gap-2 py-6 md:grid-cols-[4rem_1fr_16rem_2rem] md:gap-6 md:py-8">
+            <span className={label} style={{ color: pal.mute }}>05</span>
+            <span>
+              <span className="block text-[clamp(2.8rem,7vw,6rem)] leading-[0.84] transition-transform duration-500 group-hover:translate-x-2" style={display}>{FRENTE.t}</span>
+              <span className="mt-3 block max-w-2xl text-[15px] leading-snug" style={{ ...sans, color: pal.mute }}>{FRENTE.r}</span>
+            </span>
+            <span className={`${label} leading-loose`} style={{ color: pal.a2 }}>{FRENTE.tags[0]}<br /><span style={{ color: pal.mute }}>{FRENTE.tags[1]}</span></span>
             <span aria-hidden className="hidden text-2xl transition-transform duration-500 group-hover:-translate-y-1 md:block" style={{ color: pal.a1 }}>↗</span>
           </a>
         </li>
