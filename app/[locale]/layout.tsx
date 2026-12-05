@@ -9,6 +9,7 @@ import { routing } from "@/i18n/routing"
 import { notFound } from "next/navigation"
 import { ThemeProvider } from "@/components/shared/theme-provider"
 import { MagneticCursor } from "@/components/shared/magnetic-cursor"
+import { paletteScript } from "@/components/studio/palettes"
 import "./globals.css"
 
 const geist = Geist({ 
@@ -175,6 +176,10 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: paletteScript }} />
+        <style>{`html[data-pal-wait] body{visibility:hidden}`}</style>
+      </head>
       <body className={`${geist.variable} ${geistMono.variable} ${bebasNeue.variable} ${interTight.variable} ${literata.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"

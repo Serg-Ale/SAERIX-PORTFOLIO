@@ -5,11 +5,11 @@
 
 "use client"
 
-import { useEffect, useState, useSyncExternalStore } from "react"
-import { PALETTES, type Palette } from "./palettes"
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react"
+import { DEFAULT_PALETTE, PALETTE_KEY, PALETTES, type Palette } from "./palettes"
 
-export const DEFAULT_PALETTE = "sinal"
-const KEY = "studio-palette"
+export { DEFAULT_PALETTE }
+const KEY = PALETTE_KEY
 const UNLOCK = "studio-palettes"
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((f) => f())
@@ -32,10 +32,20 @@ export function setPalette(key: string) {
 }
 
 // the server and the first client render use the default; the stored choice applies right after hydration
+// The pre-paint script (paletteScript, in the root layout) hides the page when the stored palette is not the default;
+// it shows again once the stored palette has been rendered, so nobody sees the default flash first.
 export function usePalette(): Palette {
   const key = useSyncExternalStore(subscribe, readKey, () => DEFAULT_PALETTE)
-  return PALETTES.find((p) => p.key === key) ?? PALETTES[0]
+  const pal = PALETTES.find((p) => p.key === key) ?? PALETTES[0]
+  useLayoutEffect(() => {
+    if (key !== readKey()) return
+    const d = document.documentElement
+    d.style.background = pal.bg
+    d.removeAttribute("data-pal-wait")
+  }, [key, pal.bg])
+  return pal
 }
+
 
 export function PaletteSwitcher() {
   const pal = usePalette()

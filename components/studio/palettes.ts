@@ -9,6 +9,14 @@ export const PALETTES: Palette[] = [
   { key: "acido", name: "ácido", bg: "#050705", fg: "#E8FFE0", mute: "#7d8a78", a1: "#C6FF3D", a2: "#5CF2C0" },
 ]
 
+export const DEFAULT_PALETTE = "sinal"
+export const PALETTE_KEY = "studio-palette"
+
+// runs before the first paint, on the pages that read the palette (not the backstage nor the old pages)
+export const paletteScript = `try{var k=localStorage.getItem(${JSON.stringify(PALETTE_KEY)}),P=${JSON.stringify(Object.fromEntries(PALETTES.map((p) => [p.key, p.bg])))};
+if(k&&k!==${JSON.stringify(DEFAULT_PALETTE)}&&P[k]&&/^\\/(en|pt-BR)(\\/(casos|estudio|laboratorio|ensaios)(\\/|$)|\\/?$)/.test(location.pathname)){
+var d=document.documentElement;d.style.background=P[k];d.setAttribute("data-pal-wait","");setTimeout(function(){d.removeAttribute("data-pal-wait")},2500)}}catch(e){}`
+
 export const rgb = (h: string): [number, number, number] => [
   parseInt(h.slice(1, 3), 16),
   parseInt(h.slice(3, 5), 16),
