@@ -27,7 +27,7 @@ const body = "font-mono text-[13px] leading-relaxed md:text-[15px]"
 const display = { fontFamily: "var(--font-bebas)" }
 // DRAFT copy, waiting for the owner's approval: THESIS, THESIS_BODY, SELF_*
 const THESIS = "TODA INTERFACE ESCONDE UM SISTEMA."
-const THESIS_BODY = "Eu desço até ele, construo o que falta e volto explicando o caminho."
+const THESIS_BODY = "Meu trabalho começa nele: entender as regras, pesar as alternativas e entregar o que se sustenta em produção."
 const SELF_LABEL = "Esta página"
 const SELF_TITLE = "TAMBÉM É UM CASO."
 const SELF_BODY = "Renderer ASCII escrito do zero em canvas, sem biblioteca gráfica. Medido: 45 fps num celular emulado com CPU 4× mais lenta."
