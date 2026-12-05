@@ -55,11 +55,14 @@ export function MagneticCursor() {
       const flip = c.x > innerWidth - 160
       g.style.transform = `translate3d(${c.x + (flip ? -26 : 26)}px, ${c.y + 22}px, 0)${flip ? " translateX(-100%)" : ""}`
     }
+    let said = ""
     const set = (el: Element | null) => {
-      if (el === over) return
-      over = el
       const typing = !!el && el.matches("input, textarea, select, [contenteditable='true']")
       const label = el && !typing ? labelFor(el, html.lang.startsWith("en")) : ""
+      // the same element can change what it says (the eye's stage does, as the page scrolls)
+      if (el === over && label === said) return
+      over = el
+      said = label
       const on = !!el && !typing
       target = on ? 1.55 : 1
       f.style.opacity = on ? "1" : "0"
