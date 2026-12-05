@@ -9,7 +9,7 @@
 // last touch, the pupil constricts when the pointer comes close (light) and drifts on its own (hippus).
 // Pulse: a lub-dub heartbeat; each beat is a wave of light born in the pupil that crosses the iris and leaves as two
 // sonar rings. Composition: a reticle with 10° ticks that turns with the gaze, 48 dotted spokes converging on the eye,
-// breathing rings, a vignette, and live telemetry from the scene itself.
+// breathing rings and a vignette. Text lives in one caption band at the bottom, never on top of the eye.
 
 "use client"
 
@@ -22,7 +22,15 @@ import { ShuffleText } from "./shuffle"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 import { AsciiCanvas, FrameBudget, RAMP, glyph, type GridSpec } from "./ascii-engine"
 
-const mono = "font-mono text-[11px] uppercase tracking-[0.3em]"
+const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
+const body = "font-mono text-[13px] leading-relaxed md:text-[15px]"
+const display = { fontFamily: "var(--font-bebas)" }
+// DRAFT copy, waiting for the owner's approval: THESIS, THESIS_BODY, SELF_*
+const THESIS = "TODA INTERFACE ESCONDE UM SISTEMA."
+const THESIS_BODY = "Eu desço até ele, construo o que falta e volto explicando o caminho."
+const SELF_LABEL = "Esta página"
+const SELF_TITLE = "TAMBÉM É UM CASO."
+const SELF_BODY = "Renderer ASCII escrito do zero em canvas, sem biblioteca gráfica. Medido: 45 fps num celular emulado com CPU 4× mais lenta."
 const EYEBROW = "Engenheiro de Software · Full Stack Pleno"
 const SCOPE = "Da interface à arquitetura, em Java e TypeScript. Mais de 4 anos."
 
@@ -47,7 +55,7 @@ const CODE = [
 ].map((l) => [...l].map(glyph))
 const G_DOT = glyph("·"), G_PLUS = glyph("+"), G_BLOCK = glyph("█"), G_HASH = glyph("#"), G_EQ = glyph("="), G_TILDE = glyph("~"), G_AT = glyph("@"), G_BAR = glyph("|")
 
-const HUD = ["I · DESPERTAR", "II · ABRINDO", "III · FOCO", "IV · MERGULHO", "V · TÚNEL", "VI · CHEGADA"]
+const HUD = ["Abertura", "Olhar", "Tese", "Mergulho", "Casos", "Esta página"]
 const chapterAt = (p: number) => (p < 0.06 ? 0 : p < 0.2 ? 1 : p < 0.34 ? 2 : p < 0.5 ? 3 : p < 0.9 ? 4 : 5)
 // timeline (scroll progress of the hero)
 const ZOOM: [number, number] = [0.34, 0.52] // the camera falls into the pupil
@@ -88,7 +96,6 @@ const FIB = (() => {
 })()
 // lub-dub, ~55 bpm
 const BEAT = 1.1
-const BPM = Math.round(60 / BEAT)
 const beat = (t: number) => {
   const ph = t % BEAT
   return Math.exp(-((ph / 0.07) ** 2)) + 0.55 * Math.exp(-(((ph - 0.24) / 0.07) ** 2))
@@ -98,7 +105,6 @@ const mix = (a: string, b: string, t: number) => {
   const A = rgb(a), B = rgb(b)
   return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`
 }
-const signed = (v: number) => `${v >= 0 ? "+" : "-"}${String(Math.round(Math.abs(v) * 100)).padStart(2, "0")}`
 // reflected screen inside the pupil, in pupil units (centre, half width, half height)
 const RCX = 0.08, RCY = 0.12, RHW = 0.44, RHH = 0.28
 
@@ -154,7 +160,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       if (chap !== chapter) {
         if (chapter !== -1 && !reduce) glitchUntil = tms + 200
         chapter = chap
-        if (hud.current) hud.current.textContent = `> ${HUD[chap]}`
+        if (hud.current) hud.current.textContent = `0${chap + 1} / 06 · ${HUD[chap]}`
       }
 
       // ---- timeline -------------------------------------------------------------------------------------------
@@ -215,9 +221,9 @@ export function EyePage({ pal }: { pal: Palette }) {
       const rp = ri * (0.3 + smooth(0.2, 0.34, p) * 0.3 + smooth(ZOOM[0], ZOOM[1] - 0.06, p) * 0.36 + hb * 0.045 + hippus) * (1 - s.light * 0.32)
 
       // centre: the eye owns the middle of the screen; while diving, the reflected screen slides to the centre
-      const cx0 = W / 2, cy0 = H * (narrow ? 0.5 : 0.52)
+      const cx0 = W / 2, cy0 = H * (narrow ? 0.42 : 0.47)
       const cx = cx0 + (W / 2 - (cx0 + gx)) * zc
-      const cy = cy0 + (H / 2 - (cy0 + gy)) * zc
+      const cy = cy0 + (H * (narrow ? 0.42 : 0.47) - (cy0 + gy)) * zc
       const icx = cx + gx, icy = cy + gy
       eye.x = icx
       eye.y = icy
@@ -452,13 +458,6 @@ export function EyePage({ pal }: { pal: Palette }) {
         }
       }
 
-      // live telemetry, read from the scene itself
-      if (field > 0.3 && p > 0.1) {
-        const pct = Math.round((rp / ri) * 100)
-        const tel = narrow ? `PUP ${pct}% · ${BPM} BPM` : `PUPILA ${String(pct).padStart(3, "0")}% · FOCO ${signed(s.gx)} ${signed(s.gy)} · ${BPM} BPM`
-        grid.text(cols - tel.length - 3, narrow ? 8 : 5, tel, A2, 1)
-      }
-
       if (tms < glitchUntil) {
         for (let y = 0; y < rows; y++) shift[y] = Math.random() < 0.2 ? ((Math.random() * 7) | 0) - 3 : 0
         grid.flush(shift)
@@ -496,7 +495,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       const k = smooth(TUNNEL[0], TUNNEL[1], p) * (1 - smooth(OUT[0], OUT[1], p))
       const hb = reduce ? 0 : beat(t)
       const beatPh = reduce ? 0 : (t % BEAT) / BEAT
-      const cxT = W / 2 + (reduce ? 0 : Math.sin(t * 0.5) * W * 0.02), cyT = H / 2 + (reduce ? 0 : Math.cos(t * 0.37) * H * 0.015)
+      const cxT = W / 2 + (reduce ? 0 : Math.sin(t * 0.5) * W * 0.02), cyT = H * (W < 768 ? 0.42 : 0.47) + (reduce ? 0 : Math.cos(t * 0.37) * H * 0.015)
       const focal = Math.min(W, H) * 0.5
       const len = 0.05 + Math.min(0.6, s.vel * 3) // streak length grows with speed
       const travel = p * 70 + t * 0.35
@@ -552,9 +551,6 @@ export function EyePage({ pal }: { pal: Palette }) {
         const tag = `[ ${String(i + 1).padStart(2, "0")} / 03 ]`
         if (r0 - 1 >= 0) grid!.text(Math.floor(cxT / cellW - tag.length / 2), r0 - 1, tag, A2, lv)
       })
-      // speedometer
-      const tel = `VEL ${String(Math.min(999, Math.round(s.vel * 2000))).padStart(3, "0")} C · ${BPM} BPM`
-      if (k > 0.3) grid.text(cols - tel.length - 3, W < 768 ? 8 : 5, tel, A2, 1)
       grid.flush()
       overlays(p)
     }
@@ -591,57 +587,62 @@ export function EyePage({ pal }: { pal: Palette }) {
     }
   }, [pal])
 
-  const goContact = () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
+  const go = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+  // every chapter caption sits in the same place: bottom-left, on the page grid, over a static scrim
+  const caption = "pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-20 opacity-0 md:px-12 md:pb-20"
   return (
     <main style={{ background: pal.bg, color: pal.fg }}>
       <section ref={ref} id="hero" className="relative" style={{ height: "620vh" }}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <canvas ref={canvas} className="absolute left-0 top-0" style={{ imageRendering: "pixelated" }} aria-hidden />
-          {/* vignette pulls the eye to the centre; scanlines give the screen its grain. Both static, no per-frame cost */}
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 52%, transparent 42%, rgba(0,0,0,.6) 100%)" }} />
+          {/* vignette, scanlines and the caption scrim: static layers, no per-frame cost */}
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 47%, transparent 42%, rgba(0,0,0,.6) 100%)" }} />
           <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.22) 3px 4px)" }} />
-          <span ref={hud} className={`${mono} pointer-events-none absolute bottom-6 left-6 px-2 py-1 md:left-10`} style={{ color: pal.a1, background: pal.bg }}>&gt; I · DESPERTAR</span>
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh]" style={{ background: `linear-gradient(to top, ${pal.bg} 0%, ${pal.bg}e6 38%, transparent 100%)` }} />
 
-          {/* opening: name in the corner, the eye owns the middle */}
-          <div ref={(el) => { chapters.current[0] = el }} className="pointer-events-none absolute inset-0 flex flex-col justify-between px-5 pb-16 pt-6 md:px-12 md:pb-14 md:pt-9">
-            <div className="pointer-events-auto flex items-start justify-between gap-4">
+          {/* 01 · opening: who, in the corner; the eye owns the middle */}
+          <div ref={(el) => { chapters.current[0] = el }} className="pointer-events-none absolute inset-0">
+            <div className="pointer-events-auto flex items-start justify-between gap-4 px-5 pt-6 md:px-12 md:pt-9">
               <div>
-                <p className={`${mono} font-bold`} style={{ color: pal.a1 }}><ShuffleText text={EYEBROW} delay={900} radius={60} inherit /></p>
-                <h1 className="mt-2 text-[clamp(2.4rem,4.6vw,4.6rem)] leading-[0.85]" style={{ fontFamily: "var(--font-bebas)" }}>
+                <p className={label} style={{ color: pal.a1 }}><ShuffleText text={EYEBROW} delay={900} radius={60} inherit /></p>
+                <h1 className="mt-2 text-[clamp(2.4rem,4.6vw,4.6rem)] leading-[0.85]" style={display}>
                   <ShuffleText text={"SÉRGIO\nALEXANDRE"} accent={pal.a1} />
                 </h1>
               </div>
-              <button onClick={goContact} className={`${mono} shrink-0 px-4 py-2 font-bold`} style={{ background: pal.a1, color: pal.bg }}>Falar comigo ↓</button>
+              <button onClick={go("contact")} className={`${label} shrink-0 px-4 py-2 font-bold`} style={{ background: pal.a1, color: pal.bg }}>Falar comigo</button>
             </div>
-            <div className="text-center">
-              <p className="mx-auto inline-block max-w-xl px-3 py-1 text-lg italic leading-snug md:text-xl" style={{ fontFamily: "var(--font-literata)", background: pal.bg }}>{SCOPE}</p>
-              <p className={`${mono} mt-3`} style={{ color: pal.mute }}>role para abrir ↓</p>
-            </div>
-          </div>
-
-          <div ref={(el) => { chapters.current[1] = el }} className="pointer-events-none absolute inset-x-0 bottom-[9vh] flex justify-center px-5 opacity-0">
-            <div className="px-5 py-4 text-center" style={{ background: pal.bg, borderTop: `1.5px solid ${pal.a1}` }}>
-              <p className={mono} style={{ color: pal.a1 }}>$ olhar --por-tras</p>
-              <h2 className="mt-2 text-[clamp(2.2rem,4.2vw,4.2rem)] leading-[0.86]" style={{ fontFamily: "var(--font-bebas)" }}>COMO ISSO FUNCIONA<br />POR TRÁS DA TELA?</h2>
+            <div className="absolute inset-x-0 bottom-0 px-5 pb-20 md:px-12">
+              <p className={`${body} max-w-md`}>{SCOPE}</p>
             </div>
           </div>
 
+          {/* 03 · the thesis */}
+          <div ref={(el) => { chapters.current[1] = el }} className={caption}>
+            <h2 className="max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{THESIS}</h2>
+            <p className={`${body} mt-3 max-w-md`} style={{ color: pal.mute }}>{THESIS_BODY}</p>
+          </div>
+
+          {/* 05 · one case per portal */}
           {PROOFS.map((pr, i) => (
-            <div key={pr.k} ref={(el) => { chapters.current[2 + i] = el }} className="pointer-events-none absolute inset-x-0 bottom-[12vh] flex justify-center px-5 opacity-0">
-              <div className="max-w-xl px-5 py-4 text-center" style={{ background: pal.bg, borderTop: `1.5px solid ${pal.a1}` }}>
-                <p className={mono} style={{ color: pal.a2 }}>{String(i + 1).padStart(2, "0")} / 03</p>
-                <h3 className="mt-2 text-[clamp(2.4rem,5vw,5rem)] leading-[0.86]" style={{ fontFamily: "var(--font-bebas)" }}>{pr.k}</h3>
-                <p className="mt-3 text-lg italic leading-snug md:text-xl" style={{ fontFamily: "var(--font-literata)", color: pal.fg }}>{pr.v}</p>
-              </div>
+            <div key={pr.k} ref={(el) => { chapters.current[2 + i] = el }} className={caption}>
+              <p className={label} style={{ color: pal.a2 }}>Caso {String(i + 1).padStart(2, "0")} / 03</p>
+              <h3 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{pr.k}</h3>
+              <p className={`${body} mt-3 max-w-md`}>{pr.v}</p>
             </div>
           ))}
 
-          <div ref={(el) => { chapters.current[5] = el }} className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 opacity-0">
-            <div className="p-6 text-center md:p-9" style={{ background: pal.bg, border: `1.5px solid ${pal.a2}`, boxShadow: `8px 8px 0 ${pal.a1}` }}>
-              <p className={mono} style={{ color: pal.a1 }}>$ status --disponivel</p>
-              <h2 className="mt-3 text-[clamp(3rem,8vw,8rem)] leading-[0.84]" style={{ fontFamily: "var(--font-bebas)" }}>VAGAS DE<br />FULL STACK PLENO.</h2>
-              <p className="mx-auto mt-5 max-w-md text-xl italic" style={{ fontFamily: "var(--font-literata)", color: pal.mute }}>Remoto no Brasil ou Londrina, CLT. Abaixo, os números e os cases. ↓</p>
-            </div>
+          {/* 06 · the page itself as proof, then down into the cases */}
+          <div ref={(el) => { chapters.current[5] = el }} className={caption}>
+            <p className={label} style={{ color: pal.a2 }}>{SELF_LABEL}</p>
+            <h2 className="mt-2 max-w-3xl text-[clamp(2.6rem,6vw,6rem)] leading-[0.86]" style={display}>{SELF_TITLE}</h2>
+            <p className={`${body} mt-3 max-w-md`} style={{ color: pal.mute }}>{SELF_BODY}</p>
+            <button onClick={go("cases")} className={`${label} pointer-events-auto mt-5 border px-4 py-2`} style={{ borderColor: pal.fg, color: pal.fg }}>Ver os casos por dentro ↓</button>
+          </div>
+
+          {/* index + a way out for people who only want to evaluate */}
+          <div className={`${label} absolute bottom-6 left-5 flex items-center gap-4 whitespace-nowrap md:left-12 md:gap-5`} style={{ color: pal.mute }}>
+            <span ref={hud} style={{ color: pal.a1 }}>01 / 06 · Abertura</span>
+            <button onClick={go("cases")} className="underline decoration-1 underline-offset-4 hover:opacity-80"><span className="md:hidden">Casos ↓</span><span className="hidden md:inline">Pular para os casos</span></button>
           </div>
         </div>
       </section>
