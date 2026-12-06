@@ -4,7 +4,9 @@
 // - the canvas is drawn at "atlas resolution" (a few px per glyph) and the browser scales it up with
 //   `image-rendering: pixelated`, so each frame touches ~1/4 of the pixels a full-res canvas would;
 // - glyphs are pre-rendered once into an atlas (per colour and per brightness step), binarised so they keep
-//   hard pixel edges, and each cell is a single drawImage copy: no fillText, no fillStyle changes per frame;
+//   hard pixel edges and already blended over the background; a frame copies each cell's pixels from the atlas into
+//   one buffer in plain JS and puts it on the canvas once (thousands of drawImage calls a frame were the scenes'
+//   biggest cost);
 // - brightness has 4 steps only, which is also what gives the stepped, pixel-art look.
 
 export const RAMP = " .:-=+*#%@"
@@ -35,7 +37,11 @@ export class AsciiCanvas {
   chars = new Uint16Array(0)
   tone = new Uint8Array(0) // 0 = empty, 1.. = colour index + 1
   level = new Uint8Array(0) // index into LEVELS
-  private atlas: HTMLCanvasElement | null = null
+  private atlas: Uint32Array | null = null // atlas pixels, 0 where the glyph is off
+  private atlasW = 0
+  private frame: ImageData | null = null
+  private buf = new Uint32Array(0)
+  private bg32 = 0
   private ctx: CanvasRenderingContext2D
   constructor(private canvas: HTMLCanvasElement, public spec: GridSpec, private colors: string[], private bg: string) {
     this.ctx = canvas.getContext("2d", { alpha: false })!
@@ -55,7 +61,15 @@ export class AsciiCanvas {
     this.chars = new Uint16Array(n)
     this.tone = new Uint8Array(n)
     this.level = new Uint8Array(n)
-    if (!this.atlas) this.atlas = buildAtlas(this.spec, this.colors)
+    this.frame = this.ctx.createImageData(this.canvas.width, this.canvas.height)
+    this.buf = new Uint32Array(this.frame.data.buffer)
+    if (!this.atlas) {
+      const bg = hexRgb(this.bg)
+      this.bg32 = pack(bg[0], bg[1], bg[2])
+      const a = buildAtlas(this.spec, this.colors)
+      this.atlasW = a.width
+      this.atlas = blend(a, bg)
+    }
   }
 
   clear() {
@@ -78,22 +92,54 @@ export class AsciiCanvas {
   /** rowShift: optional per-row horizontal offset in cells (glitch). */
   flush(rowShift?: Int8Array) {
     const { cw, ch } = this.spec
-    const ctx = this.ctx
-    const atlas = this.atlas!
-    ctx.fillStyle = this.bg
-    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
+    const atlas = this.atlas!, aw = this.atlasW
+    const out = this.buf, W = this.canvas.width, Wc = this.cols * cw
+    out.fill(this.bg32)
     const L = LEVELS.length
     for (let y = 0; y < this.rows; y++) {
       const shift = rowShift ? rowShift[y] * cw : 0
       const row = y * this.cols
+      const oy = y * ch
       for (let x = 0; x < this.cols; x++) {
         const t = this.tone[row + x]
         if (!t) continue
         const i = row + x
-        ctx.drawImage(atlas, this.chars[i] * cw, ((t - 1) * L + this.level[i]) * ch, cw, ch, x * cw + shift, y * ch, cw, ch)
+        const sx = this.chars[i] * cw, sy = ((t - 1) * L + this.level[i]) * ch
+        const ox = x * cw + shift
+        if (ox <= -cw || ox >= Wc) continue
+        const x0 = Math.max(0, -ox), x1 = Math.min(cw, Wc - ox)
+        for (let gy = 0; gy < ch; gy++) {
+          const src = (sy + gy) * aw + sx
+          const dst = (oy + gy) * W + ox
+          for (let gx = x0; gx < x1; gx++) {
+            const v = atlas[src + gx]
+            if (v) out[dst + gx] = v
+          }
+        }
       }
     }
+    this.ctx.putImageData(this.frame!, 0, 0)
   }
+}
+
+// little-endian RGBA packed as one 32-bit pixel
+const pack = (r: number, g: number, b: number) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0
+function hexRgb(h: string): [number, number, number] {
+  let x = h.replace("#", "")
+  if (x.length === 3) x = [...x].map((c) => c + c).join("")
+  return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)]
+}
+// the atlas as packed pixels already blended over the background (cells never overlap, so blending once is enough)
+function blend(atlas: HTMLCanvasElement, bg: [number, number, number]) {
+  const d = atlas.getContext("2d")!.getImageData(0, 0, atlas.width, atlas.height).data
+  const out = new Uint32Array(atlas.width * atlas.height)
+  for (let i = 0; i < out.length; i++) {
+    const a = d[i * 4 + 3] / 255
+    if (a < 0.02) continue
+    // the atlas holds premultiplied-free colour with alpha; mix it over the background
+    out[i] = pack(Math.round(bg[0] + (d[i * 4] - bg[0]) * a), Math.round(bg[1] + (d[i * 4 + 1] - bg[1]) * a), Math.round(bg[2] + (d[i * 4 + 2] - bg[2]) * a))
+  }
+  return out
 }
 
 function buildAtlas({ cw, ch }: GridSpec, colors: string[]) {

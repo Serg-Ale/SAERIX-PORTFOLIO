@@ -74,6 +74,7 @@ const CODE = [
   "",
 ].map((l) => [...l].map(glyph))
 // no '#', '@' or '%' in the drawing: at 4–5 px a cell they binarise into blobs that read as stray currency signs
+const G_SH1 = glyph("░"), G_SH2 = glyph("▒")
 const G_DOT = glyph("·"), G_PLUS = glyph("+"), G_BLOCK = glyph("█"), G_COLON = glyph(":"), G_EQ = glyph("="), G_TILDE = glyph("~"), G_BAR = glyph("|")
 
 const HIDE_EGG_OVER = ["index"]
@@ -147,6 +148,52 @@ const mix = (a: string, b: string, t: number) => {
   const A = rgb(a), B = rgb(b)
   return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`
 }
+// Many people, one eye. Every couple of blinks the eye opens as someone else: another lid shape and another iris
+// colour. Shape and colour are picked independently, so no colour belongs to a shape, and no shape is named after
+// a group of people: these are the variations found in any crowd (more or less tilt, a crease that shows or hides
+// under the lid, an eye more open or more hooded, longer or shorter lashes, a larger or smaller iris).
+type Shape = { tilt: number; peak: number; up: number; low: number; crease: number; creaseVis: number; lash: number; iris: number; rest: number }
+const SHAPES: Shape[] = [
+  { tilt: 0.12, peak: 0.81, up: 1.32, low: 0.66, crease: 0.32, creaseVis: 1, lash: 1, iris: 1, rest: 0.92 },
+  { tilt: 0.26, peak: 0.95, up: 1.08, low: 0.52, crease: 0.12, creaseVis: 0.45, lash: 0.75, iris: 1.06, rest: 0.82 },
+  { tilt: 0.02, peak: 0.68, up: 1.5, low: 0.8, crease: 0.5, creaseVis: 1, lash: 1.35, iris: 0.94, rest: 0.97 },
+  { tilt: -0.08, peak: 0.88, up: 1.26, low: 0.74, crease: 0.4, creaseVis: 0.9, lash: 1.1, iris: 1, rest: 0.9 },
+  { tilt: 0.2, peak: 1.02, up: 1.0, low: 0.5, crease: 0.08, creaseVis: 0.15, lash: 0.65, iris: 1.08, rest: 0.8 },
+  { tilt: 0.08, peak: 0.74, up: 1.4, low: 0.6, crease: 0.26, creaseVis: 0.85, lash: 1.25, iris: 0.97, rest: 0.94 },
+]
+// natural iris colours, from the pupil out: inner ring, middle, outer, limbal ring (lifted to read on a dark page)
+const IRISES = [
+  ["#d08a45", "#9a5f33", "#6e4428", "#3a2416"], // dark brown
+  ["#d9a441", "#8f8a3c", "#5f7a45", "#2f3a22"], // hazel
+  ["#c9a24a", "#6fa35a", "#4f8a5c", "#23402c"], // green
+  ["#a9c4d8", "#6d9cc6", "#3f6f9e", "#1d3550"], // blue
+  ["#c9cfd3", "#9aa4ab", "#6e7a83", "#30383e"], // grey
+  ["#f0b13c", "#d48a2a", "#a8661e", "#4a2c0e"], // amber
+]
+// Expressions, the way a one-eyed character has them: no brow, the feeling is in the cut of the lids, the pupil and
+// the gaze. Each value is added to the person's shape.
+// - up / low: upper lid height, lower lid depth (negative low pushes the lower lid up into a smile's arc)
+// - inner / outer: the upper lid comes down at that side, a diagonal cut (inner: anger, outer: sadness)
+// - pupil: scale; gx / gy: where it looks; dart: how restless the gaze is
+type Expr = { up: number; low: number; inner: number; outer: number; pupil: number; gx: number; gy: number; dart: number }
+const EXPRS = {
+  neutral: { up: 0, low: 0, inner: 0, outer: 0, pupil: 1, gx: 0, gy: 0, dart: 0 },
+  surprised: { up: 0.45, low: 0.14, inner: 0, outer: 0, pupil: 1.15, gx: 0, gy: -0.1, dart: 0 },
+  scared: { up: 0.5, low: 0.04, inner: 0, outer: 0, pupil: 0.55, gx: 0, gy: 0, dart: 1 },
+  happy: { up: -0.08, low: -1.15, inner: 0, outer: 0, pupil: 1.06, gx: 0, gy: 0, dart: 0 },
+  angry: { up: 0.05, low: -0.3, inner: 1, outer: 0, pupil: 0.72, gx: 0, gy: 0, dart: 0 },
+  sad: { up: 0, low: 0.02, inner: 0, outer: 0.9, pupil: 1.04, gx: 0, gy: 0.6, dart: 0 },
+  sleepy: { up: -0.62, low: 0, inner: 0, outer: 0, pupil: 1.08, gx: 0, gy: 0.2, dart: 0 },
+  suspicious: { up: -0.42, low: -0.36, inner: 0, outer: 0, pupil: 0.86, gx: 0.75, gy: 0, dart: 0 },
+} satisfies Record<string, Expr>
+type Mood = keyof typeof EXPRS
+// moods it drifts into on its own; scared and surprised are reactions (a fast pointer, a click)
+const IDLE: Mood[] = ["happy", "suspicious", "sad", "sleepy", "angry", "surprised"]
+
+const IRIS0 = 6 // first atlas slot of the iris colours (after FG, A1, A2, AMB, DEEP)
+const irisSlot = (person: number, ring: number) => IRIS0 + person * 4 + ring
+const other = (n: number, not: number) => { const k = Math.floor(Math.random() * (n - 1)); return k >= not ? k + 1 : k }
+
 // reflected screen inside the pupil, in pupil units (centre, half width, half height)
 const RCX = 0.08, RCY = 0.12, RHW = 0.44, RHH = 0.28
 
@@ -166,24 +213,29 @@ export function EyePage({ pal }: { pal: Palette }) {
   const st = useRef({
     p: 0, inView: true, tx: 0, ty: 0, gx: 0, gy: 0, mjx: 0, mjy: 0, light: 0, lightT: 0,
     lastInput: -99, station: -1, vel: 0, prevP: 0, lastT: 0, nextSaccade: 0, nextMicro: 0, blinkT: -9, nextBlink: 3.2,
+    shape: 0, iris: 0, blinks: 0, swap: false, last: "neutral" as Mood, cur: { ...SHAPES[0] }, cursor: "",
+    mood: "neutral" as Mood, moodUntil: 0, nextMood: 4.5, e: { ...EXPRS.neutral } as Expr, px: -1, py: -1, pt: 0, rest: 0,
   })
 
   const ref = useStickyProgress<HTMLElement>((p, inView) => {
     st.current.p = timeline(p)
     st.current.inView = inView
-  })
+  }, 0.3) // close behind the scroll: the hero should move with the page, not trail it
 
   useEffect(() => {
     const cv = canvas.current!
     const s = st.current
     const coarse = matchMedia("(pointer: coarse)").matches
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    // development only: the scene's state, to set a mood or a person by hand
+    if (process.env.NODE_ENV !== "production") (window as unknown as { __eye: unknown }).__eye = s
     const small = coarse || innerWidth < 768
     const spec: GridSpec = small ? { cw: 4, ch: 7, px: 2 } : { cw: 5, ch: 8, px: 2 }
     const budget = new FrameBudget(small ? 24 : 30)
     let grid: AsciiCanvas | null = null
     let W = 0, H = 0, raf = 0, lastP = -1, chapter = -1, glitchUntil = 0, alive = true
     let shift = new Int8Array(0)
+    let colU = new Float32Array(0), colL = colU, colAU = colU, colAL = colU, colLin = colU, colCr = colU, colACr = colU
     const eye = { x: 0, y: 0, A: 1 } // iris centre and size, for the input handlers
 
     const setup = () => {
@@ -201,7 +253,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       const p = s.p
       if (reduce) {
         if (Math.abs(p - lastP) < 0.0008) return
-      } else if (!budget.due(tms)) return
+      } else if (Math.abs(p - lastP) < 0.0004 && !budget.due(tms)) return // idle at 30 fps, every frame while scrolling
       lastP = p
       const tSec = tms / 1000
       const t = reduce ? 0 : tSec
@@ -228,22 +280,58 @@ export function EyePage({ pal }: { pal: Palette }) {
       const dive = Math.pow(smooth(ZOOM[0], ZOOM[1], p), 2.6)
       const zc = smooth(ZOOM[0], ZOOM[0] + 0.08, p) // the pupil slides to the centre before the fall
       const field = 1 - smooth(ZOOM[0], ZOOM[0] + 0.07, p)
-      const come = 0.88 + smooth(0.05, 0.35, p) * 0.12
+      const come = 0.94 + smooth(0.05, 0.35, p) * 0.06
       // portrait: the iris fills the width. The fall is exponential, so it feels like acceleration
-      const A = (narrow ? W * 0.56 : Math.min(W * 0.34, H * 0.7)) * come * Math.pow(90, dive)
-      const B = A * (narrow ? 0.66 : 0.55)
-      const ri = A * (narrow ? 0.5 : 0.43)
+      const A = (narrow ? W * 0.74 : Math.min(W * 0.37, H * 0.78)) * come * Math.pow(90, dive)
+      // the current person's shape, eased so a swap settles while the eye reopens
+      const P = s.cur, T = SHAPES[s.shape]
+      for (const k of Object.keys(T) as (keyof Shape)[]) P[k] += (T[k] - P[k]) * (reduce ? 1 : 0.3)
+      // the mood: one at a time, held for a moment, then back to neutral; reactions override the idle drift
+      if (!reduce) {
+        if (s.mood !== "neutral" && tSec > s.moodUntil) {
+          s.mood = "neutral"
+          s.nextMood = tSec + 2.2 + Math.random() * 3
+        } else if (s.mood === "neutral" && tSec > s.nextMood && p < 0.2) {
+          const pool = IDLE.filter((m) => m !== s.last)
+          s.mood = pool[Math.floor(Math.random() * pool.length)]
+          s.last = s.mood
+          s.moodUntil = tSec + 1.8 + Math.random() * 1.4
+        }
+        // a pointer resting on the eye for a while is a friend
+        if (s.rest && tSec - s.rest > 1.6 && s.mood === "neutral") {
+          s.mood = "happy"
+          s.moodUntil = tSec + 2.4
+          s.rest = 0
+        }
+      }
+      // the face relaxes before the dive: from the thesis on, the eye is neutral again
+      const calm = smooth(0.2, 0.3, p)
+      const E = s.e, M = EXPRS[s.mood]
+      for (const k of Object.keys(M) as (keyof Expr)[]) {
+        const target = M[k] + (EXPRS.neutral[k] - M[k]) * calm
+        E[k] += (target - E[k]) * (reduce ? 1 : 0.14)
+      }
+      const ri = A * (narrow ? 0.45 : 0.39) * P.iris
+      // the lids are drawn from the iris, with a human eye's proportions (see lidU/lidL below)
+      const B = ri * 1.33
 
       // waking up on its own, then the scroll opens it wide
-      // it opens most of the way by itself, so the first frame already reads as an eye
-      const intro = reduce ? 0.75 : smooth(0.4, 1.4, tSec) * 0.75
+      // it opens almost all the way by itself, so the first frame is already a round, looking eye
+      const intro = reduce ? P.rest : smooth(0.4, 1.4, tSec) * P.rest
       let open = Math.max(intro, smooth(0.06, 0.28, p))
       if (!reduce && open > 0.25 && dive < 0.005) {
         if (tSec > s.nextBlink) {
           s.blinkT = tSec
           s.nextBlink = tSec + 2.6 + Math.random() * 4.5
+          if (++s.blinks % 2 === 0) s.swap = true
         }
         const b = tSec - s.blinkT
+        // someone else opens the eye: the change happens while it is shut
+        if (s.swap && b >= 0.07 && b < 0.26) {
+          s.swap = false
+          s.shape = other(SHAPES.length, s.shape)
+          s.iris = other(IRISES.length, s.iris)
+        }
         if (b < 0.26) open *= b < 0.08 ? 1 - b / 0.08 : (b - 0.08) / 0.18 // fast close, slower open
       }
 
@@ -252,7 +340,7 @@ export function EyePage({ pal }: { pal: Palette }) {
         if (tSec - s.lastInput > 2.2 && tSec > s.nextSaccade) {
           s.tx = (Math.random() * 2 - 1) * 0.85
           s.ty = (Math.random() * 2 - 1) * 0.55
-          s.nextSaccade = tSec + 0.7 + Math.random() * 1.8
+          s.nextSaccade = tSec + (0.7 + Math.random() * 1.8) * (1 - 0.8 * s.e.dart)
         }
         if (tSec > s.nextMicro) {
           s.mjx = (Math.random() - 0.5) * 0.06
@@ -262,8 +350,8 @@ export function EyePage({ pal }: { pal: Palette }) {
         if (tSec - s.lastInput > 1.5) s.lightT *= 0.95
       }
       const stare = 1 - smooth(0.26, 0.34, p) // before the dive it looks straight at you
-      s.gx += ((s.tx + s.mjx) * stare - s.gx) * 0.32
-      s.gy += ((s.ty + s.mjy) * stare - s.gy) * 0.32
+      s.gx += ((clamp(s.tx + s.e.gx, -1, 1) + s.mjx) * stare - s.gx) * 0.32
+      s.gy += ((clamp(s.ty + s.e.gy, -1, 1) + s.mjy) * stare - s.gy) * 0.32
       s.light += (s.lightT * stare - s.light) * 0.08
       const gx = s.gx * (A - ri) * 0.48, gy = s.gy * B * 0.32
 
@@ -271,39 +359,68 @@ export function EyePage({ pal }: { pal: Palette }) {
       const hb = reduce ? 0 : beat(t)
       const beatPh = reduce ? 0 : (t % BEAT) / BEAT
       const hippus = reduce ? 0 : Math.sin(t * 1.7) * 0.015 + Math.sin(t * 0.63) * 0.01
-      const rp = ri * (0.3 + smooth(0.2, 0.34, p) * 0.3 + smooth(ZOOM[0], ZOOM[1] - 0.06, p) * 0.36 + hb * 0.045 + hippus) * (1 - s.light * 0.32)
+      const rp = ri * s.e.pupil * (0.34 + smooth(0.2, 0.34, p) * 0.3 + smooth(ZOOM[0], ZOOM[1] - 0.06, p) * 0.36 + hb * 0.045 + hippus) * (1 - s.light * 0.32)
 
       // centre: the eye owns the middle of the screen; while diving, the reflected screen slides to the centre
-      const cx0 = W / 2, cy0 = H * (narrow ? 0.42 : 0.47)
+      const cx0 = W / 2, cy0 = H * (narrow ? 0.45 : 0.47)
       const cx = cx0 + (W / 2 - (cx0 + gx)) * zc
-      const cy = cy0 + (H * (narrow ? 0.42 : 0.47) - (cy0 + gy)) * zc
+      const cy = cy0 + (H * (narrow ? 0.45 : 0.47) - (cy0 + gy)) * zc
       const icx = cx + gx, icy = cy + gy
       eye.x = icx
       eye.y = icy
       eye.A = A
 
-      const wOf = (u: number) => Math.max(0, u < 0 ? 1 - Math.pow(-u, 2.4) : 1 - u * u) // round inner corner, pointed outer
+      // A human eye, not an ellipse. u runs from the inner corner (-1, by the nose) to the outer corner (+1).
+      // - The corners sit below the iris centre: the upper lid is a tall arc, the lower one shallow.
+      // - The upper arc peaks towards the inner side; the lower one dips towards the outer side.
+      // - The inner corner is blunt (the caruncle sits there); the outer corner is pointed and a little higher.
+      // - At rest the upper lid covers the top of the iris and the lower lid meets its base.
+      // - A blink is the upper lid coming down onto the lower one, which barely moves.
+      // - The upper lid follows the gaze up and down.
+      const tOf = (u: number) => (u + 1) / 2
+      const SU = (u: number) => { const k = tOf(u); return k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, P.peak)), 0.85) }
+      const SL = (u: number) => { const k = tOf(u); return k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, 1.36)), 1.3) }
+      const base = (u: number) => cy + ri * 0.35 + ri * (P.tilt / 2 - P.tilt * tOf(u))
+      const lidL = (u: number) => base(u) + ri * (P.low + E.low) * SL(u) * (0.85 + 0.15 * open)
       const lidU = (u: number) => {
-        const w = wOf(u)
-        return cy + B * 0.18 * w - open * B * 0.82 * Math.pow(w, narrow ? 1 : 0.75)
+        const k = tOf(u)
+        const shut = base(u) + ri * Math.max(0.1, P.low + E.low) * 0.35 * SL(u)
+        let up = base(u) - ri * Math.max(0.15, P.up + E.up) * SU(u) + gy * 0.3 * SU(u)
+        // anger and sadness cut the upper lid with a straight diagonal (low at the inner corner for anger, at the
+        // outer one for sadness); the lid only ever comes down to the line, never up
+        const cutIn = cy - ri * (0.02 + 0.95 * (u + 0.6) / 1.3)
+        const cutOut = cy - ri * (0.98 - 0.9 * (u + 0.7) / 1.3)
+        up += Math.max(0, cutIn - up) * E.inner + Math.max(0, cutOut - up) * E.outer
+        // the upper lid never crosses the lower one: a squint ends in a slit, not inside out
+        return Math.min(lidL(u) - ri * 0.04, shut + (up - shut) * open)
       }
-      const lidL = (u: number) => {
-        const w = wOf(u)
-        return cy + B * 0.18 * w + open * B * 0.5 * Math.pow(w, 1.1)
-      }
-      const crease = (u: number) => lidU(u) - (B * 0.26 + open * B * 0.1) * Math.pow(wOf(u), 0.9)
+      const crease = (u: number) => lidU(u) - (ri * P.crease + open * ri * 0.12) * Math.pow(SU(u), 0.9)
       const slopeOf = (f: (u: number) => number, u: number) => Math.atan((f(u + 0.01) - f(u - 0.01)) / (0.02 * A))
 
       // ---- raster ----------------------------------------------------------------------------------------------
       const { cw, ch, px } = grid.spec
       const cellW = cw * px, cellH = ch * px
       const cols = grid.cols, rows = grid.rows
-      const R1 = A * 1.16
+      const R1 = A * 1.08
       const rot = (reduce ? 0 : t * 0.04) + s.gx * 0.15
       const maxWH = Math.max(W, H)
       const codeLevel = 1
       const showScreen = dive < 0.02 // the reflection belongs to the 'focus' beat; falling, the pupil is just dark
       grid.clear()
+
+      // the lids depend on the column only: work them out once per column, not once per cell
+      if (colU.length !== cols) { colU = new Float32Array(cols); colL = new Float32Array(cols); colAU = new Float32Array(cols); colAL = new Float32Array(cols); colLin = new Float32Array(cols); colCr = new Float32Array(cols); colACr = new Float32Array(cols) }
+      for (let c = 0; c < cols; c++) {
+        const u = ((c + 0.5) * cellW - cx) / A
+        if (Math.abs(u) >= 1) continue
+        colU[c] = lidU(u)
+        colL[c] = lidL(u)
+        colAU[c] = slopeOf(lidU, u)
+        colAL[c] = slopeOf(lidL, u)
+        colLin[c] = cellH * (0.35 + 1.05 * Math.pow(SU(u), 0.6))
+        colCr[c] = crease(u)
+        colACr[c] = slopeOf(crease, u)
+      }
 
       for (let r = 0; r < rows; r++) {
         const py = (r + 0.5) * cellH
@@ -312,20 +429,29 @@ export function EyePage({ pal }: { pal: Palette }) {
           const u = (pxl - cx) / A
           const au = Math.abs(u)
 
-          if (au < 1.02 && wOf(u) > 0) {
-            const yu = lidU(u), yl = lidL(u)
-            // upper lid margin: thick, the strongest line of the drawing
-            if (py > yu - cellH * 1.1 && py < yu + cellH * 0.35 && au < 0.99) {
-              const ang = slopeOf(lidU, u)
-              grid.put(c, r, Math.abs(ang) < 0.18 ? G_EQ : dirGlyph(ang), FG, 3)
+          if (au < 1) {
+            const yu = colU[c], yl = colL[c]
+            // The silhouette carries the drawing, so both lids are continuous lines. Distances are measured across
+            // the line, not straight down, so steep stretches near the corners do not break into steps.
+            // upper lid: a liner, thick in the middle and tapering to a point at each corner
+            const angU = colAU[c]
+            const dU = (py - yu) * Math.cos(angU)
+            const liner = colLin[c]
+            if (dU > -liner - cellH * 0.5 && dU < cellH * 0.45 && au < 0.995) {
+              // the margin, where the lid meets the eyeball, is a crisp bright line; above it the lid's thickness is
+              // a softer dithered band
+              const margin = dU > -cellH * 0.55
+              grid.put(c, r, margin ? G_BLOCK : dU > -liner * 0.7 ? G_SH2 : G_SH1, FG, margin ? 2 : 1)
               continue
             }
-            if (open > 0.03 && Math.abs(py - yl) < cellH * 0.5 && au < 0.97) {
-              grid.put(c, r, dirGlyph(slopeOf(lidL, u)), FG, 1)
+            // lower lid: a thin continuous line
+            const angL = colAL[c]
+            if (Math.abs((py - yl) * Math.cos(angL)) < cellH * 0.5 && au < 0.98) {
+              grid.put(c, r, G_SH2, FG, 2)
               continue
             }
-            if (py < yu && au < 0.82 && Math.abs(py - crease(u)) < cellH * 0.45) {
-              grid.put(c, r, dirGlyph(slopeOf(crease, u)), FG, 0)
+            if (py < yu && au < 0.78 && Math.abs((py - colCr[c]) * Math.cos(colACr[c])) < cellH * 0.4 && P.creaseVis > 0.3) {
+              grid.put(c, r, dirGlyph(colACr[c]), FG, 0)
               continue
             }
 
@@ -336,7 +462,7 @@ export function EyePage({ pal }: { pal: Palette }) {
 
               // catch lights: a window with four panes, and a small second one
               const hx = ix + ri * 0.4, hy = iy + ri * 0.36
-              const hw = Math.max(ri * 0.15, cellW * 1.2), hh = Math.max(ri * 0.11, cellH * 0.9)
+              const hw = Math.max(ri * 0.19, cellW * 1.4), hh = Math.max(ri * 0.14, cellH * 1.1)
               if (dive < 0.05 && (hx * hx) / (hw * hw) + (hy * hy) / (hh * hh) < 1.2 && Math.abs(hx) < hw && Math.abs(hy) < hh) {
                 const mull = Math.abs(hx) < Math.max(ri * 0.02, cellW * 0.5) || Math.abs(hy) < Math.max(ri * 0.018, cellH * 0.5)
                 grid.put(c, r, mull ? G_DOT : G_BLOCK, FG, mull ? 1 : 3)
@@ -388,21 +514,21 @@ export function EyePage({ pal }: { pal: Palette }) {
                 const bin = (((th + Math.PI) / (2 * Math.PI)) * 720 + q * 20 + t * 0.4) | 0 // fibres twist a little
                 const fib = FIB[((bin % 720) + 720) % 720]
                 const wave = reduce ? 0 : Math.exp(-(((q - beatPh * 1.7) / 0.09) ** 2)) + 0.5 * Math.exp(-(((q - (beatPh - 0.22) * 1.7) / 0.09) ** 2))
-                let tone = q < 0.3 ? A1 : q < 0.62 ? AMB : A2
+                let tone = irisSlot(s.iris, q < 0.3 ? 0 : q < 0.62 ? 1 : 2)
                 let g = dirGlyph(th)
                 let v = 0.22 + fib * 0.62
                 if (q < 0.07) {
-                  tone = AMB // pupillary ruff
+                  tone = irisSlot(s.iris, 0) // pupillary ruff
                   g = G_COLON
                   v = 0.35
                 } else if (q > 0.9) {
-                  tone = DEEP // limbal ring, drawn around the iris
+                  tone = irisSlot(s.iris, 3) // limbal ring, drawn around the iris
                   g = dirGlyph(th + Math.PI / 2)
                   v = 0.55
                 } else {
                   const qc = 0.32 + 0.045 * Math.sin(th * 14)
                   if (Math.abs(q - qc) < 0.04) {
-                    tone = AMB // collarette
+                    tone = irisSlot(s.iris, 0) // collarette
                     g = G_TILDE
                     v = 0.85
                   } else if (q > 0.62 && Math.sin(q * 58) > 0.8 && fib < 0.55) {
@@ -423,12 +549,11 @@ export function EyePage({ pal }: { pal: Palette }) {
                 grid.put(c, r, G_COLON, A1, 1) // caruncle
                 continue
               }
-              if (au > 0.5 && Math.abs(vnoise(pxl * 0.02, py * 0.05) - 0.5) < 0.025) {
-                grid.put(c, r, G_TILDE, A1, 0) // a few veins towards the corners
-                continue
-              }
-              const v = clamp(Math.min(py - yu, yl - py) / (cellH * 2.4)) * (0.28 + (1 - au) * 0.42) * shadow
-              if (v > 0.15 && hash(c, r) < 0.5 + v * 0.5) grid.put(c, r, RAMP_G[1 + Math.min(2, (v * 4) | 0)], FG, v > 0.5 ? 1 : 0)
+              // the white of the eye: a light dithered fill, so the almond reads against the page; darker under the
+              // upper lid (its shadow) and towards the corners, where the eyeball turns away
+              const edge = clamp(Math.min(py - yu, yl - py) / (cellH * 1.6))
+              const v = edge * (1 - Math.pow(au, 3) * 0.6) * shadow
+              if (v > 0.12) grid.put(c, r, v > 0.55 ? G_SH2 : G_SH1, FG, v > 0.7 ? 1 : 0)
               continue
             }
           }
@@ -539,12 +664,15 @@ export function EyePage({ pal }: { pal: Palette }) {
         el.style.visibility = o < 0.01 ? "hidden" : "visible"
         el.style.transform = `translateY(${Math.round((1 - o) * 6) * 4}px)`
       })
-      if (station !== s.station) {
+      // the custom cursor reads data-cursor: while a portal is up, the whole drawing says where it leads; on the
+      // opening, a click makes the eye blink and someone else look back
+      const want = station >= 0 ? (lang === "en" ? "see case" : "ver caso") : p < 0.1 ? (lang === "en" ? "blink" : "piscar") : ""
+      if (station !== s.station || want !== s.cursor) {
         s.station = station
+        s.cursor = want
         if (stage.current) {
-          stage.current.style.cursor = station >= 0 ? "pointer" : ""
-          // the custom cursor reads data-cursor: while a portal is up, the whole drawing says where it leads
-          if (station >= 0) stage.current.setAttribute("data-cursor", lang === "en" ? "see case" : "ver caso")
+          stage.current.style.cursor = want ? "pointer" : ""
+          if (want) stage.current.setAttribute("data-cursor", want)
           else stage.current.removeAttribute("data-cursor")
         }
       }
@@ -655,6 +783,19 @@ export function EyePage({ pal }: { pal: Palette }) {
     }
 
     const aim = (x: number, y: number) => {
+      const now = performance.now() / 1000
+      const near = Math.hypot(x - eye.x, y - eye.y) < eye.A * 1.1
+      if (s.px >= 0 && !reduce) {
+        const v = Math.hypot(x - s.px, y - s.py) / Math.max(0.008, now - s.pt)
+        if (v > 4200 && near && s.p < 0.2 && s.mood !== "scared") {
+          s.mood = "scared"
+          s.moodUntil = now + 1.3
+        }
+      }
+      s.px = x
+      s.py = y
+      s.pt = now
+      s.rest = near ? s.rest || now : 0
       s.tx = clamp((x - eye.x) / (eye.A * 1.6), -1, 1)
       s.ty = clamp((y - eye.y) / (eye.A * 1.2), -1, 1)
       s.lightT = clamp(1 - Math.hypot(x - eye.x, y - eye.y) / (eye.A * 0.75))
@@ -670,7 +811,11 @@ export function EyePage({ pal }: { pal: Palette }) {
 
     document.fonts.ready.then(() => {
       if (!alive) return
-      grid = new AsciiCanvas(cv, spec, [pal.fg, pal.a1, pal.a2, mix(pal.a1, pal.fg, 0.45), mix(pal.a2, pal.bg, 0.55)], pal.bg)
+      const light = rgb(pal.bg).reduce((a, v) => a + v, 0) / 3 > 128
+      // on a dark page the glyphs only light part of each cell, so the irises are lifted to keep their colour
+      const lift = (c: string) => `rgb(${rgb(c).map((v) => Math.min(255, Math.round(v * 1.45 + 12))).join(",")})`
+      const irises = IRISES.flatMap((set) => set.map((c) => (light ? mix(c, "#000000", 0.35) : lift(c))))
+      grid = new AsciiCanvas(cv, spec, [pal.fg, pal.a1, pal.a2, mix(pal.a1, pal.fg, 0.45), mix(pal.a2, pal.bg, 0.55), ...irises], pal.bg)
       setup()
       raf = requestAnimationFrame(draw)
     })
@@ -694,7 +839,17 @@ export function EyePage({ pal }: { pal: Palette }) {
   }
   // only a click on the drawing itself (not on a caption, a button or the index link) goes through the door
   const onStage = (e: React.MouseEvent) => {
-    if (st.current.station >= 0 && e.target instanceof HTMLCanvasElement) enter(st.current.station)
+    const s = st.current
+    if (!(e.target instanceof HTMLCanvasElement)) return
+    if (s.station >= 0) return enter(s.station)
+    if (s.p < 0.1) {
+      // startled first, then it blinks and someone else looks back
+      const now = performance.now() / 1000
+      s.mood = "surprised"
+      s.moodUntil = now + 0.9
+      s.nextBlink = now + 0.75
+      s.blinks = 1 // the blink this click schedules is a swap
+    }
   }
   // every chapter caption sits in the same place: bottom-left, on the page grid, over a static scrim
   const caption = "pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-20 opacity-0 md:px-12 md:pb-20"

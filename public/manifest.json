@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#07070a",
-  "theme_color": "#07070a",
+  "background_color": "#050705",
+  "theme_color": "#050705",
   "categories": [
     "portfolio",
     "technology",
