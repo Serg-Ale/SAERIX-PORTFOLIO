@@ -1,7 +1,7 @@
 /* What can be clicked, and what happens if you do. One vocabulary for the whole studio, in the palette's colours
    (usePalette writes --pal-* on <html>). Only transform and opacity move; colours swap without a transition.
    Touch has no hover, so arrows and underlines stay visible there; keyboard focus is always drawn. */
-:root { --pal-bg: #07070a; --pal-fg: #ededed; --pal-mute: #8a8a8a; --pal-a1: #ff6b35; --pal-a2: #2ec4b6; }
+:root { --pal-bg: #050705; --pal-fg: #e8ffe0; --pal-mute: #7d8a78; --pal-a1: #c6ff3d; --pal-a2: #5cf2c0; }
 
 /* keyboard focus, everywhere */
 :where(a, button, [role="tab"], summary, [tabindex]):focus-visible { outline: 2px solid var(--pal-a1); outline-offset: 3px; }

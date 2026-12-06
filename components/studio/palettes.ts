@@ -9,7 +9,7 @@ export const PALETTES: Palette[] = [
   { key: "acido", name: "ácido", bg: "#050705", fg: "#E8FFE0", mute: "#7d8a78", a1: "#C6FF3D", a2: "#5CF2C0" },
 ]
 
-export const DEFAULT_PALETTE = "sinal"
+export const DEFAULT_PALETTE = "acido"
 export const PALETTE_KEY = "studio-palette"
 
 // runs before the first paint, on the pages that read the palette (not the backstage nor the old pages)
