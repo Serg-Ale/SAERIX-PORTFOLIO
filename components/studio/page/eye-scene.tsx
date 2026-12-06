@@ -169,6 +169,26 @@ const IRISES = [
   ["#c9cfd3", "#9aa4ab", "#6e7a83", "#30383e"], // grey
   ["#f0b13c", "#d48a2a", "#a8661e", "#4a2c0e"], // amber
 ]
+// Expressions, the way a one-eyed character has them: no brow, the feeling is in the cut of the lids, the pupil and
+// the gaze. Each value is added to the person's shape.
+// - up / low: upper lid height, lower lid depth (negative low pushes the lower lid up into a smile's arc)
+// - inner / outer: the upper lid comes down at that side, a diagonal cut (inner: anger, outer: sadness)
+// - pupil: scale; gx / gy: where it looks; dart: how restless the gaze is
+type Expr = { up: number; low: number; inner: number; outer: number; pupil: number; gx: number; gy: number; dart: number }
+const EXPRS = {
+  neutral: { up: 0, low: 0, inner: 0, outer: 0, pupil: 1, gx: 0, gy: 0, dart: 0 },
+  surprised: { up: 0.45, low: 0.14, inner: 0, outer: 0, pupil: 1.15, gx: 0, gy: -0.1, dart: 0 },
+  scared: { up: 0.5, low: 0.04, inner: 0, outer: 0, pupil: 0.55, gx: 0, gy: 0, dart: 1 },
+  happy: { up: -0.08, low: -1.15, inner: 0, outer: 0, pupil: 1.06, gx: 0, gy: 0, dart: 0 },
+  angry: { up: 0.05, low: -0.3, inner: 1, outer: 0, pupil: 0.72, gx: 0, gy: 0, dart: 0 },
+  sad: { up: 0, low: 0.02, inner: 0, outer: 0.9, pupil: 1.04, gx: 0, gy: 0.6, dart: 0 },
+  sleepy: { up: -0.62, low: 0, inner: 0, outer: 0, pupil: 1.08, gx: 0, gy: 0.2, dart: 0 },
+  suspicious: { up: -0.42, low: -0.36, inner: 0, outer: 0, pupil: 0.86, gx: 0.75, gy: 0, dart: 0 },
+} satisfies Record<string, Expr>
+type Mood = keyof typeof EXPRS
+// moods it drifts into on its own; scared and surprised are reactions (a fast pointer, a click)
+const IDLE: Mood[] = ["happy", "suspicious", "sad", "sleepy", "angry", "surprised"]
+
 const IRIS0 = 6 // first atlas slot of the iris colours (after FG, A1, A2, AMB, DEEP)
 const irisSlot = (person: number, ring: number) => IRIS0 + person * 4 + ring
 const other = (n: number, not: number) => { const k = Math.floor(Math.random() * (n - 1)); return k >= not ? k + 1 : k }
@@ -192,7 +212,8 @@ export function EyePage({ pal }: { pal: Palette }) {
   const st = useRef({
     p: 0, inView: true, tx: 0, ty: 0, gx: 0, gy: 0, mjx: 0, mjy: 0, light: 0, lightT: 0,
     lastInput: -99, station: -1, vel: 0, prevP: 0, lastT: 0, nextSaccade: 0, nextMicro: 0, blinkT: -9, nextBlink: 3.2,
-    shape: 0, iris: 0, blinks: 0, swap: false, cur: { ...SHAPES[0] }, cursor: "",
+    shape: 0, iris: 0, blinks: 0, swap: false, last: "neutral" as Mood, cur: { ...SHAPES[0] }, cursor: "",
+    mood: "neutral" as Mood, moodUntil: 0, nextMood: 4.5, e: { ...EXPRS.neutral } as Expr, px: -1, py: -1, pt: 0, rest: 0,
   })
 
   const ref = useStickyProgress<HTMLElement>((p, inView) => {
@@ -205,6 +226,8 @@ export function EyePage({ pal }: { pal: Palette }) {
     const s = st.current
     const coarse = matchMedia("(pointer: coarse)").matches
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    // development only: the scene's state, to set a mood or a person by hand
+    if (process.env.NODE_ENV !== "production") (window as unknown as { __eye: unknown }).__eye = s
     const small = coarse || innerWidth < 768
     const spec: GridSpec = small ? { cw: 4, ch: 7, px: 2 } : { cw: 5, ch: 8, px: 2 }
     const budget = new FrameBudget(small ? 24 : 30)
@@ -261,6 +284,31 @@ export function EyePage({ pal }: { pal: Palette }) {
       // the current person's shape, eased so a swap settles while the eye reopens
       const P = s.cur, T = SHAPES[s.shape]
       for (const k of Object.keys(T) as (keyof Shape)[]) P[k] += (T[k] - P[k]) * (reduce ? 1 : 0.3)
+      // the mood: one at a time, held for a moment, then back to neutral; reactions override the idle drift
+      if (!reduce) {
+        if (s.mood !== "neutral" && tSec > s.moodUntil) {
+          s.mood = "neutral"
+          s.nextMood = tSec + 2.2 + Math.random() * 3
+        } else if (s.mood === "neutral" && tSec > s.nextMood && p < 0.2) {
+          const pool = IDLE.filter((m) => m !== s.last)
+          s.mood = pool[Math.floor(Math.random() * pool.length)]
+          s.last = s.mood
+          s.moodUntil = tSec + 1.8 + Math.random() * 1.4
+        }
+        // a pointer resting on the eye for a while is a friend
+        if (s.rest && tSec - s.rest > 1.6 && s.mood === "neutral") {
+          s.mood = "happy"
+          s.moodUntil = tSec + 2.4
+          s.rest = 0
+        }
+      }
+      // the face relaxes before the dive: from the thesis on, the eye is neutral again
+      const calm = smooth(0.2, 0.3, p)
+      const E = s.e, M = EXPRS[s.mood]
+      for (const k of Object.keys(M) as (keyof Expr)[]) {
+        const target = M[k] + (EXPRS.neutral[k] - M[k]) * calm
+        E[k] += (target - E[k]) * (reduce ? 1 : 0.14)
+      }
       const ri = A * (narrow ? 0.45 : 0.39) * P.iris
       // the lids are drawn from the iris, with a human eye's proportions (see lidU/lidL below)
       const B = ri * 1.33
@@ -290,7 +338,7 @@ export function EyePage({ pal }: { pal: Palette }) {
         if (tSec - s.lastInput > 2.2 && tSec > s.nextSaccade) {
           s.tx = (Math.random() * 2 - 1) * 0.85
           s.ty = (Math.random() * 2 - 1) * 0.55
-          s.nextSaccade = tSec + 0.7 + Math.random() * 1.8
+          s.nextSaccade = tSec + (0.7 + Math.random() * 1.8) * (1 - 0.8 * s.e.dart)
         }
         if (tSec > s.nextMicro) {
           s.mjx = (Math.random() - 0.5) * 0.06
@@ -300,8 +348,8 @@ export function EyePage({ pal }: { pal: Palette }) {
         if (tSec - s.lastInput > 1.5) s.lightT *= 0.95
       }
       const stare = 1 - smooth(0.26, 0.34, p) // before the dive it looks straight at you
-      s.gx += ((s.tx + s.mjx) * stare - s.gx) * 0.32
-      s.gy += ((s.ty + s.mjy) * stare - s.gy) * 0.32
+      s.gx += ((clamp(s.tx + s.e.gx, -1, 1) + s.mjx) * stare - s.gx) * 0.32
+      s.gy += ((clamp(s.ty + s.e.gy, -1, 1) + s.mjy) * stare - s.gy) * 0.32
       s.light += (s.lightT * stare - s.light) * 0.08
       const gx = s.gx * (A - ri) * 0.48, gy = s.gy * B * 0.32
 
@@ -309,7 +357,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       const hb = reduce ? 0 : beat(t)
       const beatPh = reduce ? 0 : (t % BEAT) / BEAT
       const hippus = reduce ? 0 : Math.sin(t * 1.7) * 0.015 + Math.sin(t * 0.63) * 0.01
-      const rp = ri * (0.34 + smooth(0.2, 0.34, p) * 0.3 + smooth(ZOOM[0], ZOOM[1] - 0.06, p) * 0.36 + hb * 0.045 + hippus) * (1 - s.light * 0.32)
+      const rp = ri * s.e.pupil * (0.34 + smooth(0.2, 0.34, p) * 0.3 + smooth(ZOOM[0], ZOOM[1] - 0.06, p) * 0.36 + hb * 0.045 + hippus) * (1 - s.light * 0.32)
 
       // centre: the eye owns the middle of the screen; while diving, the reflected screen slides to the centre
       const cx0 = W / 2, cy0 = H * (narrow ? 0.45 : 0.47)
@@ -331,11 +379,18 @@ export function EyePage({ pal }: { pal: Palette }) {
       const SU = (u: number) => { const k = tOf(u); return k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, P.peak)), 0.85) }
       const SL = (u: number) => { const k = tOf(u); return k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, 1.36)), 1.3) }
       const base = (u: number) => cy + ri * 0.35 + ri * (P.tilt / 2 - P.tilt * tOf(u))
-      const lidL = (u: number) => base(u) + ri * P.low * SL(u) * (0.85 + 0.15 * open)
+      const lidL = (u: number) => base(u) + ri * (P.low + E.low) * SL(u) * (0.85 + 0.15 * open)
       const lidU = (u: number) => {
-        const shut = base(u) + ri * P.low * 0.35 * SL(u)
-        const up = base(u) - ri * P.up * SU(u) + gy * 0.3 * SU(u)
-        return shut + (up - shut) * open
+        const k = tOf(u)
+        const shut = base(u) + ri * Math.max(0.1, P.low + E.low) * 0.35 * SL(u)
+        let up = base(u) - ri * Math.max(0.15, P.up + E.up) * SU(u) + gy * 0.3 * SU(u)
+        // anger and sadness cut the upper lid with a straight diagonal (low at the inner corner for anger, at the
+        // outer one for sadness); the lid only ever comes down to the line, never up
+        const cutIn = cy - ri * (0.02 + 0.95 * (u + 0.6) / 1.3)
+        const cutOut = cy - ri * (0.98 - 0.9 * (u + 0.7) / 1.3)
+        up += Math.max(0, cutIn - up) * E.inner + Math.max(0, cutOut - up) * E.outer
+        // the upper lid never crosses the lower one: a squint ends in a slit, not inside out
+        return Math.min(lidL(u) - ri * 0.04, shut + (up - shut) * open)
       }
       const crease = (u: number) => lidU(u) - (ri * P.crease + open * ri * 0.12) * Math.pow(SU(u), 0.9)
       const slopeOf = (f: (u: number) => number, u: number) => Math.atan((f(u + 0.01) - f(u - 0.01)) / (0.02 * A))
@@ -716,6 +771,19 @@ export function EyePage({ pal }: { pal: Palette }) {
     }
 
     const aim = (x: number, y: number) => {
+      const now = performance.now() / 1000
+      const near = Math.hypot(x - eye.x, y - eye.y) < eye.A * 1.1
+      if (s.px >= 0 && !reduce) {
+        const v = Math.hypot(x - s.px, y - s.py) / Math.max(0.008, now - s.pt)
+        if (v > 4200 && near && s.p < 0.2 && s.mood !== "scared") {
+          s.mood = "scared"
+          s.moodUntil = now + 1.3
+        }
+      }
+      s.px = x
+      s.py = y
+      s.pt = now
+      s.rest = near ? s.rest || now : 0
       s.tx = clamp((x - eye.x) / (eye.A * 1.6), -1, 1)
       s.ty = clamp((y - eye.y) / (eye.A * 1.2), -1, 1)
       s.lightT = clamp(1 - Math.hypot(x - eye.x, y - eye.y) / (eye.A * 0.75))
@@ -763,8 +831,12 @@ export function EyePage({ pal }: { pal: Palette }) {
     if (!(e.target instanceof HTMLCanvasElement)) return
     if (s.station >= 0) return enter(s.station)
     if (s.p < 0.1) {
-      s.nextBlink = 0
-      s.blinks = 1 // the blink this click starts is a swap
+      // startled first, then it blinks and someone else looks back
+      const now = performance.now() / 1000
+      s.mood = "surprised"
+      s.moodUntil = now + 0.9
+      s.nextBlink = now + 0.75
+      s.blinks = 1 // the blink this click schedules is a swap
     }
   }
   // every chapter caption sits in the same place: bottom-left, on the page grid, over a static scrim
