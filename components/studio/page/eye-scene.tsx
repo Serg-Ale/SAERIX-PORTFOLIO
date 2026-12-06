@@ -100,9 +100,9 @@ const PORTRAIT = 0.75 // the phone doorway's width / height
 // thesis and each case keep about a third of a screen each, enough to read; "this page" stays on screen after the
 // tunnel has gone. Three screens of scroll in all, down from four: a recruiter reaches the profile sooner.
 const HERO_VH = 400
-// On a phone a flick covers much more of the page than a wheel notch, so the same story gets more scroll: every beat
-// is about 1.75 times longer. The section's height is set in CSS (h-[620vh] md:h-[400vh]) so the server and the first
-// paint agree; progress is a fraction of the section, so the timeline needs nothing else.
+// The scene is meant to be felt, not skimmed: a little scroll must not run a whole beat. 600vh on desktop; on a phone,
+// where a flick covers much more of the page than a wheel notch, 1000vh. The height is set in CSS so the server and
+// the first paint agree; progress is a fraction of the section, so the timeline needs nothing else.
 const KNOTS: [number, number][] = [
   [0, 0], [30, 0.08], [62, 0.2], [118, 0.34], [150, 0.52], [158, 0.55], [190, 0.66], [193, 0.67], [225, 0.78], [228, 0.79], [260, 0.9], [280, 0.97], [300, 1],
 ]
@@ -870,7 +870,7 @@ export function EyePage({ pal }: { pal: Palette }) {
     <main style={{ background: pal.bg, color: pal.fg }}>
       {/* the site's body is light; on this page any overscroll or gap must stay dark */}
       <style>{`html,body{background:${pal.bg} !important}`}</style>
-      <section ref={ref} id="hero" className="relative h-[620vh] md:h-[400vh]">
+      <section ref={ref} id="hero" className="relative h-[1000vh] md:h-[600vh]">
         <div ref={stage} onClick={onStage} className="sticky top-0 h-[100svh] overflow-hidden">
           <canvas ref={canvas} className="absolute left-0 top-0" style={{ imageRendering: "pixelated" }} aria-hidden />
           {/* vignette, scanlines and the caption scrim: static layers, no per-frame cost */}

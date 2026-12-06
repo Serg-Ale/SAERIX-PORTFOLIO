@@ -9,7 +9,11 @@ import { rgb, type Palette } from "../palettes"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 import type { CaseItem } from "./tunnel-section"
 
-const H = 170
+// rows of the dithered canvas; a phone gets fewer (the pixels stay about the same size on its smaller screen) so the
+// per-pixel scene keeps its frame rate. The easter-egg dive draws on the same grid so its last frame is this one's first.
+export const sceneRows = () => (innerWidth < 768 ? 132 : 170)
+// where the hole sits on the first frame, as a share of the height above the centre (0 on a wide screen)
+export const holeLift = () => (innerWidth > innerHeight * 1.1 ? 0 : -0.2)
 const GAP = 520
 const PERSPECTIVE = 900
 const START = 4 // frames of empty tunnel before the first one, so it emerges from far away
@@ -26,6 +30,8 @@ const vnoise = (x: number, y: number) => {
   const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1)
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
 }
+// Math.hypot is several times slower than the square root it stands for, and these run per pixel per frame
+const len2 = (x: number, y: number) => Math.sqrt(x * x + y * y)
 const mix3 = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 
 export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }: { pal: Palette; cases: CaseItem[]; id?: string; children: React.ReactNode; outro: string; unit?: string }) {
@@ -43,6 +49,7 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
   const st = useRef({ p: 0, inView: true, mx: 0, my: 0, cmx: 0, cmy: 0 })
   const [near, setNear] = useState(false)
   const wasIn = useRef(false)
+  const lastKey = useRef("")
 
   const ref = useStickyProgress<HTMLElement>((p, inView) => {
     const s = st.current
@@ -54,6 +61,10 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
       ref.current?.querySelectorAll("video").forEach((v) => { if (inView) v.play().catch(() => {}); else v.pause() })
     }
     if (!inView) return
+    // the hook calls back every frame; the rig, the frames and the HUD only need writing when something moved
+    const key = `${p.toFixed(5)}|${s.cmx.toFixed(3)}|${s.cmy.toFixed(3)}`
+    if (key === lastKey.current) return
+    lastKey.current = key
     const pH = clamp(p / A)
     const pT = clamp((p - A) / (1 - A))
     const fp = smooth(0.8, 1, pH)
@@ -79,6 +90,7 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
   useEffect(() => {
     const cv = canvas.current!
     const ctx = cv.getContext("2d")!
+    const H = sceneRows()
     const W = Math.max(80, Math.round((H * innerWidth) / innerHeight))
     cv.width = W
     cv.height = H
@@ -86,9 +98,13 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
     const cFg = rgb(pal.fg), cBg = rgb(pal.bg), cA1 = rgb(pal.a1), cA2 = rgb(pal.a2)
     const cDim = mix3(cBg, cA1, 0.2), cStar = mix3(cBg, cFg, 0.6)
     const wide = innerWidth > innerHeight * 1.1
+    const neb = new Float32Array(W * H).fill(NaN)
+    let nebCx = NaN, nebCy = NaN
     const cx0 = wide ? 0.2 : 0
+    // on a tall screen the hole sits above the title instead of on it; falling, it comes back to the centre
+    const cy0 = holeLift()
     const s = st.current
-    let raf = 0
+    let raf = 0, lastP = -1, lastDraw = 0
     const set = (i: number, c: number[]) => {
       img.data[i] = c[0]
       img.data[i + 1] = c[1]
@@ -114,6 +130,11 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
     const draw = (tms: number) => {
       raf = requestAnimationFrame(draw)
       if (!s.inView) return
+      // still: the swirl keeps going at 30 fps; scrolling or falling: every frame
+      const moving = Math.abs(s.p - lastP) > 0.00005 || Math.abs(s.mx - s.cmx) > 0.002 || Math.abs(s.my - s.cmy) > 0.002
+      if (!moving && tms - lastDraw < 32) return
+      lastP = s.p
+      lastDraw = tms
       const t = tms / 1000
       s.cmx += (s.mx - s.cmx) * 0.06
       s.cmy += (s.my - s.cmy) * 0.06
@@ -122,24 +143,26 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
       const wm = smooth(0.15, 0.62, f) // how much of the other side shows inside the shadow
       const rh = (wide ? 0.105 : 0.088) * (1 + pH * 0.3) + Math.pow(f, 2.3) * 3.3
       const cx = cx0 * (1 - smooth(0.1, 0.75, f))
+      const cy = cy0 * (1 - smooth(0.1, 0.75, f))
       const roll = s.cmx * 0.35 + pH * 0.5 + f * 1.6
       const cr = Math.cos(roll), sr = Math.sin(roll)
       const tiltF = 0.16 + (0.5 - s.cmy * 0.5) * 0.22 * (1 - pH * 0.6)
       const wallR = Math.min(rh, 0.8)
+      if (nebCx !== cx || nebCy !== cy) { neb.fill(NaN); nebCx = cx; nebCy = cy }
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const i = (y * W + x) * 4
           const X = (x - W / 2) / H - cx
-          const Y = (y - H / 2) / H
-          const rr = Math.hypot(X, Y)
+          const Y = (y - H / 2) / H - cy
+          const rr = len2(X, Y)
           const th = BAYER[(y & 3) * 4 + (x & 3)]
           const xr = X * cr + Y * sr
           const yrr = -X * sr + Y * cr
           const yr = yrr / tiltF
-          const dd = Math.hypot(xr, yr)
-          const a = Math.atan2(yr, xr)
-          // primary disk (tilted ellipse, passes in front of the hole)
-          let b = disk(dd / rh, a, t)
+          const dd = len2(xr, yr)
+          // primary disk (tilted ellipse, passes in front of the hole); the angle only where the disk can be
+          const ddr = dd / rh
+          let b = ddr >= 1.5 && ddr <= 4.6 ? disk(ddr, Math.atan2(yr, xr), t) : 0
           let col = b > 0.72 ? cFg : b > 0.42 ? cA2 : cA1
           const front = yr > 0 && b > 0
           // lensed secondary image of the far side of the disk: a halo that wraps over and under the shadow
@@ -152,9 +175,10 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
             if (lb > b) { b = lb; col = lb > 0.72 ? cFg : lb > 0.42 ? cA2 : cA1 }
           }
           // crisp photon ring at the shadow edge + soft glow
-          const pr = Math.exp(-Math.pow((q - 1.07) / 0.035, 2))
+          const dq = (q - 1.07) / 0.035
+          const pr = dq > -4 && dq < 4 ? Math.exp(-dq * dq) : 0
           if (pr * 1.1 > b) { b = pr * 1.1; col = pr > 0.45 ? cFg : cA2 }
-          if (q > 1) {
+          if (q > 1 && q < 4.2) {
             const gl = 0.3 * Math.exp(-(q - 1) / 0.9)
             if (gl > b) { b = gl; col = cA1 }
           }
@@ -182,8 +206,11 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
           const sx = Math.round(x - X * k), sy = Math.round(y - Y * k)
           const hv = hash(sx, sy)
           if (hv > 0.9962 && Math.sin(t * 2 + hv * 400) > -0.6) { set(i, hv > 0.9985 ? cFg : cStar); continue }
-          const neb = vnoise(X * 3.4 + 7, Y * 3.4) * vnoise(X * 1.7 - 3, Y * 1.9 + 2) * 0.55
-          set(i, neb > th + 0.18 ? cDim : cBg)
+          // the nebula only moves with the hole's centre: kept per pixel and worked out again only when that moves
+          const ni = y * W + x
+          let nv = neb[ni]
+          if (nv !== nv) nv = neb[ni] = vnoise(X * 3.4 + 7, Y * 3.4) * vnoise(X * 1.7 - 3, Y * 1.9 + 2) * 0.55
+          set(i, nv > th + 0.18 ? cDim : cBg)
         }
       }
       ctx.putImageData(img, 0, 0)
