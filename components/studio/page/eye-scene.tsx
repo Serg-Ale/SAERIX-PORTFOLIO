@@ -74,6 +74,7 @@ const CODE = [
   "",
 ].map((l) => [...l].map(glyph))
 // no '#', '@' or '%' in the drawing: at 4–5 px a cell they binarise into blobs that read as stray currency signs
+const G_SH1 = glyph("░"), G_SH2 = glyph("▒")
 const G_DOT = glyph("·"), G_PLUS = glyph("+"), G_BLOCK = glyph("█"), G_COLON = glyph(":"), G_EQ = glyph("="), G_TILDE = glyph("~"), G_BAR = glyph("|")
 
 const HIDE_EGG_OVER = ["index"]
@@ -415,29 +416,26 @@ export function EyePage({ pal }: { pal: Palette }) {
 
           if (au < 1) {
             const yu = lidU(u), yl = lidL(u)
-            // upper lid margin: thick, the strongest line of the drawing
-            if (py > yu - cellH * 1.1 && py < yu + cellH * 0.35 && au < 0.99) {
-              const ang = slopeOf(lidU, u)
-              grid.put(c, r, Math.abs(ang) < 0.18 ? G_EQ : dirGlyph(ang), FG, 3)
+            // The silhouette carries the drawing, so both lids are continuous lines. Distances are measured across
+            // the line, not straight down, so steep stretches near the corners do not break into steps.
+            // upper lid: a liner, thick in the middle and tapering to a point at each corner
+            const angU = slopeOf(lidU, u)
+            const dU = (py - yu) * Math.cos(angU)
+            const liner = cellH * (0.35 + 1.05 * Math.pow(SU(u), 0.6))
+            if (dU > -liner - cellH * 0.5 && dU < cellH * 0.45 && au < 0.995) {
+              // the margin, where the lid meets the eyeball, is a crisp bright line; above it the lid's thickness is
+              // a softer dithered band
+              const margin = dU > -cellH * 0.55
+              grid.put(c, r, margin ? G_BLOCK : dU > -liner * 0.7 ? G_SH2 : G_SH1, FG, margin ? 2 : 1)
               continue
             }
-            // lashes: along the outer two thirds of the upper lid, longer towards the outer corner, leaning out
-            if (open > 0.3 && u > -0.35 && u < 0.9 && c % 3 === 0 && py > yu - cellH * (0.7 + (1.1 + Math.max(0, u) * 1.4) * P.lash) && py <= yu - cellH * 1.1) {
-              const ang = slopeOf(lidU, u) - Math.PI / 2 + u * 0.7
-              grid.put(c, r, dirGlyph(ang), FG, 2)
+            // lower lid: a thin continuous line
+            const angL = slopeOf(lidL, u)
+            if (Math.abs((py - yl) * Math.cos(angL)) < cellH * 0.5 && au < 0.98) {
+              grid.put(c, r, G_SH2, FG, 2)
               continue
             }
-            // lower lid: a firm margin, and a dotted waterline just inside it
-            if (Math.abs(py - yl) < cellH * 0.55 && au < 0.97) {
-              const ang = slopeOf(lidL, u)
-              grid.put(c, r, Math.abs(ang) < 0.18 ? G_EQ : dirGlyph(ang), FG, 2)
-              continue
-            }
-            if (open > 0.2 && py < yl - cellH * 0.55 && py > yl - cellH * 1.45 && au < 0.9 && c % 2 === 0 && Math.hypot(pxl - icx, py - icy) > ri) {
-              grid.put(c, r, G_DOT, FG, 1)
-              continue
-            }
-            if (py < yu && au < 0.82 && Math.abs(py - crease(u)) < cellH * 0.45 && hash(c, r) < P.creaseVis) {
+            if (py < yu && au < 0.78 && Math.abs((py - crease(u)) * Math.cos(slopeOf(crease, u))) < cellH * 0.4 && P.creaseVis > 0.3) {
               grid.put(c, r, dirGlyph(slopeOf(crease, u)), FG, 0)
               continue
             }
@@ -536,12 +534,11 @@ export function EyePage({ pal }: { pal: Palette }) {
                 grid.put(c, r, G_COLON, A1, 1) // caruncle
                 continue
               }
-              if (au > 0.5 && Math.abs(vnoise(pxl * 0.02, py * 0.05) - 0.5) < 0.025) {
-                grid.put(c, r, G_TILDE, A1, 0) // a few veins towards the corners
-                continue
-              }
-              const v = clamp(Math.min(py - yu, yl - py) / (cellH * 2.4)) * (0.28 + (1 - au) * 0.42) * shadow
-              if (v > 0.15 && hash(c, r) < 0.5 + v * 0.5) grid.put(c, r, RAMP_G[1 + Math.min(2, (v * 4) | 0)], FG, v > 0.5 ? 1 : 0)
+              // the white of the eye: a light dithered fill, so the almond reads against the page; darker under the
+              // upper lid (its shadow) and towards the corners, where the eyeball turns away
+              const edge = clamp(Math.min(py - yu, yl - py) / (cellH * 1.6))
+              const v = edge * (1 - Math.pow(au, 3) * 0.6) * shadow
+              if (v > 0.12) grid.put(c, r, v > 0.55 ? G_SH2 : G_SH1, FG, v > 0.7 ? 1 : 0)
               continue
             }
           }
