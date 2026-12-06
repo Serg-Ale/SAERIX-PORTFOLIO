@@ -242,3 +242,41 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true, 
     </svg>
   )
 }
+
+// The same architecture for a phone: the board's components stacked top to bottom in the order they sit on it (rows,
+// then left to right), each with its kind, name and detail at a size a phone can read, joined by a line, and the
+// critical path written out at the end. The landscape board shrunk to a phone's width is unreadable.
+export function ArchStack({ pal, arch, className }: { pal: Palette; arch: Arch; className?: string }) {
+  const en = useLang() === "en"
+  const L = (x?: string) => (x && en ? ARCH_EN[x] ?? x : x ?? "")
+  const nodes = [...arch.nodes].sort((a, b) => (Math.abs(a.y - b.y) < 30 ? a.x - b.x : a.y - b.y))
+  const mono = { fontFamily: "var(--font-geist-mono), ui-monospace, monospace" }
+  return (
+    <div className={`flex flex-col ${className ?? ""}`} style={mono}>
+      <ol className="flex min-h-0 flex-1 flex-col justify-between">
+        {nodes.map((n, i) => {
+          const core = n.kind === "core"
+          return (
+            <li key={n.id} className="relative flex items-stretch gap-2">
+              {/* the spine joining one component to the next */}
+              <span aria-hidden className="relative w-3 shrink-0">
+                <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: core ? pal.a2 : pal.fg }} />
+                {i < nodes.length - 1 && <span className="absolute left-1/2 top-1/2 h-[calc(100%+0.5rem)] w-px -translate-x-1/2" style={{ background: `${pal.fg}40` }} />}
+              </span>
+              <span className="min-w-0 flex-1 border px-2 py-1" style={{ borderColor: core ? pal.a2 : `${pal.fg}40`, background: core ? `${pal.a2}1a` : "transparent" }}>
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-[12px] font-bold leading-tight" style={{ color: pal.fg }}>{L(n.label)}</span>
+                  <span className="shrink-0 text-[8px] uppercase tracking-[0.14em]" style={{ color: pal.mute }}>{L(KIND[n.kind])}</span>
+                </span>
+                {n.sub && <span className="block truncate text-[10px] leading-snug" style={{ color: pal.mute }}>{L(n.sub)}</span>}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+      <p className="mt-2 text-[10px] leading-snug" style={{ color: pal.a1 }}>
+        <span style={{ color: pal.mute }}>{L("caminho crítico:")}</span> {L(arch.path)}
+      </p>
+    </div>
+  )
+}
