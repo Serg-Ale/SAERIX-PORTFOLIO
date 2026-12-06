@@ -7,6 +7,7 @@ import { useRouter, usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { PALETTES, type Palette } from "../palettes"
 import { holeColours, paintHole } from "./hole-render"
+import { holeLift, sceneRows } from "./wormhole"
 import type { CaseItem } from "./tunnel-section"
 import { baseOf } from "./studio"
 
@@ -72,15 +73,14 @@ function BlackHole({ depth, radius, stop }: { depth: React.RefObject<number>; ra
     style={{ width: GRID * PX, height: GRID * PX, transform: "translate(-50%, -50%)", imageRendering: "pixelated", opacity: stop ? 0 : 1 }} />
 }
 
-// The fall: a full-screen canvas on the scene's own grid (170 rows), where the hole travels from the button to where the
+// The fall: a full-screen canvas on the scene's own grid (sceneRows), where the hole travels from the button to where the
 // scene's black hole sits on its first frame and grows to its radius. The last frame is the scene's first.
-const SCENE_ROWS = 170
 function Dive({ from }: { from: { x: number; y: number; r: number } }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const cv = ref.current!
     const g = cv.getContext("2d")!
-    const H = SCENE_ROWS, W = Math.max(80, Math.round((H * innerWidth) / innerHeight))
+    const H = sceneRows(), W = Math.max(80, Math.round((H * innerWidth) / innerHeight))
     cv.width = W
     cv.height = H
     const img = g.createImageData(W, H)
@@ -88,7 +88,7 @@ function Dive({ from }: { from: { x: number; y: number; r: number } }) {
     const k = H / innerHeight // grid pixels per css px
     const wide = innerWidth > innerHeight * 1.1
     const x0 = from.x * k, y0 = from.y * k, r0 = from.r * k
-    const x1 = W / 2 + (wide ? 0.2 : 0) * H, y1 = H / 2, r1 = (wide ? 0.105 : 0.088) * H
+    const x1 = W / 2 + (wide ? 0.2 : 0) * H, y1 = H / 2 + holeLift() * H, r1 = (wide ? 0.105 : 0.088) * H
     const start = performance.now()
     let raf = 0
     const frame = (now: number) => {

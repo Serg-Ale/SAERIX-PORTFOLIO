@@ -18,6 +18,8 @@ const vnoise = (x: number, y: number) => {
   const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1)
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
 }
+// Math.hypot is several times slower than the square root it stands for, and these run per pixel per frame
+const len2 = (x: number, y: number) => Math.sqrt(x * x + y * y)
 // accretion-disk brightness at normalised radius dr (1 = hole radius), polar angle a — the scene's own formula
 const disk = (dr: number, a: number, t: number) => {
   if (dr < 1.5 || dr > 4.6) return 0
@@ -42,14 +44,14 @@ export function paintHole(img: ImageData, cx: number, cy: number, rh: number, t:
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const X = x + 0.5 - cx, Y = y + 0.5 - cy
-      const rr = Math.hypot(X, Y)
+      const rr = len2(X, Y)
       const q = rr / rh
       if (q > 4.8) continue
       const i = (y * W + x) * 4
       const th = BAYER[(y & 3) * 4 + (x & 3)]
       const yr = Y / tilt
       const a = Math.atan2(yr, X)
-      let b = disk(Math.hypot(X, yr) / rh, a, t) * gain
+      let b = disk(len2(X, yr) / rh, a, t) * gain
       let col = b > 0.72 ? C.fg : b > 0.42 ? C.a2 : C.a1
       const front = yr > 0 && b > 0
       if (q > 1.0 && q < 2.3) {

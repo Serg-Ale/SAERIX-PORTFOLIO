@@ -16,7 +16,7 @@
 import { useEffect, useRef } from "react"
 import { rgb, type Palette } from "../palettes"
 import { casesFor } from "./sections"
-import { ArchDiagram, ARCHS } from "./arch"
+import { ArchDiagram, ArchStack, ARCHS } from "./arch"
 import { HomeIndex } from "./home-index"
 import { SLUGS, langOf, useArrived, useBase, usePortal } from "./studio"
 import { EyeOutro } from "./eye-outro"
@@ -91,17 +91,23 @@ const PROOFS = proofsFor("pt") // shape and count only (doors); copy comes from 
 // within a station the doorway grows fast, then creeps while the proof is read, then rushes past
 const grow = (sp: number, h: number) => (sp < 0.3 ? (sp / 0.3) * h : sp < 0.75 ? h + ((sp - 0.3) / 0.45) * 0.06 : h + 0.06 + ((sp - 0.75) / 0.25) * (0.94 - h))
 const DOOR_W = 640, DOOR_H = 400 // the doorway's DOM box before scaling (same 1.6 ratio as the ASCII frame)
+// on a phone the doorway stands upright and holds the architecture as a readable stack (ArchStack), not the board
+const DOOR_WM = 300, DOOR_HM = 400
+const PORTRAIT = 0.75 // the phone doorway's width / height
 
 // The timeline above is written in its own units; the hero's scroll distance (vh) is mapped onto it here. The
 // stretches with nothing to read (the gaze before the thesis, the dive before the first portal) pass quickly; the
 // thesis and each case keep about a third of a screen each, enough to read; "this page" stays on screen after the
 // tunnel has gone. Three screens of scroll in all, down from four: a recruiter reaches the profile sooner.
 const HERO_VH = 400
+// The scene is meant to be felt, not skimmed: a little scroll must not run a whole beat. 600vh on desktop; on a phone,
+// where a flick covers much more of the page than a wheel notch, 1000vh. The height is set in CSS so the server and
+// the first paint agree; progress is a fraction of the section, so the timeline needs nothing else.
 const KNOTS: [number, number][] = [
   [0, 0], [30, 0.08], [62, 0.2], [118, 0.34], [150, 0.52], [158, 0.55], [190, 0.66], [193, 0.67], [225, 0.78], [228, 0.79], [260, 0.9], [280, 0.97], [300, 1],
 ]
 const timeline = (scroll: number) => {
-  const v = scroll * (HERO_VH - 100)
+  const v = scroll * (HERO_VH - 100) // the knots are in desktop units; a taller section only spreads them out
   for (let i = 1; i < KNOTS.length; i++) {
     const [v1, p1] = KNOTS[i]
     if (v <= v1) {
@@ -282,7 +288,8 @@ export function EyePage({ pal }: { pal: Palette }) {
       const field = 1 - smooth(ZOOM[0], ZOOM[0] + 0.07, p)
       const come = 0.94 + smooth(0.05, 0.35, p) * 0.06
       // portrait: the iris fills the width. The fall is exponential, so it feels like acceleration
-      const A = (narrow ? W * 0.74 : Math.min(W * 0.37, H * 0.78)) * come * Math.pow(90, dive)
+      // a phone gets the whole eye, corners included, and a rounder opening to use the tall screen (see `tall`)
+      const A = (narrow ? W * 0.45 : Math.min(W * 0.37, H * 0.78)) * come * Math.pow(90, dive)
       // the current person's shape, eased so a swap settles while the eye reopens
       const P = s.cur, T = SHAPES[s.shape]
       for (const k of Object.keys(T) as (keyof Shape)[]) P[k] += (T[k] - P[k]) * (reduce ? 1 : 0.3)
@@ -311,7 +318,8 @@ export function EyePage({ pal }: { pal: Palette }) {
         const target = M[k] + (EXPRS.neutral[k] - M[k]) * calm
         E[k] += (target - E[k]) * (reduce ? 1 : 0.14)
       }
-      const ri = A * (narrow ? 0.45 : 0.39) * P.iris
+      const ri = A * (narrow ? 0.5 : 0.39) * P.iris
+      const tall = narrow ? 1.6 : 1
       // the lids are drawn from the iris, with a human eye's proportions (see lidU/lidL below)
       const B = ri * 1.33
 
@@ -381,11 +389,11 @@ export function EyePage({ pal }: { pal: Palette }) {
       const SU = (u: number) => { const k = tOf(u); return k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, P.peak)), 0.85) }
       const SL = (u: number) => { const k = tOf(u); return k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, 1.36)), 1.3) }
       const base = (u: number) => cy + ri * 0.35 + ri * (P.tilt / 2 - P.tilt * tOf(u))
-      const lidL = (u: number) => base(u) + ri * (P.low + E.low) * SL(u) * (0.85 + 0.15 * open)
+      const lidL = (u: number) => base(u) + ri * (P.low + E.low) * tall * SL(u) * (0.85 + 0.15 * open)
       const lidU = (u: number) => {
         const k = tOf(u)
         const shut = base(u) + ri * Math.max(0.1, P.low + E.low) * 0.35 * SL(u)
-        let up = base(u) - ri * Math.max(0.15, P.up + E.up) * SU(u) + gy * 0.3 * SU(u)
+        let up = base(u) - ri * Math.max(0.15, P.up + E.up) * tall * SU(u) + gy * 0.3 * SU(u)
         // anger and sadness cut the upper lid with a straight diagonal (low at the inner corner for anger, at the
         // outer one for sadness); the lid only ever comes down to the line, never up
         const cutIn = cy - ri * (0.02 + 0.95 * (u + 0.6) / 1.3)
@@ -715,11 +723,12 @@ export function EyePage({ pal }: { pal: Palette }) {
     // the DOM doorway follows the ASCII frame (transform only): screen first, then the system slides in behind the scan
     const placeDoor = (i: number, sp: number, x: number, y: number, hw: number, hh: number) => {
       const d = doors.current[i]
+      const dw = W < 768 ? DOOR_WM : DOOR_W, dh = W < 768 ? DOOR_HM : DOOR_H
       if (!d.box) return
       const o = smooth(0.06, 0.18, sp) * (1 - smooth(0.97, 1.04, sp)) // stays until you have passed through it
       d.box.style.visibility = o < 0.01 ? "hidden" : "visible"
       d.box.style.opacity = String(o)
-      d.box.style.transform = `translate(${(x - hw).toFixed(1)}px,${(y - hh).toFixed(1)}px) scale(${((2 * hw) / DOOR_W).toFixed(4)},${((2 * hh) / DOOR_H).toFixed(4)})`
+      d.box.style.transform = `translate(${(x - hw).toFixed(1)}px,${(y - hh).toFixed(1)}px) scale(${((2 * hw) / dw).toFixed(4)},${((2 * hh) / dh).toFixed(4)})`
       const k = smooth(0.38, 0.6, sp)
       if (d.out) d.out.style.transform = `translateX(${((1 - k) * 100).toFixed(2)}%)`
       if (d.inn) d.inn.style.transform = `translateX(${(-(1 - k) * 100).toFixed(2)}%)`
@@ -737,7 +746,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       const beatPh = reduce ? 0 : (t % BEAT) / BEAT
       const wide = W >= 1024
       const shiftK = wide ? smooth(STATIONS[0][0] - 0.03, STATIONS[0][0] + 0.02, p) * (1 - smooth(OUT[0], OUT[1], p)) : 0 // make room for the caption, gradually
-      const cxT = W * (0.5 + 0.08 * shiftK) + (reduce ? 0 : Math.sin(t * 0.5) * W * 0.02), cyT = H * ((W < 768 ? 0.42 : 0.47) - 0.04 * (wide ? shiftK : smooth(STATIONS[0][0] - 0.03, STATIONS[0][0] + 0.02, p))) + (reduce ? 0 : Math.cos(t * 0.37) * H * 0.015)
+      const cxT = W * (0.5 + 0.08 * shiftK) + (reduce ? 0 : Math.sin(t * 0.5) * W * 0.02), cyT = H * ((W < 768 ? 0.42 : 0.47) - (W < 768 ? 0.08 : 0.04) * (wide ? shiftK : smooth(STATIONS[0][0] - 0.03, STATIONS[0][0] + 0.02, p))) + (reduce ? 0 : Math.cos(t * 0.37) * H * 0.015)
       const focal = Math.min(W, H) * 0.5
       grid.clear()
       for (let r = 0; r < rows; r++) {
@@ -756,7 +765,8 @@ export function EyePage({ pal }: { pal: Palette }) {
         const sp = (p - a) / (b - a)
         if (sp <= 0 || sp >= 1.05) return
         const R = focal * 0.05 * Math.pow(60, grow(Math.min(1, sp), W < 768 ? 0.58 : 0.5) + Math.max(0, sp - 1))
-        const hw = R * 1.6, hh = R
+        // a phone's doorway stands upright, as wide as the landscape one and taller
+        const hh = W < 768 ? R * 1.72 : R, hw = W < 768 ? hh * PORTRAIT : R * 1.6
         const lv = level(clamp(sp * 1.6) * k + 0.2)
         const c0 = Math.floor((cxT - hw) / cellW), c1 = Math.floor((cxT + hw) / cellW)
         const r0 = Math.floor((cyT - hh) / cellH), r1 = Math.floor((cyT + hh) / cellH)
@@ -819,13 +829,16 @@ export function EyePage({ pal }: { pal: Palette }) {
       setup()
       raf = requestAnimationFrame(draw)
     })
-    addEventListener("resize", setup)
+    // on a phone the address bar shows and hides as you scroll, firing resize with only the height changed: rebuilding
+    // the grid then made the scene flicker mid-scroll. Only a width change (rotation) rebuilds it there.
+    const onResize = () => { if (!coarse || document.documentElement.clientWidth !== W) setup() }
+    addEventListener("resize", onResize)
     addEventListener("pointermove", onMove)
     addEventListener("touchstart", onTouch, { passive: true })
     return () => {
       alive = false
       cancelAnimationFrame(raf)
-      removeEventListener("resize", setup)
+      removeEventListener("resize", onResize)
       removeEventListener("pointermove", onMove)
       removeEventListener("touchstart", onTouch)
     }
@@ -857,7 +870,7 @@ export function EyePage({ pal }: { pal: Palette }) {
     <main style={{ background: pal.bg, color: pal.fg }}>
       {/* the site's body is light; on this page any overscroll or gap must stay dark */}
       <style>{`html,body{background:${pal.bg} !important}`}</style>
-      <section ref={ref} id="hero" className="relative" style={{ height: `${HERO_VH}vh` }}>
+      <section ref={ref} id="hero" className="relative h-[1000vh] md:h-[600vh]">
         <div ref={stage} onClick={onStage} className="sticky top-0 h-[100svh] overflow-hidden">
           <canvas ref={canvas} className="absolute left-0 top-0" style={{ imageRendering: "pixelated" }} aria-hidden />
           {/* vignette, scanlines and the caption scrim: static layers, no per-frame cost */}
@@ -868,13 +881,14 @@ export function EyePage({ pal }: { pal: Palette }) {
           {/* the doorways: one per case, placed every frame by the tunnel */}
           {PROOFS.map((pr, i) => (
             <div key={pr.k} ref={(el) => { doors.current[i].box = el }} onClick={(e) => { e.stopPropagation(); enter(i) }}
-              className="absolute left-0 top-0 cursor-pointer overflow-hidden" style={{ width: DOOR_W, height: DOOR_H, transformOrigin: "0 0", opacity: 0, visibility: "hidden", background: pal.bg }}
+              className="absolute left-0 top-0 h-[400px] w-[300px] cursor-pointer overflow-hidden md:w-[640px]" style={{ transformOrigin: "0 0", opacity: 0, visibility: "hidden", background: pal.bg }}
               role="link" aria-label={`${lang === "en" ? "Enter the case" : "Entrar no caso"} ${pr.k}`} data-cursor={lang === "en" ? "see case" : "ver caso"}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pr.img} alt="" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
               <div ref={(el) => { doors.current[i].out = el }} className="absolute inset-0 overflow-hidden" style={{ transform: "translateX(100%)" }}>
                 <div ref={(el) => { doors.current[i].inn = el }} className="absolute inset-0" style={{ background: pal.bg, transform: "translateX(-100%)" }}>
-                  <ArchDiagram pal={pal} arch={ARCHS[i]} label={`${tx.ARCH} ${pr.k}`} className="absolute inset-x-2 bottom-1 top-9 h-[calc(100%-2.5rem)] w-[calc(100%-1rem)]" />
+                  <ArchDiagram pal={pal} arch={ARCHS[i]} label={`${tx.ARCH} ${pr.k}`} className="absolute inset-x-2 bottom-1 top-9 hidden h-[calc(100%-2.5rem)] w-[calc(100%-1rem)] md:block" />
+                  <ArchStack pal={pal} arch={ARCHS[i]} className="absolute inset-x-3 bottom-3 top-10 md:hidden" />
                 </div>
                 <i aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: pal.a1, boxShadow: `0 0 18px ${pal.a1}` }} />
               </div>
