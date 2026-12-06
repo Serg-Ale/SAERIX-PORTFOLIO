@@ -53,15 +53,17 @@ function BlackHole({ depth, radius, stop }: { depth: React.RefObject<number>; ra
     const img = g.createImageData(GRID, GRID)
     const C = holeColours(BRASA)
     const reduce = hasReduce()
-    let L = depth.current ?? 0, raf = 0
+    let L = depth.current ?? 0, raf = 0, drawn = 0
     const frame = (now: number) => {
+      if (!reduce) raf = requestAnimationFrame(frame)
+      if (now - drawn < 33) return // 30 fps is plenty for a small swirl, and leaves the frame to the page
+      drawn = now
       L += ((depth.current ?? 0) - L) * 0.06
       const ease = L * L * (3 - 2 * L)
       const rh = (13 + ease * 7) / PX // horizon radius in grid pixels
       radius.current = rh * PX
       paintHole(img, GRID / 2, GRID / 2, rh, now / 1000, C, 0.45 + ease * 0.55)
       g.putImageData(img, 0, 0)
-      if (!reduce) raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)

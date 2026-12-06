@@ -220,7 +220,7 @@ export function EyePage({ pal }: { pal: Palette }) {
   const ref = useStickyProgress<HTMLElement>((p, inView) => {
     st.current.p = timeline(p)
     st.current.inView = inView
-  })
+  }, 0.3) // close behind the scroll: the hero should move with the page, not trail it
 
   useEffect(() => {
     const cv = canvas.current!
@@ -235,6 +235,7 @@ export function EyePage({ pal }: { pal: Palette }) {
     let grid: AsciiCanvas | null = null
     let W = 0, H = 0, raf = 0, lastP = -1, chapter = -1, glitchUntil = 0, alive = true
     let shift = new Int8Array(0)
+    let colU = new Float32Array(0), colL = colU, colAU = colU, colAL = colU, colLin = colU, colCr = colU, colACr = colU
     const eye = { x: 0, y: 0, A: 1 } // iris centre and size, for the input handlers
 
     const setup = () => {
@@ -252,7 +253,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       const p = s.p
       if (reduce) {
         if (Math.abs(p - lastP) < 0.0008) return
-      } else if (!budget.due(tms)) return
+      } else if (Math.abs(p - lastP) < 0.0004 && !budget.due(tms)) return // idle at 30 fps, every frame while scrolling
       lastP = p
       const tSec = tms / 1000
       const t = reduce ? 0 : tSec
@@ -407,6 +408,20 @@ export function EyePage({ pal }: { pal: Palette }) {
       const showScreen = dive < 0.02 // the reflection belongs to the 'focus' beat; falling, the pupil is just dark
       grid.clear()
 
+      // the lids depend on the column only: work them out once per column, not once per cell
+      if (colU.length !== cols) { colU = new Float32Array(cols); colL = new Float32Array(cols); colAU = new Float32Array(cols); colAL = new Float32Array(cols); colLin = new Float32Array(cols); colCr = new Float32Array(cols); colACr = new Float32Array(cols) }
+      for (let c = 0; c < cols; c++) {
+        const u = ((c + 0.5) * cellW - cx) / A
+        if (Math.abs(u) >= 1) continue
+        colU[c] = lidU(u)
+        colL[c] = lidL(u)
+        colAU[c] = slopeOf(lidU, u)
+        colAL[c] = slopeOf(lidL, u)
+        colLin[c] = cellH * (0.35 + 1.05 * Math.pow(SU(u), 0.6))
+        colCr[c] = crease(u)
+        colACr[c] = slopeOf(crease, u)
+      }
+
       for (let r = 0; r < rows; r++) {
         const py = (r + 0.5) * cellH
         for (let c = 0; c < cols; c++) {
@@ -415,13 +430,13 @@ export function EyePage({ pal }: { pal: Palette }) {
           const au = Math.abs(u)
 
           if (au < 1) {
-            const yu = lidU(u), yl = lidL(u)
+            const yu = colU[c], yl = colL[c]
             // The silhouette carries the drawing, so both lids are continuous lines. Distances are measured across
             // the line, not straight down, so steep stretches near the corners do not break into steps.
             // upper lid: a liner, thick in the middle and tapering to a point at each corner
-            const angU = slopeOf(lidU, u)
+            const angU = colAU[c]
             const dU = (py - yu) * Math.cos(angU)
-            const liner = cellH * (0.35 + 1.05 * Math.pow(SU(u), 0.6))
+            const liner = colLin[c]
             if (dU > -liner - cellH * 0.5 && dU < cellH * 0.45 && au < 0.995) {
               // the margin, where the lid meets the eyeball, is a crisp bright line; above it the lid's thickness is
               // a softer dithered band
@@ -430,13 +445,13 @@ export function EyePage({ pal }: { pal: Palette }) {
               continue
             }
             // lower lid: a thin continuous line
-            const angL = slopeOf(lidL, u)
+            const angL = colAL[c]
             if (Math.abs((py - yl) * Math.cos(angL)) < cellH * 0.5 && au < 0.98) {
               grid.put(c, r, G_SH2, FG, 2)
               continue
             }
-            if (py < yu && au < 0.78 && Math.abs((py - crease(u)) * Math.cos(slopeOf(crease, u))) < cellH * 0.4 && P.creaseVis > 0.3) {
-              grid.put(c, r, dirGlyph(slopeOf(crease, u)), FG, 0)
+            if (py < yu && au < 0.78 && Math.abs((py - colCr[c]) * Math.cos(colACr[c])) < cellH * 0.4 && P.creaseVis > 0.3) {
+              grid.put(c, r, dirGlyph(colACr[c]), FG, 0)
               continue
             }
 
