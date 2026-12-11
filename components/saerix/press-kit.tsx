@@ -184,7 +184,7 @@ export function PressKit() {
             <li key={x.key}>
               <a href={x.page!} target="_blank" rel="noopener noreferrer">
                 <img src={x.art} alt="" />
-                <p>{titles(`${x.key}.title`)}<span>{titles(`${x.key}.artists`)}</span></p>
+                <p>{titles(`${x.key}.title`)}<span>{titles(`${x.key}.artists`)} · {t(`records.tags.${x.key}`)}</span></p>
                 <span className="pk-go">SoundCloud ↗</span>
               </a>
             </li>

@@ -5,13 +5,14 @@
 
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
-import { Fragment, useRef, useState, type ReactNode } from "react"
+import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { lxndrLinks } from "@/components/lxndr/lxndr-links"
 import { Ascii, type Tap } from "./ascii"
 import type { Deck } from "./deck"
+import { useReveal } from "./use-reveal"
 
-// ---------- the release: seen first, read only if you want to ----------
-export const FACTS = ["sound", "city", "background", "studying", "out", "looking"] as const
+// ---------- the release: five blocks to scan, the genres above already say the sound ----------
+const FACTS = ["looking", "city", "background", "studying", "out"] as const
 // each genre gets its own lettering, its own movement and its own sound when tapped
 const GENRES: { key: string; words: string[]; hit: number | number[] }[] = [
   { key: "dub", words: ["Deep", "Dubstep"], hit: 3 },
@@ -25,6 +26,7 @@ const play = (deck: Deck | null, hit: number | number[]) =>
 
 export function Release({ deck }: { deck: Deck | null }) {
   const t = useTranslations("saerix.release")
+  const [sheet, reveal] = useReveal<HTMLDivElement>(0.25)
   return (
     <section className="sx-release" id="release" aria-labelledby="sx-release-title">
       <ul className="sx-genres">
@@ -43,24 +45,20 @@ export function Release({ deck }: { deck: Deck | null }) {
           </Fragment>
         ))}
       </h2>
-      <details>
-        <summary>{t("more")}</summary>
-        <div className="sx-release-body">
-          <div>
-            <p className="sx-release-lead">{t("lead")}</p>
-            <p>{t("past")}</p>
-            <p>{t("now")}</p>
-          </div>
-          <dl>
-            {FACTS.map((k) => (
-              <div key={k}>
-                <dt>{t(`facts.${k}.k`)}</dt>
-                <dd>{t(`facts.${k}.v`)}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </details>
+      <div ref={sheet} className="sx-sheet" data-reveal={reveal}>
+        <p className="sx-lead">{t("lead")}</p>
+        <dl className="sx-facts">
+          {FACTS.map((k, n) => (
+            <div key={k} className={`sx-fact sx-fact-${k}`} style={{ "--n": n } as CSSProperties}>
+              <dt>{t(`facts.${k}.k`)}</dt>
+              <dd>
+                <strong>{t(`facts.${k}.v`)}</strong>
+                <span>{t(`facts.${k}.d`)}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   )
 }

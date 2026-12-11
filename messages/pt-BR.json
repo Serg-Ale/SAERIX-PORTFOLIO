@@ -50,6 +50,13 @@
       "piano": {
         "name": "Piano",
         "note": "Peças para piano, sem batida"
+      },
+      "loading": "Carregando a faixa…",
+      "idle": "Toque no disco para começar.",
+      "tags": {
+        "track1": "Techno driving, peak time · 140 BPM",
+        "track3": "Techno driving",
+        "track4": "Psytrance, hipnótico"
       }
     },
     "player": {
@@ -67,35 +74,33 @@
     },
     "release": {
       "lead": "SAERIX é Sérgio Alexandre, DJ e produtor de Londrina em começo de carreira.",
-      "past": "Antes da música eletrônica vieram a flauta, a orquestra da igreja, o piano e a partitura, de onde saíram peças inteiras para piano. Depois vieram as primeiras faixas, em parceria com Bunn1.",
-      "now": "Por enquanto os sets acontecem no quarto, entre treino de mixagem e produção. O próximo passo é a primeira noite.",
       "facts": {
-        "sound": {
-          "k": "Som",
-          "v": "Deep dubstep, bass house, dark club e techno"
+        "looking": {
+          "k": "Procura",
+          "v": "A primeira data",
+          "d": "Warm-up de 1 a 2 horas, bar ou festa"
         },
         "city": {
           "k": "Cidade",
-          "v": "Londrina, PR"
+          "v": "Londrina",
+          "d": "Paraná, Brasil"
         },
         "background": {
           "k": "Formação",
-          "v": "Flauta, orquestra, piano e partitura"
+          "v": "Flauta e piano",
+          "d": "Orquestra e partitura"
         },
         "studying": {
           "k": "Estudando",
-          "v": "CDJ, Rekordbox, Ableton e sound design"
+          "v": "CDJ e Rekordbox",
+          "d": "Ableton e sound design"
         },
         "out": {
           "k": "Já saiu",
-          "v": "Faixas com Bunn1 e peças para piano"
-        },
-        "looking": {
-          "k": "Procura",
-          "v": "A primeira data: warm-up, bar ou festa"
+          "v": "Faixas com Bunn1",
+          "d": "E peças para piano"
         }
       },
-      "more": "Ler o release",
       "shout": {
         "a": "Do",
         "b": "quarto",

@@ -39,11 +39,11 @@ body:has(.sx) { --pal-fg: #fff; --pal-bg: #0b0a0f; --pal-a1: var(--sx-soft, #b89
 .sx button { cursor: pointer; font: inherit; color: inherit; }
 
 /* ---------- the one button: quiet by default, acid when it is the main action ---------- */
-.sx .sx-btn, .sx .sx-release summary {
+.sx .sx-btn {
   display: inline-block; border: 2px solid var(--paper); border-radius: 0; background: var(--ink); color: var(--paper);
   padding: 0.7rem 1.2rem; font: 800 0.95rem/1.2 var(--body); text-decoration: none; cursor: pointer; transition: translate 0.15s;
 }
-.sx .sx-btn:hover, .sx .sx-release summary:hover { translate: 0 -2px; }
+.sx .sx-btn:hover { translate: 0 -2px; }
 .sx .sx-btn-main { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
 
 /* ---------- nav and player ---------- */
@@ -123,16 +123,26 @@ body:has(.sx) { --pal-fg: #fff; --pal-bg: #0b0a0f; --pal-a1: var(--sx-soft, #b89
 .sx .sx-shout-c:is(:hover, :focus-visible, :active) { background: var(--brand); color: var(--on-brand); animation: sx-swing 0.7s ease-in-out infinite; }
 .sx .sx-shout-d:is(:hover, :focus-visible, :active) { animation: sx-wobble 0.5s ease-in-out infinite; }
 
-.sx .sx-release summary { margin-top: clamp(4rem, 10svh, 6.5rem); list-style: none; }
-.sx-release summary::-webkit-details-marker { display: none; }
-/* opened, it is just a good page to read */
-.sx-release-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2.5rem, 6vw, 5rem); max-width: 68rem; margin: 3rem clamp(1rem, 5vw, 5rem) 0; padding: clamp(1.75rem, 5vw, 4rem); background: var(--paper); color: var(--ink); text-align: left; font-family: var(--serif); }
-@media (min-width: 80rem) { .sx-release-body { margin-inline: auto; } }
-.sx-release p { max-width: 34rem; margin-top: 1.2rem; font-size: 1.15rem; line-height: 1.65; }
-.sx-release .sx-release-lead { margin-top: 0; font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-style: italic; line-height: 1.3; }
-.sx-release dl { border-top: 1px solid rgba(11, 10, 15, 0.35); font-family: var(--body); font-size: 0.95rem; }
-.sx-release dl div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid rgba(11, 10, 15, 0.35); }
-.sx-release dt { font-weight: 700; }
+/* the release as a spec sheet: one line, then five blocks to scan; the first one is what is being asked for */
+.sx-sheet { display: grid; gap: clamp(2rem, 5vw, 3.5rem); max-width: 72rem; margin: clamp(4rem, 10svh, 6.5rem) clamp(1rem, 5vw, 5rem) 0; }
+@media (min-width: 80rem) { .sx-sheet { margin-inline: auto; } }
+.sx-release .sx-lead { max-width: 38rem; margin: 0 auto; font-family: var(--serif); font-style: italic; font-size: clamp(1.45rem, 3.2vw, 2.3rem); line-height: 1.3; text-wrap: balance; }
+.sx-facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(0.6rem, 1.5vw, 1rem); counter-reset: fact; text-align: left; }
+.sx-fact { min-width: 0; grid-column: span 2; display: grid; align-content: space-between; gap: 1.75rem; min-height: 11.5rem; padding: clamp(1rem, 2vw, 1.5rem); background: var(--paper); color: var(--ink); counter-increment: fact; transition: translate 0.2s, rotate 0.2s, background 0.2s, color 0.2s; }
+.sx-fact-looking, .sx-fact-city { grid-column: span 3; }
+.sx-fact-looking { background: var(--brand); color: var(--on-brand); }
+.sx-fact dt { font: 800 0.8rem/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; }
+.sx-fact dt::before { content: counter(fact, decimal-leading-zero) "  "; opacity: 0.55; }
+.sx-fact strong { display: block; font-family: var(--title); font-weight: 400; font-size: clamp(1.6rem, 3.3vw, 2.7rem); line-height: 1.05; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.sx-fact-looking strong, .sx-fact-city strong { font-size: clamp(2.1rem, 5.4vw, 4.4rem); }
+.sx-fact span { display: block; margin-top: 0.6rem; font: 500 1rem/1.35 var(--body); }
+.sx-fact:hover { translate: 0 -5px; rotate: -0.7deg; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--brand); }
+.sx-fact-looking:hover { background: var(--paper); color: var(--ink); box-shadow: none; }
+/* they arrive one after the other when the sheet comes into view */
+.sx-sheet[data-reveal="armed"] :is(.sx-lead, .sx-fact) { opacity: 0; }
+.sx-sheet[data-reveal="seen"] .sx-lead { animation: sx-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.sx-sheet[data-reveal="seen"] .sx-fact { animation: sx-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(0.25s + var(--n) * 0.09s); }
+@keyframes sx-rise { from { opacity: 0; translate: 0 2.25rem; rotate: 1.4deg; } }
 
 /* ---------- story: four rooms, side by side ---------- */
 .sx-story { --p: 0; height: 340svh; }
@@ -224,6 +234,31 @@ body:has(.sx) { --pal-fg: #fff; --pal-bg: #0b0a0f; --pal-a1: var(--sx-soft, #b89
 
 .sx-crate { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
 .sx-platter { position: relative; width: min(100%, 30rem); aspect-ratio: 1; margin: 0 auto; }
+/* the plate the disc lands on, and the spindle that waits for it */
+.sx-plate { position: absolute; inset: 3%; border-radius: 50%; background: radial-gradient(circle, var(--ink) 0 3%, #2a2433 3.5% 4.5%, #141119 5% 100%); box-shadow: 0 0 0 2px rgba(241, 232, 214, 0.22), inset 0 0 0 5px rgba(241, 232, 214, 0.06); }
+.sx-sleeve { position: absolute; inset: 0; z-index: 1; }
+.sx-records[data-reveal="armed"] .sx-sleeve { opacity: 0; }
+/* it comes down from above, a little tilted and large, and lands with a small settle */
+.sx-records[data-reveal="seen"] .sx-sleeve { animation: sx-drop 1.3s cubic-bezier(0.22, 0.9, 0.3, 1) backwards; }
+@keyframes sx-drop {
+  0% { opacity: 0; transform: translate3d(0, -62%, 0) scale(1.4) rotate(-16deg); filter: drop-shadow(0 70px 40px rgba(0, 0, 0, 0.55)); }
+  35% { opacity: 1; }
+  62% { transform: translate3d(0, 0, 0) scale(1.03) rotate(3deg); filter: drop-shadow(0 28px 28px rgba(0, 0, 0, 0.5)); }
+  80% { transform: scale(0.985) rotate(-1deg); }
+  100% { transform: none; filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+}
+/* while it loads, a ring runs around the platter instead of the disc pretending to play */
+.sx-platter::before { content: ""; position: absolute; inset: 1%; z-index: 2; border-radius: 50%; background: conic-gradient(transparent 0 58%, var(--brand)); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); opacity: 0; transition: opacity 0.25s; animation: sx-ring 0.9s linear infinite; pointer-events: none; }
+.sx-records[data-stage="cueing"] .sx-platter::before { opacity: 1; }
+@keyframes sx-ring { to { rotate: 360deg; } }
+/* the tonearm lifts while nothing sounds and lands on the groove when the music starts, creeping inward with the track */
+.sx-arm { position: absolute; z-index: 3; top: 3%; right: 2%; width: 7%; height: 66%; transform-origin: 50% 9%; rotate: -9deg; transition: rotate 1.2s cubic-bezier(0.3, 1.35, 0.4, 1); filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5)); pointer-events: none; }
+.sx-arm::before { content: ""; position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--paper), #5a5466 72%); box-shadow: 0 0 0 2px var(--ink); }
+.sx-arm i { position: absolute; left: 42%; top: 9%; width: 16%; height: 78%; border-radius: 99px; background: linear-gradient(90deg, #8f8899, var(--paper) 45%, #6d6678); }
+.sx-arm::after { content: ""; position: absolute; left: 22%; bottom: 3%; width: 56%; height: 14%; border-radius: 3px; background: var(--brand); box-shadow: 0 0 0 2px var(--ink); }
+.sx-records[data-stage="cueing"] .sx-arm { rotate: -3deg; }
+.sx-records[data-stage="live"] .sx-arm { rotate: calc(10deg + var(--creep, 0) * 7deg); }
+.sx-records[data-settling] .sx-arm { rotate: -9deg; }
 .sx .sx-disc { position: absolute; inset: 7%; border-radius: 50%; border: 0; padding: 11%; cursor: grab; touch-action: pan-y; background: repeating-radial-gradient(circle, #0b090f 0 3px, #221d2c 3px 5px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(255, 255, 255, 0.25); }
 .sx .sx-disc:active { cursor: grabbing; }
 .sx-disc img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; pointer-events: none; }
@@ -306,8 +341,11 @@ body:has(.sx) { --pal-fg: #fff; --pal-bg: #0b0a0f; --pal-a1: var(--sx-soft, #b89
   .sx .sx-cover-line { padding: 0; }
   .sx-actions { justify-content: center; margin-top: 1.5rem; padding: 0; }
   .sx-cover-kit { margin-top: 1.1rem; padding: 0; }
-  .sx-release-body { grid-template-columns: 1fr; }
-  .sx-release dl div { grid-template-columns: 7.5rem 1fr; }
+  .sx-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sx-fact, .sx-fact-looking, .sx-fact-city { grid-column: span 1; min-height: 9.5rem; }
+  .sx-fact strong { font-size: 1.3rem; }
+  .sx-fact-looking strong, .sx-fact-city strong { font-size: 2.1rem; }
+  .sx-fact-looking, .sx-fact-city, .sx-fact-out { grid-column: span 2; }
   .sx-p-open .sx-ascii { --stage-top: 0.43; --stage-h: 0.42; }
   .sx-p-piano .sx-ascii { --stage-top: 0.2; --stage-h: 0.55; }
   .sx-p-prod .sx-ascii { --stage-top: 0.42; --stage-h: 0.3; }

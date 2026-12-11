@@ -50,6 +50,13 @@
       "piano": {
         "name": "Piano",
         "note": "Pieces for piano, no beat"
+      },
+      "loading": "Loading the track…",
+      "idle": "Tap the record to start.",
+      "tags": {
+        "track1": "Driving techno, peak time · 140 BPM",
+        "track3": "Driving techno",
+        "track4": "Psytrance, hypnotic"
       }
     },
     "player": {
@@ -67,35 +74,33 @@
     },
     "release": {
       "lead": "SAERIX is Sérgio Alexandre, a DJ and producer from Londrina, Brazil, just starting out.",
-      "past": "Before electronic music came the flute, the church orchestra, the piano and written composition, which led to full piano pieces. Then came the first tracks, made with Bunn1.",
-      "now": "For now the sets happen in the bedroom, between mixing practice and production. Next step: the first night out.",
       "facts": {
-        "sound": {
-          "k": "Sound",
-          "v": "Deep dubstep, bass house, dark club and techno"
+        "looking": {
+          "k": "Looking for",
+          "v": "A first date",
+          "d": "Warm-up of 1 to 2 hours, bar or party"
         },
         "city": {
           "k": "City",
-          "v": "Londrina, Brazil"
+          "v": "Londrina",
+          "d": "Paraná, Brazil"
         },
         "background": {
           "k": "Background",
-          "v": "Flute, orchestra, piano and composition"
+          "v": "Flute and piano",
+          "d": "Orchestra and composition"
         },
         "studying": {
           "k": "Studying",
-          "v": "CDJ, Rekordbox, Ableton and sound design"
+          "v": "CDJ and Rekordbox",
+          "d": "Ableton and sound design"
         },
         "out": {
           "k": "Out now",
-          "v": "Tracks with Bunn1 and piano pieces"
-        },
-        "looking": {
-          "k": "Looking for",
-          "v": "A first date: warm-up, bar or party"
+          "v": "Tracks with Bunn1",
+          "d": "And piano pieces"
         }
       },
-      "more": "Read the press release",
       "shout": {
         "a": "From the",
         "b": "bedroom",
