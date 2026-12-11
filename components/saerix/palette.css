@@ -1,0 +1,13 @@
+/* violet is the default, written where each page declares --brand; these are the others */
+:root[data-sx-pal="acido"] { --sx-brand: #c6ff3d; --sx-on-brand: #0b0a0f; --sx-soft: #c6ff3d; }
+:root[data-sx-pal="vermelho"] { --sx-brand: #e0312b; --sx-soft: #ff8f87; }
+:root[data-sx-pal="azul"] { --sx-brand: #2457ff; --sx-soft: #93abff; }
+
+.sx-palettes { display: flex; gap: 0.5rem; padding-right: 0.4rem; pointer-events: auto; }
+.sx-palettes .sx-dot { width: 1.1rem; height: 1.1rem; padding: 0; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 50%; cursor: pointer; }
+.sx-palettes .sx-dot[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px #0b0a0f, 0 0 0 3px #fff; }
+
+@media (max-width: 700px) {
+  .sx-palettes { gap: 0.45rem; padding-right: 0.15rem; }
+  .sx-palettes .sx-dot { width: 1rem; height: 1rem; }
+}

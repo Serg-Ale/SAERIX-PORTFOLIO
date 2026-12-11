@@ -663,6 +663,8 @@
 }
 
 /* The site's cursor (components/shared/magnetic-cursor.tsx) hides the system one only while it runs */
+/* it is painted with the palette, so it needs colours even on pages that never choose one */
+:root { --pal-fg: #f1e8d6; --pal-bg: #0b0a0f; --pal-a1: #8250ff; }
 html.cursor-on, html.cursor-on * { cursor: none !important; }
 html.cursor-on :is(input, textarea, select, [contenteditable="true"]) { cursor: text !important; }
 /* without it (touch, reduced motion, before it loads) the system cursor says what is clickable */
