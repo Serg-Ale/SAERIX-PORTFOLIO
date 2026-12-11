@@ -28,9 +28,43 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Sérgio Alexandre",
+  jobTitle: "Full-Stack Software Engineer",
+  url: BASE_URL,
+  sameAs: [
+    "https://github.com/Serg-Ale",
+    "https://x.com/OAlexandreSerg",
+    "https://linkedin.com/in/serg-alexandre",
+  ],
+  worksFor: [
+    { "@type": "Organization", name: "Aeon Tech" },
+    { "@type": "Organization", name: "Kaizen" },
+  ],
+  alumniOf: { "@type": "EducationalOrganization", name: "UTFPR" },
+  knowsAbout: [
+    "TypeScript",
+    "React",
+    "Next.js",
+    "NestJS",
+    "Node.js",
+    "PostgreSQL",
+    "Tailwind CSS",
+    "FastAPI",
+    "tRPC",
+    "n8n",
+    "AI Agent Orchestration",
+  ],
+  nationality: { "@type": "Country", name: "Brazil" },
+  speakingLanguages: ["en", "pt-BR"],
+}
+
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json">{JSON.stringify(personSchema)}</script>
       <a href="#index" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:px-4 focus:py-2 focus:font-bold focus:text-black">
         Pular para o conteúdo
       </a>

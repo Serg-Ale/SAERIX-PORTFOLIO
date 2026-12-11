@@ -1,4 +1,215 @@
 {
+  "saerix": {
+    "gate": {
+      "enter": "Enter with sound"
+    },
+    "nav": {
+      "back": "Sérgio Alexandre",
+      "book": "Book",
+      "story": "Story",
+      "tracks": "Tracks",
+      "contact": "Contact"
+    },
+    "story": {
+      "title": "Before the floor, there was music.",
+      "scroll": "scroll to hear the story",
+      "base": {
+        "t": "The roots",
+        "d": "Flute, a church orchestra, piano. Then I started writing, and whole pieces came out. Try the keys."
+      },
+      "production": {
+        "t": "With Bunn1",
+        "d": "Producing for real: several tracks together, after a set that is as much our own as it can be. Change the beat.",
+        "link": "Hear the tracks"
+      },
+      "cdj": {
+        "t": "Bedroom",
+        "d": "Studying CDJs, Rekordbox and sound design, practising the transition until it clicks. This is where I am now."
+      },
+      "touch": "CLICK TO HACK IT",
+      "party": "CLICK: CLUB MODE",
+      "back": "BACK TO THE BEDROOM"
+    },
+    "drop": {
+      "hold": "Hold",
+      "fire": "Drop"
+    },
+    "records": {
+      "title": "Records",
+      "pick": "Start with {title}",
+      "play": "Play",
+      "pause": "Pause",
+      "moment": "Jump to the moment at {time}",
+      "scrub": "Position in the track",
+      "spin": "Tap the record to pause. Spin it to move through.",
+      "sides": "Choose a side",
+      "club": {
+        "name": "Club",
+        "note": "Electronic, made with Bunn1"
+      },
+      "piano": {
+        "name": "Piano",
+        "note": "Pieces for piano, no beat"
+      }
+    },
+    "player": {
+      "play": "Play",
+      "pause": "Pause"
+    },
+    "booking": {
+      "title": "The first night",
+      "for": {
+        "whatsapp": "Invite me to play",
+        "email": "Proposals and collabs",
+        "instagram": "Follow along",
+        "soundcloud": "Hear what's out"
+      }
+    },
+    "release": {
+      "lead": "SAERIX is Sérgio Alexandre, a DJ and producer from Londrina, Brazil, just starting out.",
+      "past": "Before electronic music came the flute, the church orchestra, the piano and written composition, which led to full piano pieces. Then came the first tracks, made with Bunn1.",
+      "now": "For now the sets happen in the bedroom, between mixing practice and production. Next step: the first night out.",
+      "facts": {
+        "sound": {
+          "k": "Sound",
+          "v": "Deep dubstep, bass house and dark club"
+        },
+        "city": {
+          "k": "City",
+          "v": "Londrina, Brazil"
+        },
+        "background": {
+          "k": "Background",
+          "v": "Flute, orchestra, piano and composition"
+        },
+        "studying": {
+          "k": "Studying",
+          "v": "CDJ, Rekordbox, Ableton and sound design"
+        },
+        "out": {
+          "k": "Out now",
+          "v": "Tracks with Bunn1 and piano pieces"
+        },
+        "looking": {
+          "k": "Looking for",
+          "v": "A first date: warm-up, bar or party"
+        }
+      },
+      "more": "Read the press release",
+      "shout": {
+        "a": "From the",
+        "b": "bedroom",
+        "c": "to the",
+        "d": "first night"
+      }
+    },
+    "press": {
+      "title": "Press kit",
+      "sub": "Bio, the sound map, tracks and contact, in the colour you pick. Ready to save as PDF.",
+      "open": "Open the press kit",
+      "role": "DJ and producer · Londrina, Brazil",
+      "print": "Save as PDF",
+      "bio": "Short bio",
+      "short": "SAERIX is Sérgio Alexandre, a DJ and producer from Londrina, Brazil, just starting out. With professional experience as a musician in live events and performances, SAERIX brings that base to deep dubstep, bass house, dark club and techno. Plays warm-up and 1 to 2-hour sets, at night and into the early hours.",
+      "copy": "Copy bio",
+      "copied": "Bio copied",
+      "facts": "Facts",
+      "about": "About",
+      "listen": "Listen",
+      "contact": "Booking",
+      "download": "Download photo",
+      "call": "Book me to play",
+      "set": {
+        "title": "Live set",
+        "soon": "Being recorded. The link goes here.",
+        "ready": "Listen to the set"
+      },
+      "lists": {
+        "title": "What I play",
+        "soon": "Public playlists. The links go here.",
+        "open": "Listen",
+        "kind": "Spotify playlist",
+        "karma": "Bass in the dark: deep dubstep and bass house",
+        "dub": "Deep dubstep at 140 BPM"
+      },
+      "production": {
+        "title": "Production",
+        "note": "Techno, with Bunn1. It is my studio work and the techno side of my sets."
+      },
+      "cv": {
+        "pro": {
+          "k": "Before DJing",
+          "v": "Professional musician",
+          "d": "Live events and performances"
+        },
+        "hour": {
+          "big": "1–2H",
+          "v": "Warm-up",
+          "d": "Opens at ~125 BPM, hands off at 140"
+        },
+        "where": {
+          "k": "Night and late night",
+          "party": "Parties",
+          "bar": "Bars",
+          "small": "Small events"
+        },
+        "gear": {
+          "k": "Trained on"
+        },
+        "course": {
+          "k": "DJ course",
+          "sub": "Basic and intermediate",
+          "bpm": "BPM mixing",
+          "eq": "EQ",
+          "loop": "Loops",
+          "fx": "Beat FX",
+          "decks": "3 decks"
+        }
+      },
+      "also": "Professional musician. Warm-up, 1 to 2-hour sets."
+    },
+    "poster": {
+      "line": "DJ and producer from Londrina, Brazil",
+      "presskit": "Press kit"
+    },
+    "palette": {
+      "label": "Colour palette",
+      "violeta": "Violet",
+      "acido": "Acid green",
+      "vermelho": "Red",
+      "azul": "Blue"
+    },
+    "sound": {
+      "kicker": "The sound",
+      "title": "One bass, five roads.",
+      "garage": {
+        "n": "UK garage",
+        "bpm": "~130",
+        "refs": "Flava D"
+      },
+      "dub": {
+        "n": "Deep dubstep",
+        "bpm": "140",
+        "refs": "borne · Phrva · Odd Language · Arky Waters"
+      },
+      "house": {
+        "n": "Bass house",
+        "bpm": "120–130",
+        "refs": "saka · Strobez · Godlands · Viperactive"
+      },
+      "dark": {
+        "n": "Dark club",
+        "bpm": "bridge to techno",
+        "refs": "Acyan · Bowser"
+      },
+      "refsLabel": "In my playlist",
+      "techno": {
+        "n": "Techno",
+        "bpm": "125–140",
+        "refs": "Reinier Zonneveld · Lilly Palmer · FOVOS"
+      }
+    }
+  },
   "portal": {
     "title": "SÉRGIO ALEXANDRE",
     "choose": "CHOOSE YOUR PATH",
@@ -23,9 +234,9 @@
     },
     "hero": {
       "name": "SAERIX",
-      "role": "DJ / Open Format / Assinatura Eletrônica",
+      "role": "DJ / Deep Dubstep / Bass House / Dark Club",
       "genres": "LONDRINA / PR / DJ SETS / NOITE / BAR / FESTA / WARM-UP / AFTER",
-      "tagline": "Identidade de pista com leitura de ambiente, repertório aberto e assinatura eletrônica.",
+      "tagline": "DJ and producer from Londrina, just starting out.",
       "signal": "transmission started / Londrina / PR",
       "listenCta": "Ouvir no SoundCloud",
       "followCta": "Seguir no Instagram",
@@ -56,7 +267,7 @@
     },
     "releases": {
       "title": "PRIMEIROS REGISTROS",
-      "sectionIntro": "Tracks, colaborações e experimentos que marcam a pesquisa sonora do SAERIX — da composição em partitura à produção eletrônica, da colaboração à identidade solo em construção.",
+      "sectionIntro": "First records, from before the sound I play today: collaborations with Bunn1 and piano pieces written as sheet music.",
       "listenOn": "Ouvir no SoundCloud",
       "embedSlot": "Espaço para embed SoundCloud",
       "bpm": "BPM",
@@ -165,7 +376,7 @@
     },
     "booking": {
       "title": "CHAMAR.",
-      "sub": "Disponível para festas universitárias, bares, warm-ups, afters e noites com proposta open format/eletrônica.",
+      "sub": "It hasn't happened yet. Got a warm-up, a bar or a party? Get in touch.",
       "alt": "Sets versáteis, com leitura de pista, groove e assinatura eletrônica.",
       "whatsapp": "Chamar no WhatsApp",
       "instagram": "Instagram",

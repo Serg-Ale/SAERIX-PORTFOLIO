@@ -114,7 +114,7 @@ export function MagneticCursor() {
     <>
       <div ref={ring} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[9999]"
         style={{ width: 34, height: 34, visibility: "hidden", willChange: "transform", transition: "opacity .2s" }}>
-        <div className="absolute inset-0 rounded-full" style={{ border: "1.5px solid var(--pal-fg)", opacity: 0.55 }} />
+        <div className="absolute inset-0 rounded-full" style={{ border: "1.5px solid var(--pal-fg)", boxShadow: "0 0 0 1px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.55)", opacity: 0.8 }} />
         {/* over a target: an accent rim and a faint wash, light enough to read what is underneath */}
         <div ref={fill} className="absolute inset-0 rounded-full" style={{ border: "2px solid var(--pal-a1)", background: "color-mix(in srgb, var(--pal-a1) 18%, transparent)", opacity: 0, transition: "opacity .2s" }} />
       </div>
@@ -123,7 +123,7 @@ export function MagneticCursor() {
         <span ref={text} />
       </div>
       <div ref={dot} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[9999] h-1.5 w-1.5 rounded-full"
-        style={{ background: "var(--pal-fg)", visibility: "hidden", transition: "opacity .15s" }} />
+        style={{ background: "var(--pal-fg)", boxShadow: "0 0 0 1.5px rgba(0,0,0,.65)", visibility: "hidden", transition: "opacity .15s" }} />
     </>
   )
 }
