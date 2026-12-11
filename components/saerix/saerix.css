@@ -98,8 +98,12 @@ body:has(.sx) { --pal-fg: #fff; --pal-bg: #0b0a0f; --pal-a1: var(--sx-soft, #b89
 .sx-genre-dark span::before, .sx-genre-dark span::after { content: attr(data-text); position: absolute; inset: 0; mix-blend-mode: screen; clip-path: inset(0 0 100% 0); }
 .sx-genre-dark span::before { color: var(--brand); }
 .sx-genre-dark span::after { color: var(--cyan); }
+/* techno: an outline that fills with the kick, like a strobe on a straight beat */
+.sx .sx-genre-techno { padding-left: 0.14em; font-family: var(--title); font-size: clamp(3.6rem, 12.5vw, 11rem); letter-spacing: 0.1em; }
+.sx-genre-techno span { color: color-mix(in srgb, var(--brand) calc(var(--kick) * 100%), transparent); -webkit-text-stroke: 0.045em var(--paper); }
 .sx-genre-dub:is(:hover, :focus-visible, :active) span { animation: sx-wobble 0.5s ease-in-out infinite; }
 .sx-genre-bass:is(:hover, :focus-visible, :active) span { animation: sx-bounce 0.43s infinite; }
+.sx-genre-techno:is(:hover, :focus-visible, :active) span { animation: sx-strobe 0.46s steps(1) infinite; }
 .sx-genre-dark:is(:hover, :focus-visible, :active) span::before { animation: sx-slice 0.45s steps(1) infinite; }
 .sx-genre-dark:is(:hover, :focus-visible, :active) span::after { animation: sx-slice 0.35s steps(1) infinite reverse; }
 
@@ -280,6 +284,7 @@ body:has(.sx) { --pal-fg: #fff; --pal-bg: #0b0a0f; --pal-a1: var(--sx-soft, #b89
 @keyframes sx-tremble { 0% { translate: 0 0; } 33% { translate: 6px -3px; } 66% { translate: -5px 3px; } }
 @keyframes sx-slide { to { translate: -50% 0; } }
 @keyframes sx-wobble { 0%, 100% { scale: 1 1; } 30% { scale: 1.06 0.9; } 60% { scale: 0.95 1.09; } }
+@keyframes sx-strobe { 0% { color: var(--brand); } 50% { color: transparent; } }
 @keyframes sx-bounce { 0%, 100% { scale: 1; } 12% { scale: 1.08 0.9; } 40% { scale: 0.98 1.02; } }
 @keyframes sx-shake { 0% { translate: 0 0; } 33% { translate: calc(var(--q) * 18px) calc(var(--q) * -10px); } 66% { translate: calc(var(--q) * -15px) calc(var(--q) * 12px); } }
 @keyframes sx-slice {

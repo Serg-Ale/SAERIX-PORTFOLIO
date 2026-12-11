@@ -13,11 +13,15 @@ import type { Deck } from "./deck"
 // ---------- the release: seen first, read only if you want to ----------
 export const FACTS = ["sound", "city", "background", "studying", "out", "looking"] as const
 // each genre gets its own lettering, its own movement and its own sound when tapped
-const GENRES = [
+const GENRES: { key: string; words: string[]; hit: number | number[] }[] = [
   { key: "dub", words: ["Deep", "Dubstep"], hit: 3 },
   { key: "bass", words: ["Bass", "House"], hit: 0 },
   { key: "dark", words: ["Dark", "Club"], hit: 1 },
+  // techno answers with four on the floor: a kick every 460 ms (130 BPM) and a hat on the off-beat
+  { key: "techno", words: ["Techno"], hit: [0, 2, 0, 2, 0, 2, 0] },
 ]
+const play = (deck: Deck | null, hit: number | number[]) =>
+  Array.isArray(hit) ? hit.forEach((row, i) => setTimeout(() => deck?.hit(row), i * 230)) : deck?.hit(hit)
 
 export function Release({ deck }: { deck: Deck | null }) {
   const t = useTranslations("saerix.release")
@@ -26,7 +30,7 @@ export function Release({ deck }: { deck: Deck | null }) {
       <ul className="sx-genres">
         {GENRES.map((genre) => (
           <li key={genre.key}>
-            <button type="button" className={`sx-genre sx-genre-${genre.key}`} onClick={() => deck?.hit(genre.hit)}>
+            <button type="button" className={`sx-genre sx-genre-${genre.key}`} onClick={() => play(deck, genre.hit)}>
               {genre.words.map((word) => <span key={word} data-text={word}>{word}</span>)}
             </button>
           </li>
