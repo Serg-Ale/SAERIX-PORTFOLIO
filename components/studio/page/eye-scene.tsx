@@ -288,7 +288,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       const field = 1 - smooth(ZOOM[0], ZOOM[0] + 0.07, p)
       const come = 0.94 + smooth(0.05, 0.35, p) * 0.06
       // portrait: the iris fills the width. The fall is exponential, so it feels like acceleration
-      // a phone gets the whole eye, corners included, and a rounder opening to use the tall screen (see `tall`)
+      // a phone gets the whole eye, corners included, with only a slightly rounder opening (see `tall`): a wide almond still reads as an eye
       const A = (narrow ? W * 0.45 : Math.min(W * 0.37, H * 0.78)) * come * Math.pow(90, dive)
       // the current person's shape, eased so a swap settles while the eye reopens
       const P = s.cur, T = SHAPES[s.shape]
@@ -319,7 +319,7 @@ export function EyePage({ pal }: { pal: Palette }) {
         E[k] += (target - E[k]) * (reduce ? 1 : 0.14)
       }
       const ri = A * (narrow ? 0.5 : 0.39) * P.iris
-      const tall = narrow ? 1.6 : 1
+      const tall = narrow ? 1.1 : 1
       // the lids are drawn from the iris, with a human eye's proportions (see lidU/lidL below)
       const B = ri * 1.33
 
