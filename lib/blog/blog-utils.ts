@@ -23,5 +23,6 @@ export function formatDate(dateString: string, locale: "en" | "pt-BR"): string {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   }).format(date)
 }

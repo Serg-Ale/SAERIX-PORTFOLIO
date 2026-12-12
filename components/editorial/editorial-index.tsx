@@ -17,7 +17,7 @@ interface EditorialIndexProps {
 }
 
 function formatDate(date: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric" }).format(new Date(date))
+  return new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date))
 }
 
 export function EditorialIndex({ series, entries, counts, graph }: EditorialIndexProps) {

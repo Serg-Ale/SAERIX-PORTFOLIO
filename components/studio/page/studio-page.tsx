@@ -55,12 +55,10 @@ export function StudioPage({ pal }: { pal: Palette }) {
         </Reveal>
         <ol className="mt-14 grid gap-10 md:grid-cols-3">
           {(en ? METHOD_EN : METHOD).map((m, i) => (
-            <Reveal key={m.k} delay={i * 100}>
-              <li style={{ borderTop: `1px solid ${pal.fg}`, paddingTop: "1rem" }}>
-                <span className={label} style={{ color: pal.a1 }}>{m.k}</span>
-                <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] leading-none" style={display}>{m.t.toUpperCase()}</p>
-                <p className="mt-3 text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>{m.d}</p>
-              </li>
+            <Reveal as="li" key={m.k} delay={i * 100} style={{ borderTop: `1px solid ${pal.fg}`, paddingTop: "1rem" }}>
+              <span className={label} style={{ color: pal.a1 }}>{m.k}</span>
+              <p className="mt-3 text-[clamp(1.8rem,3vw,2.6rem)] leading-none" style={display}>{m.t.toUpperCase()}</p>
+              <p className="mt-3 text-[16px] leading-relaxed" style={{ ...sans, color: pal.mute }}>{m.d}</p>
             </Reveal>
           ))}
         </ol>

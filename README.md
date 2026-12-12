@@ -50,6 +50,10 @@ Before opening a PR: `pnpm typecheck && pnpm lint && pnpm build`.
 
 pnpm is told not to run dependency install scripts (`allowBuilds` in `pnpm-workspace.yaml`): the build does not need them and images are served unoptimized.
 
+## QA
+
+`pnpm build && pnpm qa` runs every page at 14 sizes (phones to 4K) in Chromium, Firefox and WebKit, and writes `qa-report/report.html` (a contact sheet, plus problems by type). It checks horizontal overflow, broken images, clipped text, touch-target and font sizes, console and network errors, and axe (serious and critical only), then measures scroll fps, LCP and CLS with a normal and a 4× slower CPU. WebKit runs in the official Playwright Docker image, so it needs Docker. Useful flags: `--browsers chromium`, `--only iphone-390,fhd`, `--routes /pt-BR,/pt-BR/estudio`, `--no-perf`, `--still` (motion off), `--base <url>`. It exits 1 when there is a high-severity finding.
+
 ## Accessibility and motion
 
 - **Skip link** on every studio page, first in the tab order. On the home it jumps past the scroll-driven hero to the work.

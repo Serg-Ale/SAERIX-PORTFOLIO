@@ -367,7 +367,7 @@ export function Blueprint({ pal, i, title }: { pal: Palette; i: number; title: s
         ))}
       </div>
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
-        <div className="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+        <div role="region" tabIndex={0} aria-label={en ? "Diagram (scrolls sideways)" : "Diagrama (rola para o lado)"} className="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
           <ArchDiagram pal={pal} arch={plan.arch} label={en ? `Engineering blueprint of ${title}` : `Planta de engenharia do ${title}`} className="w-full min-w-[820px]"
             focus={focus} markers={decisions} active={act} onMarker={(n) => setAct(n)} />
         </div>

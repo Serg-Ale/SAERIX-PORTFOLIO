@@ -121,7 +121,7 @@ const focusTarget = (id: string) => {
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1")
   el.focus({ preventScroll: true })
 }
-const tab = "flex min-h-14 flex-col items-center justify-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em]"
+const tab = "flex min-h-14 flex-col items-center justify-center gap-1 font-mono text-[11px] uppercase tracking-[0.08em]"
 const ICONS = {
   work: "M4 5h16v14H4zM4 10h16M9 5v14",
   studio: "M4 5h16v14H4zM8 10l3 2-3 2M13 15h4",

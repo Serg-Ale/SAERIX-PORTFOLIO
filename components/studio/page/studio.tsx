@@ -246,7 +246,7 @@ export function StudioFooter({ pal }: { pal: Palette }) {
       </div>
       <div className={`${label} mt-16 flex flex-wrap items-center justify-between gap-3 pt-4 pr-16`} style={{ color: pal.mute, borderTop: `1px solid ${pal.fg}1f` }}>
         <span>© 2026 Sérgio Alexandre</span>
-        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} className="s-link">{en ? "Back to the start" : "Voltar ao início"}</GoLink>
+        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} className="s-link inline-flex min-h-11 items-center">{en ? "Back to the start" : "Voltar ao início"}</GoLink>
       </div>
     </footer>
   )

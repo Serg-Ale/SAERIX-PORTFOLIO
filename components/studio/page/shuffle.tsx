@@ -110,7 +110,8 @@ export function ShuffleText({ text, className, style, accent, radius = 90, delay
   }, [text, accent, radius, delay, inherit, onView])
 
   return (
-    <span ref={root} className={className} style={style} aria-label={text.replace("\n", " ")}>
+    <span ref={root} className={className} style={style}>
+      <span className="sr-only">{text.replace("\n", " ")}</span>
       {lines.map((ln, li) => (
         <span key={li} className="block" aria-hidden>
           {(ln.match(/\S+|\s+/g) ?? []).map((w, wi) => {

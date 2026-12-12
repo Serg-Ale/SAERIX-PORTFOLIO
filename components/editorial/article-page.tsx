@@ -65,7 +65,7 @@ export async function articleMetadata(series: SeriesType, { locale, slug }: Para
 }
 
 function formatDate(date: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric" }).format(new Date(date))
+  return new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(date))
 }
 
 export async function ArticlePage({ series, params }: { series: SeriesType; params: Params }) {

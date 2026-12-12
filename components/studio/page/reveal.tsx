@@ -19,11 +19,11 @@ export function useOnView<T extends HTMLElement>(threshold = 0.25) {
   return [ref, seen] as const
 }
 
-export function Reveal({ children, delay = 0, y = 28, className, style }: { children: React.ReactNode; delay?: number; y?: number; className?: string; style?: React.CSSProperties }) {
+export function Reveal({ children, delay = 0, y = 28, className, style, as: Tag = "div" }: { children: React.ReactNode; delay?: number; y?: number; className?: string; style?: React.CSSProperties; as?: "div" | "li" }) {
   const [ref, seen] = useOnView<HTMLDivElement>(0.15)
   return (
-    <div ref={ref} className={className} style={{ ...style, opacity: seen ? 1 : 0, transform: seen ? "none" : `translateY(${y}px)`, transition: `opacity 700ms ${delay}ms cubic-bezier(.2,.7,.2,1), transform 700ms ${delay}ms cubic-bezier(.2,.7,.2,1)` }}>
+    <Tag ref={ref as React.Ref<never>} className={className} style={{ ...style, opacity: seen ? 1 : 0, transform: seen ? "none" : `translateY(${y}px)`, transition: `opacity 700ms ${delay}ms cubic-bezier(.2,.7,.2,1), transform 700ms ${delay}ms cubic-bezier(.2,.7,.2,1)` }}>
       {children}
-    </div>
+    </Tag>
   )
 }

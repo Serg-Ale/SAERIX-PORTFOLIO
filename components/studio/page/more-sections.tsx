@@ -196,7 +196,7 @@ export function OwnProjects({ pal, id }: { pal: Palette; id?: string }) {
       <Reveal><p className={mono} style={{ color: pal.a1 }}>por conta própria</p></Reveal>
       <ul className="mt-8">
         {OWN.map(([n, d, href], i) => (
-          <Reveal key={n} delay={i * 100}>
+          <Reveal as="li" key={n} delay={i * 100}>
             <a href={href} target="_blank" rel="noreferrer" className="group flex items-baseline justify-between gap-6 py-5" style={{ borderTop: `1px solid ${pal.fg}44` }}>
               <span className="text-5xl leading-none transition-transform duration-300 group-hover:translate-x-3" style={bebas}>{n}</span>
               <span className={`${mono} hidden md:block`} style={{ color: pal.mute }}>{d}</span>
@@ -225,8 +225,9 @@ export function Journey({ pal, id }: { pal: Palette; id?: string }) {
       <div className="absolute inset-x-0 top-0 h-px" style={{ background: pal.fg }} />
       <Reveal><p className={mono} style={{ color: pal.a1 }}>de onde vem</p></Reveal>
       <Reveal delay={100}><p className="mt-4 max-w-2xl text-2xl italic leading-snug" style={serif}>Fundamentos antes da IA: estrutura de dados no papel, Java no bloco de notas.</p></Reveal>
-      <ol ref={ref} className="relative mt-14 grid gap-8 md:grid-cols-5">
-        <div className="absolute left-0 right-0 top-0 hidden h-[3px] origin-left transition-transform duration-[1800ms] ease-out md:block" style={{ background: pal.a1, transform: seen ? "scaleX(1)" : "scaleX(0)" }} />
+      <div className="relative mt-14">
+        <div aria-hidden className="absolute left-0 right-0 top-0 hidden h-[3px] origin-left transition-transform duration-[1800ms] ease-out md:block" style={{ background: pal.a1, transform: seen ? "scaleX(1)" : "scaleX(0)" }} />
+      <ol ref={ref} className="grid gap-8 md:grid-cols-5">
         {PATH.map(([y, t], i) => (
           <li key={y} className="pt-5 transition-all duration-700" style={{ opacity: seen ? 1 : 0, transform: seen ? "none" : "translateY(20px)", transitionDelay: `${i * 300}ms` }}>
             <span className="text-5xl leading-none" style={{ ...bebas, color: i === PATH.length - 1 ? pal.a1 : pal.fg }}>{y}</span>
@@ -234,6 +235,7 @@ export function Journey({ pal, id }: { pal: Palette; id?: string }) {
           </li>
         ))}
       </ol>
+      </div>
     </section>
   )
 }

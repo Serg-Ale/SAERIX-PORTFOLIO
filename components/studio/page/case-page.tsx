@@ -84,6 +84,7 @@ function Sheet({ pal, i }: { pal: Palette; i: number }) {
     ["Status", c.status],
   ]
   return (
+    <div className="grid gap-y-5">
     <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-1">
       {rows.map(([k, v]) => (
         <div key={k} style={{ borderTop: `1px solid ${pal.fg}26`, paddingTop: "0.75rem" }}>
@@ -95,8 +96,9 @@ function Sheet({ pal, i }: { pal: Palette; i: number }) {
         <dt className={label} style={{ color: pal.a2 }}>{en ? "In numbers" : "Em números"}</dt>
         <dd className="mt-1 flex items-baseline gap-3"><span className="text-5xl leading-none" style={{ ...display, color: pal.a1 }}>{c.stat.n}</span><span className="text-[14px] leading-snug" style={{ ...sans, color: pal.mute }}>{c.stat.l}</span></dd>
       </div>
-      <a href={c.url} target="_blank" rel="noreferrer" className={`${label} s-btn mt-2 inline-block self-start px-5 py-3`} style={{ color: pal.bg }}>{en ? "Open it live ↗" : "Abrir ao vivo ↗"}</a>
     </dl>
+      <a href={c.url} target="_blank" rel="noreferrer" className={`${label} s-btn mt-2 inline-block self-start px-5 py-3`} style={{ color: pal.bg }}>{en ? "Open it live ↗" : "Abrir ao vivo ↗"}</a>
+    </div>
   )
 }
 
