@@ -43,3 +43,10 @@ next-env.d.ts
 .impeccable/review/
 .impeccable/config.local.json
 .impeccable/hook.cache.json
+
+# local run artifacts
+dev.log
+dev.pid
+*.log
+test-results/
+qa-report/

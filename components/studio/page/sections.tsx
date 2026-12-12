@@ -7,7 +7,7 @@ export const CASES: CaseItem[] = [
   {
     n: "01", t: "CORTA-AÍ", status: "piloto", d: "SaaS para barbearias: agenda, WhatsApp, Pix e análise por plano.",
     stat: { n: "2", l: "barbearias em piloto, novas em onboarding" }, chips: ["Next.js", "NestJS", "PostgreSQL", "n8n"],
-    img: "/proto-visual/corta-dashboard.jpg", url: "https://corta-ai-barber.com.br/",
+    img: "/work/corta-dashboard.jpg", url: "https://corta-ai-barber.com.br/",
     resp: [
       "SaaS multi-tenant em Next.js, NestJS, PostgreSQL e n8n",
       "API NestJS com dois pontos de entrada (painel web e chat) atrás de um BFF, com migrations TypeORM",
@@ -26,7 +26,7 @@ export const CASES: CaseItem[] = [
   {
     n: "02", t: "ATRIUM", status: "sócio · acesso facial", d: "Acesso a condomínios por reconhecimento facial, multi-tenant.",
     stat: { n: "3", l: "países no time, trabalhando em inglês" }, chips: ["NestJS", "Next.js", "Prisma", "Kubernetes"],
-    img: "/proto-visual/atrium-hero.jpg", focus: "66% 50%", url: "https://atrium.kaizentechbr.com.br/",
+    img: "/work/atrium-hero.jpg", focus: "66% 50%", url: "https://atrium.kaizentechbr.com.br/",
     resp: [
       "Fluxo completo do cadastro da pessoa até a porta abrir, com acesso temporário e eventos automáticos (NestJS, Next.js e Prisma)",
       "Integração com leitores de reconhecimento facial Hikvision e Control iD, backoffice e fluxos de WhatsApp",
@@ -42,7 +42,7 @@ export const CASES: CaseItem[] = [
   {
     n: "03", t: "AEON AUDIO", status: "no ar", d: "Front end do produto e landing page, na reconstrução da plataforma.",
     stat: { n: "4–5", l: "pessoas no time do produto, landing no ar" }, chips: ["React", "Next.js", "TypeScript", "GSAP"],
-    img: "/proto-visual/aeon-hero.jpg", url: "https://aeonaudio.com.br/",
+    img: "/work/aeon-hero.jpg", url: "https://aeonaudio.com.br/",
     resp: [
       "Front end do produto (Next.js, React, TypeScript, Tailwind e GSAP) na reconstrução da plataforma, em time de 4 a 5 pessoas",
       "Página de perfil e módulos de feedback, com player do SoundCloud e comentários com marcação de tempo",

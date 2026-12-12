@@ -15,17 +15,17 @@ export const EGG_ITEMS: CaseItem[] = [
   {
     n: "01", t: "NOIR", status: "próprio", d: "Um wallpaper vira paleta, layout e atalhos de todo o desktop Linux.",
     stat: { n: "213", l: "atalhos, agrupados por tarefa" }, chips: ["Python", "QML", "Qt", "KWin"],
-    img: "/proto-visual/deck-ciclo-poster.jpg", video: "/proto-visual/deck-ciclo.mp4", url: "#galeria", resp: [], res: [],
+    img: "/work/deck-ciclo-poster.jpg", video: "/work/deck-ciclo.mp4", url: "#galeria", resp: [], res: [],
   },
   {
     n: "02", t: "DJ SCOPE", status: "próprio", d: "Osciloscópio de áudio ao vivo, em Qt.",
     stat: { n: "60", l: "quadros por segundo" }, chips: ["Python", "Qt", "Áudio"],
-    img: "/proto-visual/djscope-clipe-poster.jpg", video: "/proto-visual/djscope-clipe.mp4", url: "https://github.com/Serg-Ale/djscope", resp: [], res: [],
+    img: "/work/djscope-clipe-poster.jpg", video: "/work/djscope-clipe.mp4", url: "https://github.com/Serg-Ale/djscope", resp: [], res: [],
   },
   {
     n: "03", t: "MATRIX-RAIN", status: "próprio", d: "Chuva de código no terminal, feita em Python.",
     stat: { n: "TDD", l: "em aberto, testes primeiro" }, chips: ["Python", "Terminal"],
-    img: "/proto-visual/mr-pulse-poster.jpg", video: "/proto-visual/mr-pulse.mp4", url: "https://github.com/Serg-Ale/matrix-rain", resp: [], res: [],
+    img: "/work/mr-pulse-poster.jpg", video: "/work/mr-pulse.mp4", url: "https://github.com/Serg-Ale/matrix-rain", resp: [], res: [],
   },
 ]
 

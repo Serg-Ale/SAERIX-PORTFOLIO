@@ -161,18 +161,18 @@ export function BuildsGallery({ pal, id }: { pal: Palette; id?: string }) {
       <div className="absolute inset-x-0 top-0 h-px" style={{ background: pal.fg }} />
       <Reveal><p className={`${mono} mt-0`} style={{ color: pal.a1 }}>o que eu construí em cima dele</p></Reveal>
       <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-6">
-        <Win pal={pal} label="Thema" sub="mesmo wallpaper, fundo claro ou escuro" span="col-span-2 md:col-span-3" delay={100}><AutoVideo src="/proto-visual/noir-variantes.mp4" poster="/proto-visual/noir-variantes-poster.jpg" /></Win>
+        <Win pal={pal} label="Thema" sub="mesmo wallpaper, fundo claro ou escuro" span="col-span-2 md:col-span-3" delay={100}><AutoVideo src="/work/noir-variantes.mp4" poster="/work/noir-variantes-poster.jpg" /></Win>
         <Win pal={pal} label="Noir" sub="213 atalhos por tarefa" span="col-span-2 md:col-span-3" delay={0}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/proto-visual/noir-atalhos.jpg" alt="Noir: mapa de 213 atalhos agrupados por tarefa" loading="lazy" className="block w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+          <img src="/work/noir-atalhos.jpg" alt="Noir: mapa de 213 atalhos agrupados por tarefa" loading="lazy" className="block w-full transition-transform duration-500 group-hover:scale-[1.03]" />
         </Win>
         <Win pal={pal} label="Anel de reunião" sub="QML · grava e transcreve" span="col-span-2 md:col-span-3" delay={100}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/proto-visual/anel-chat.jpg" alt="Anel flutuante de reunião com chat ao vivo sobre o wallpaper" loading="lazy" className="block w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+          <img src="/work/anel-chat.jpg" alt="Anel flutuante de reunião com chat ao vivo sobre o wallpaper" loading="lazy" className="block w-full transition-transform duration-500 group-hover:scale-[1.03]" />
         </Win>
         <Win pal={pal} label="Huginn" sub="reuniões · dados fictícios" span="col-span-2" delay={100}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/proto-visual/huginn-det.jpg" alt="Huginn: resumo de uma reunião com decisões e ações" loading="lazy" className="block w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+          <img src="/work/huginn-det.jpg" alt="Huginn: resumo de uma reunião com decisões e ações" loading="lazy" className="block w-full transition-transform duration-500 group-hover:scale-[1.03]" />
         </Win>
       </div>
     </section>

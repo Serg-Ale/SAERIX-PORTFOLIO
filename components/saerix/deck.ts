@@ -5,7 +5,7 @@ export const BPM = 140
 export const START_AT = 84 // 1:24, where the page begins
 export const DROP_AT = 150.55 // the bass comes back here
 
-export type Levels = { bass: number; mid: number; high: number; kick: number; bins: Uint8Array }
+export type Levels = { bass: number; mid: number; high: number; kick: number; bins: Uint8Array<ArrayBuffer> }
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 

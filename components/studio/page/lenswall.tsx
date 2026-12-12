@@ -14,7 +14,7 @@ const mono = "font-mono text-[11px] uppercase tracking-[0.3em]"
 const bebas = { fontFamily: "var(--font-bebas)" } as const
 const serif = { fontFamily: "var(--font-literata)" } as const
 
-// segments of /proto-visual/lenswall.* in seconds (layout changes recorded at fixed times)
+// segments of /work/lenswall.* in seconds (layout changes recorded at fixed times)
 const BEATS = [
   { t: "LENTES QUE SEGUEM O QUE IMPORTA.", d: "Acha a câmera, o texto e o movimento, e enquadra cada parte do quadro.", from: 0.2, to: 12.3 },
   { t: "TRICROMIA.", d: "O quadro três vezes: só o vermelho, só o azul, só o verde.", from: 12.7, to: 17.3 },
@@ -105,7 +105,7 @@ export function Lenswall({ pal, id }: { pal: Palette; id?: string }) {
 
           <figure className="order-1 mx-auto w-full max-w-[min(100%,calc(44vh*0.9))] md:order-2 md:max-w-[min(100%,calc(78vh*0.9))]" aria-label="Demonstração do lenswall: o mesmo vídeo em lentes, com uma live à esquerda e um desenho à direita">
             <div className="relative overflow-hidden" style={{ border: `1.5px solid ${pal.fg}`, boxShadow: `10px 10px 0 ${pal.a1}`, background: "#000", aspectRatio: "720 / 796" }}>
-              <video ref={video} src={load ? "/proto-visual/lenswall.mp4" : undefined} poster="/proto-visual/lenswall-poster.jpg"
+              <video ref={video} src={load ? "/work/lenswall.mp4" : undefined} poster="/work/lenswall-poster.jpg"
                 muted loop playsInline preload="none" className="absolute inset-0 h-full w-full object-cover" />
               <i aria-hidden className="absolute inset-y-0 left-1/2 block w-px" style={{ background: `${pal.fg}88` }} />
             </div>

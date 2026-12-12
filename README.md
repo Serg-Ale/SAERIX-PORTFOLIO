@@ -1,59 +1,31 @@
 # SAERIX Portfolio
 
-Personal site of Sérgio Alexandre, with two faces on one domain: a `/dev` page for software engineering work and a `/saerix` page for his electronic music project.
+Personal site of Sérgio Alexandre, Full Stack Software Engineer, and of his electronic music project SAERIX.
 
-**Live:** [saerix.vercel.app](https://saerix.vercel.app) · [/en/dev](https://saerix.vercel.app/en/dev) · [/pt-BR/dev](https://saerix.vercel.app/pt-BR/dev)
-
-## Preview
-
-### Portal
-
-The home page asks which side to open.
-
-![Portal](docs/screenshots/portal.png)
-
-### /dev
-
-Stack, a case written as problem and decision, and side projects.
-
-![/dev hero and stack](docs/screenshots/dev-hero.png)
-
-![/dev case: Corta-ai](docs/screenshots/dev-cases.png)
-
-![/dev side projects](docs/screenshots/dev-projects.png)
-
-### /saerix
-
-The music project. Copy is in Portuguese on both locales. The musical journey section has a small synth: it plays a chord as you scroll once sound is enabled.
-
-![/saerix hero](docs/screenshots/saerix-hero.png)
-
-![/saerix musical journey](docs/screenshots/saerix-journey.png)
-
-![/saerix booking](docs/screenshots/saerix-booking.png)
+**Live:** [saerix.vercel.app](https://saerix.vercel.app) · [/en](https://saerix.vercel.app/en) · [/pt-BR](https://saerix.vercel.app/pt-BR)
 
 ## What is in it
 
 | Route | What it is |
 | --- | --- |
-| `/` | Portal where the visitor picks a path (dev or music) |
-| `/dev` | Engineering page, written as a decision log: three cases, a career path, the stack and side projects. A fixed hero on the left, a terminal-style index on the right |
-| `/saerix` | The music project: manifesto, musical journey, booking. `/lxndr` redirects here |
-| `/sobre`, `/projetos`, `/contato` | About, project proof and contact |
-| `/blog`, `/ensaios`, `/laboratorio` | MDX writing: technical posts, long-form essays, lab notes |
-| `/og` | Open Graph image route |
+| `/` | The studio: an ASCII eye that follows you, the work, the fronts and contact. Scroll-driven |
+| `/estudio` | How the work happens: the Stockrush proof of rigour, the method, the engineering fronts, the tools and the résumé |
+| `/casos/[slug]` | A product case written as problem and decision |
+| `/ensaios`, `/laboratorio` | MDX writing: long-form essays and lab notes, read through a map of linked texts |
+| `/saerix`, `/saerix/press-kit` | The music project and its press kit |
+| `/bastidores` | Hidden: reached from the black hole in the bottom corner of the home. What gets built when nobody asked |
+| `/og`, `/sitemap.xml` | Open Graph image and sitemap |
 
-Every route exists in English (`/en/...`) and Brazilian Portuguese (`/pt-BR/...`).
+`/blog` redirects to `/laboratorio` and `/lxndr` to `/saerix`. Every route exists in English (`/en/...`) and Brazilian Portuguese (`/pt-BR/...`).
 
 ## Stack
 
-- Next.js 16 (App Router, Server Components by default), React 19, TypeScript 5
-- Tailwind CSS 3.4 and shadcn/ui (Radix primitives)
-- GSAP with ScrollTrigger and SplitType for the motion
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript 5.9
+- Tailwind CSS 3.4
+- Scenes drawn on `<canvas>` without a graphics library (a dithered ASCII renderer for the eye, the black hole and the dive into it)
 - next-intl for routing and messages (`messages/en.json`, `messages/pt-BR.json`)
-- MDX content through `next-mdx-remote`, `gray-matter`, `reading-time` and Shiki
-- React Hook Form and Zod for forms
-- pnpm, ESLint, Vercel and Vercel Analytics
+- MDX through `next-mdx-remote`, `gray-matter`, `reading-time` and Shiki
+- pnpm, ESLint 9, Vercel and Vercel Analytics
 
 ## Running locally
 
@@ -67,40 +39,47 @@ pnpm dev        # http://localhost:3000
 | Script | What it does |
 | --- | --- |
 | `pnpm dev` | Dev server |
-| `pnpm build` | Production build |
+| `pnpm build` | Production build (also type-checks; type errors fail it) |
 | `pnpm start` | Serve the production build |
-| `pnpm lint` | ESLint |
-| `pnpm exec tsc --noEmit` | Type check |
+| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm lint` | ESLint (errors fail it; warnings are tracked, see below) |
+
+Before opening a PR: `pnpm typecheck && pnpm lint && pnpm build`.
 
 `NEXT_PUBLIC_BASE_URL` overrides the site URL used for canonicals, the sitemap and Open Graph tags. It defaults to `https://saerix.vercel.app`.
+
+pnpm is told not to run dependency install scripts (`allowBuilds` in `pnpm-workspace.yaml`): the build does not need them and images are served unoptimized.
 
 ## Layout
 
 ```
 app/
-  [locale]/            Routes, one folder per page
+  [locale]/            Routes, one folder per page; (studio)/ holds the home, /estudio, /casos and /bastidores
   og/                  Open Graph image
   sitemap.ts
 components/
-  portfolio/           Dev-side sections
-    rebrand-prototype/ The /dev decision log (copy.ts and story.ts hold the content)
-  lxndr/               Music-side sections
-  portal/              Landing portal
-  blog/  ui/  shared/
-content/               MDX: posts, essays, laboratory
+  studio/              The home and its pages (palettes, the eye, the wormhole and the dive into it)
+  saerix/              The music project
+  editorial/           Essays and lab notes
+  shared/              Skip link, theme provider, cursor
+content/               MDX: essays, lab notes
 messages/              en and pt-BR strings
 i18n/                  next-intl routing
-lib/                   Constants, GSAP setup, blog loaders
-docs/                  Specs and agent docs
+lib/                   Constants and blog loaders
+public/work/           Screenshots and clips of the cases
+docs/                  Design direction, specs and agent docs
+  archive/             Superseded notes, old screenshots and design iterations
 ```
 
-Copy for `/dev` lives in `components/portfolio/rebrand-prototype/copy.ts` and `story.ts`, with both locales side by side. The design intent for the page is in [`docs/specs/dev-decision-log.md`](docs/specs/dev-decision-log.md).
+`PRODUCT.md` and `DESIGN.md` hold the product and design intent. The current visual direction is in [`docs/direcao-visual-2026-12.md`](docs/direcao-visual-2026-12.md).
 
 ## Known gaps
 
-- `next.config.mjs` sets `typescript.ignoreBuildErrors`, so `pnpm build` does not fail on type errors. Run `tsc --noEmit` separately until that is cleaned up.
-- There is no unit test setup. `e2e.spec.ts` and `test-qa.mjs` are ad-hoc Playwright smoke scripts, not wired into a script or CI.
-- Motion respects `prefers-reduced-motion`, but a full accessibility audit has not been done.
+- ESLint reports 44 warnings. Five are React Compiler advisories on code that mutates refs every frame or reads `localStorage` after mount on purpose; the rest are unused variables, `<img>` elements and similar. None blocks the build.
+- The production build fetches Google Fonts and can fail once on a transient network error; a retry passes.
+- There is no automated browser QA yet (viewport matrix, accessibility checks, performance budget) and no unit tests.
+- Some copy is still marked `DRAFT` in the source, waiting for approval.
+- Motion respects `prefers-reduced-motion`, but there is no visible pause control and no full accessibility audit.
 
 ## License
 
