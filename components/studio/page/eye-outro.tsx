@@ -12,6 +12,7 @@ import { LINKS } from "./terrain-sections"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 import { AsciiCanvas, FrameBudget, RAMP, glyph, type GridSpec } from "./ascii-engine"
 import { CREDS, CREDS_EN, langOf, useBase } from "./studio"
+import { isStill, watchStill } from "@/lib/motion"
 
 const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 const body = "font-mono text-[13px] leading-relaxed md:text-[15px]"
@@ -61,7 +62,8 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
   useEffect(() => {
     const cv = canvas.current!
     const s = st.current
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    let reduce = isStill()
+    const offMotion = watchStill((v) => { reduce = v; lastP = -1 })
     const small = matchMedia("(pointer: coarse)").matches || innerWidth < 768
     const spec: GridSpec = small ? { cw: 4, ch: 7, px: 2 } : { cw: 5, ch: 8, px: 2 }
     const budget = new FrameBudget(small ? 24 : 30)
@@ -257,6 +259,7 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
       removeEventListener("resize", setup)
       removeEventListener("pointermove", onMove)
       removeEventListener("touchstart", onTouch)
+      offMotion()
     }
   }, [pal])
 

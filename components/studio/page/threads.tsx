@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react"
 import type { Palette } from "../palettes"
 import { GoLink, display, label, langOf, sans, useBase } from "./studio"
+import { useStill } from "@/lib/use-still"
 
 type Text = { s: string; t: string; kind: "lab" | "ens" }
 const TEXTS: Text[] = [
@@ -71,11 +72,12 @@ export function Threads({ pal }: { pal: Palette }) {
   const en = langOf(base) === "en"
   const [a, setA] = useState(0)
   const held = useRef(false)
+  const still = useStill()
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (still) return
     const id = setInterval(() => { if (!held.current) setA((v) => (v + 1) % THREADS.length) }, 6000)
     return () => clearInterval(id)
-  }, [])
+  }, [still])
   const pick = (i: number) => { held.current = true; setA(i) }
   const th = en ? { ...THREADS[a], ...THREADS_EN[a] } : THREADS[a]
   const on = new Set(th.texts)

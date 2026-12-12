@@ -18,7 +18,7 @@ export function HomeRoute() {
   return (
     // remount on a palette change: the canvases build their glyph atlas from the palette once
     <div key={pal.key}>
-      <StudioNav pal={pal} home />
+      <StudioNav pal={pal} home skip="index" />
       <EyePage pal={pal} />
     </div>
   )

@@ -114,7 +114,7 @@ export async function ArticlePage({ series, params }: { series: SeriesType; para
   ].filter((group) => group.items.length > 0)
 
   return (
-    <main className="min-h-screen">
+    <main id="conteudo" tabIndex={-1} className="min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SkipLink targetId="article-content" />
       <div className="ed" data-series={series}>

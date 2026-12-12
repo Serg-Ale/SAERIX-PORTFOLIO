@@ -17,6 +17,7 @@ import { Reveal } from "./reveal"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 import { CASE_META, CASE_META_EN, PortalLink, SLUGS, StudioFooter, display, label, sans, useArrived, useBase, useLang } from "./studio"
 import { StudioNav } from "./studio-nav"
+import { useStill } from "@/lib/use-still"
 
 function Revelation({ pal, i }: { pal: Palette; i: number }) {
   const en = useLang() === "en"
@@ -28,7 +29,8 @@ function Revelation({ pal, i }: { pal: Palette; i: number }) {
   const sideS = useRef<HTMLSpanElement>(null)
   const sideY = useRef<HTMLSpanElement>(null)
   const reduce = useRef(false)
-  useEffect(() => { reduce.current = matchMedia("(prefers-reduced-motion: reduce)").matches }, [])
+  const still = useStill()
+  useEffect(() => { reduce.current = still }, [still])
   const ref = useStickyProgress<HTMLElement>((p) => {
     const r = reduce.current ? 0.5 : smooth(0.12, 0.82, p)
     // the system slides in from the right as a window; its content slides back so it stays put (transforms only)
@@ -121,7 +123,7 @@ export function CasePage({ pal, slug }: { pal: Palette; slug: string }) {
     </ul>
   )
   return (
-    <main style={{ background: pal.bg, color: pal.fg }}>
+    <main id="conteudo" tabIndex={-1} style={{ background: pal.bg, color: pal.fg }}>
       <style>{`html,body{background:${pal.bg} !important}`}</style>
       <StudioNav pal={pal} current={slug} />
       <Revelation pal={pal} i={i} />

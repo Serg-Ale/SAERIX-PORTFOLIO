@@ -16,6 +16,7 @@ import { Ascii } from "./ascii"
 import { type Deck, START_AT } from "./deck"
 import { SIDES, type Side, TRACKS } from "./tracks"
 import { useReveal } from "./use-reveal"
+import { isStill } from "@/lib/motion"
 
 const PICK = "track1" // the one a first-time visitor is told to hear
 
@@ -159,7 +160,7 @@ export function Records({ deck }: { deck: Deck | null }) {
 
   // the disc turns while there is sound: 33 rpm, reached in about a second and coasted down from when it stops
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (isStill()) return
     let raf = 0, last = performance.now()
     const spin = (now: number) => {
       const dt = Math.min(now - last, 50)

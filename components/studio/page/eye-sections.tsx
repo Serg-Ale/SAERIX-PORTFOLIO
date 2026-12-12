@@ -17,6 +17,7 @@ import { STACK_GROUPS } from "./stack"
 import { LINKS } from "./terrain-sections"
 import { Reveal } from "./reveal"
 import { clamp } from "./scroll"
+import { isStill } from "@/lib/motion"
 
 const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 const body = "font-mono text-[13px] leading-relaxed md:text-[14px]"
@@ -117,7 +118,7 @@ function XRay({ pal, img, alt, system }: { pal: Palette; img: string; alt: strin
   const line = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = box.current!
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduce = isStill()
     let hover = -1, raf = 0, shown = -1
     const set = (r: number) => {
       if (Math.abs(r - shown) < 0.001) return

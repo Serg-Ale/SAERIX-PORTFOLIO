@@ -65,9 +65,6 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json">{JSON.stringify(personSchema)}</script>
-      <a href="#index" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:px-4 focus:py-2 focus:font-bold focus:text-black">
-        Pular para o conteúdo
-      </a>
       <HomeRoute />
     </>
   )

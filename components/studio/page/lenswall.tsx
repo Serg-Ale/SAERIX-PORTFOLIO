@@ -9,6 +9,7 @@ import type { Palette } from "../palettes"
 import { useStickyProgress } from "./scroll"
 import { Reveal } from "./reveal"
 import { ShuffleText } from "./shuffle"
+import { useStill } from "@/lib/use-still"
 
 const mono = "font-mono text-[11px] uppercase tracking-[0.3em]"
 const bebas = { fontFamily: "var(--font-bebas)" } as const
@@ -43,8 +44,9 @@ export function Lenswall({ pal, id }: { pal: Palette; id?: string }) {
   }, 0.12)
 
   // load the file only when the section is near; play only while it is on screen; loop only the current segment
+  const still = useStill()
   useEffect(() => {
-    state.current.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+    state.current.reduced = still
     const el = root.current
     if (!el) return
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setLoad(true) }, { rootMargin: "1200px 0px" })
@@ -53,6 +55,7 @@ export function Lenswall({ pal, id }: { pal: Palette; id?: string }) {
     const tick = () => {
       const v = video.current
       const s = state.current
+      if (v && v.src && s.reduced && !v.paused) v.pause()
       if (v && v.src && !s.reduced) {
         const seg = BEATS[s.beat]
         if (s.inView && v.paused) v.play().catch(() => {})   // with preload="none", play() is what starts the download
@@ -63,7 +66,7 @@ export function Lenswall({ pal, id }: { pal: Palette; id?: string }) {
     }
     raf = requestAnimationFrame(tick)
     return () => { io.disconnect(); cancelAnimationFrame(raf) }
-  }, [root])
+  }, [root, still])
 
   const b = BEATS[beat]
   return (

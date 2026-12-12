@@ -49,3 +49,11 @@
 @media (prefers-reduced-motion: reduce) {
   .s-btn, .s-btn::after, .s-ghost::before, .s-row::after, .s-row .s-arrow, .s-nav::after { transition: none; }
 }
+
+/* skip link: the first stop of the tab order, out of sight until it has focus */
+.s-skip { position: fixed; left: 12px; top: -100px; z-index: 100; padding: 12px 16px; background: var(--pal-a1); color: var(--pal-bg); font: 700 12px/1 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
+.s-skip:focus { top: 12px; }
+main:focus { outline: none; } /* the skip link's landing point: focus lands there, nothing to draw */
+
+/* phone: the bottom bar (StudioNav) takes its height from the page, so the footer is never hidden behind it */
+@media (max-width: 767px) { html.has-tabbar body { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); } }

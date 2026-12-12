@@ -9,6 +9,7 @@ import { STACK_GROUPS } from "./stack"
 import type { Palette } from "../palettes"
 import { Reveal, useOnView } from "./reveal"
 import { ShuffleText } from "./shuffle"
+import { useStill } from "@/lib/use-still"
 
 const mono = "font-mono text-[11px] uppercase tracking-[0.3em]"
 const bebas = { fontFamily: "var(--font-bebas)" } as const
@@ -99,17 +100,19 @@ export function Decisions({ pal, id }: { pal: Palette; id?: string }) {
 type Ico = any
 function AutoVideo({ src, poster }: { src: string; poster: string }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const still = useStill()
   const [near, setNear] = useState(false)
   // the file is only requested when the tile is within ~1 screen; it plays only while visible
   useEffect(() => {
     const v = ref.current
     if (!v) return
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduced = still
+    if (reduced) v.pause()
     const far = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); far.disconnect() } }, { rootMargin: "900px 0px" })
     const seen = new IntersectionObserver(([e]) => { if (reduced) return; if (e.isIntersecting) v.play().catch(() => {}); else v.pause() }, { threshold: 0.3 })
     far.observe(v); seen.observe(v)
     return () => { far.disconnect(); seen.disconnect() }
-  }, [])
+  }, [still])
   return <video ref={ref} src={near ? src : undefined} poster={poster} muted loop playsInline preload="none" className="block w-full transition-transform duration-500 group-hover:scale-[1.03]" />
 }
 

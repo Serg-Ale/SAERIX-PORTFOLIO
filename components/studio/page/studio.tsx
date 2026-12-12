@@ -15,6 +15,7 @@ import { useCallback, useEffect } from "react"
 import type { Palette } from "../palettes"
 import { LINKS } from "./terrain-sections"
 import { SLUGS } from "./slugs"
+import { isStill } from "@/lib/motion"
 
 export { SLUGS }
 export const caseIndex = (slug: string) => SLUGS.indexOf(slug)
@@ -97,7 +98,7 @@ const EASE = "cubic-bezier(.76,0,.24,1)"
 function transition(pal: Palette, push: (h: string) => void, href: string, o: Go) {
   if (busy) return
   busy = true
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+  const reduce = isStill()
   const W = innerWidth, H = innerHeight
   const path = href.replace(/^\/(en|pt-BR)(?=\/|$|#)/, "") || "/"
   // the lab is a technical notebook (a2, blueprint grid); essays are long-form reading (a1, serif, clean page)

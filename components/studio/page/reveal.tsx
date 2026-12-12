@@ -3,6 +3,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { isStill } from "@/lib/motion"
 
 export function useOnView<T extends HTMLElement>(threshold = 0.25) {
   const ref = useRef<T>(null)
@@ -10,7 +11,7 @@ export function useOnView<T extends HTMLElement>(threshold = 0.25) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setSeen(true); return }
+    if (isStill()) { setSeen(true); return }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold })
     io.observe(el)
     return () => io.disconnect()

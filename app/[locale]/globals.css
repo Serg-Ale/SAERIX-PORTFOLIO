@@ -1584,3 +1584,16 @@ pre code,
 /* Portal card hover neon line top */
 .portal-card-dev:hover { border-top-color: var(--color-accent-purple); }
 .portal-card-lxndr:hover { border-top-color: var(--lxndr-pink); }
+
+/* Motion off (lib/motion.ts): the user paused it, or the system asks to reduce it. Scroll-driven movement stays; what moves on
+   its own (loops, idle animation, transitions) stops. Delays go too, so nothing waits to hide or show. */
+html.still *,
+html.still *::before,
+html.still *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}

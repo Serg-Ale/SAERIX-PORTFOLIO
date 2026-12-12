@@ -11,6 +11,7 @@
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import type { Palette } from "../palettes"
+import { MotionToggle } from "../motion-toggle"
 import { casesFor } from "./sections"
 import { GoLink, OTHER_FRONTS, SLUGS, display, label, langOf, localeOf, sans, useBase } from "./studio"
 
@@ -42,7 +43,7 @@ function LangSwitch({ pal, className, onCovered }: { pal: Palette; className?: s
   )
 }
 
-export function StudioNav({ pal, current, home = false }: { pal: Palette; current?: string; home?: boolean }) {
+export function StudioNav({ pal, current, home = false, skip = true }: { pal: Palette; current?: string; home?: boolean; skip?: boolean | string }) {
   const base = useBase()
   const en = langOf(base) === "en"
   const { studio, others } = useItems(base)
@@ -64,13 +65,20 @@ export function StudioNav({ pal, current, home = false }: { pal: Palette; curren
     e.preventDefault()
     document.getElementById(home ? "contact" : "contato")?.scrollIntoView({ behavior: "smooth" })
   }
+  // the phone's bottom bar takes the page's bottom padding with it, so the footer is never hidden behind it
+  useEffect(() => {
+    document.documentElement.classList.add("has-tabbar")
+    return () => document.documentElement.classList.remove("has-tabbar")
+  }, [])
+  const skipTo = typeof skip === "string" ? skip : "conteudo"
   const item = "s-nav transition-opacity duration-300 hover:opacity-100"
   const on = (k: string) => ({ opacity: current === k ? 1 : 0.62, textDecoration: current === k ? "underline" : "none", textUnderlineOffset: 6 })
   return (
     <>
+      {skip && <a href={`#${skipTo}`} className="s-skip" onClick={() => focusTarget(skipTo)}>{en ? "Skip to content" : "Pular para o conteúdo"}</a>}
       <header className="fixed inset-x-0 top-0 z-[70] flex h-14 items-center justify-between gap-4 px-5 transition-[border-color] duration-500 md:px-12"
         style={{ background: solid ? `${pal.bg}e0` : `linear-gradient(to bottom, ${pal.bg} 0%, ${pal.bg}b3 60%, transparent 100%)`, backdropFilter: solid ? "blur(10px)" : "none", borderBottom: `1px solid ${solid ? `${pal.fg}1f` : "transparent"}`, color: pal.fg }}>
-        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} cursor={en ? "home" : "início"} className="shrink-0 text-xl leading-none transition-opacity duration-500" style={{ ...display, opacity: home && !solid ? 0 : 1, pointerEvents: home && !solid ? "none" : "auto" }}>SÉRGIO ALEXANDRE</GoLink>
+        <GoLink pal={pal} href={base} title="SÉRGIO ALEXANDRE" kicker={en ? "Home" : "Início"} cursor={en ? "home" : "início"} className="inline-flex min-h-11 shrink-0 items-center text-xl leading-none transition-opacity duration-500" style={{ ...display, opacity: home && !solid ? 0 : 1, pointerEvents: home && !solid ? "none" : "auto" }}>SÉRGIO ALEXANDRE</GoLink>
         <nav aria-label={en ? "Main" : "Principal"} className="hidden items-center gap-6 lg:flex">
           {home
             ? <a href="#index" onClick={toWork} className={`${label} ${item}`} style={on("trabalho")}>{en ? "Work" : "Trabalho"}</a>
@@ -81,19 +89,48 @@ export function StudioNav({ pal, current, home = false }: { pal: Palette; curren
             <GoLink key={o.k} pal={pal} href={o.href} title={o.title} kicker={o.kicker} className={`${label} ${item} normal-case tracking-[0.08em]`} style={current && o.href.endsWith(`/${current}`) ? on(current) : { opacity: 0.5 }}>{o.k}</GoLink>
           ))}
         </nav>
-        <div className="flex shrink-0 items-center gap-3">
-          <LangSwitch pal={pal} className="hidden px-2 py-2 opacity-70 transition-opacity hover:opacity-100 sm:inline-block" />
-          <button onClick={() => setOpen(true)} aria-expanded={open} aria-controls="studio-menu" data-cursor="menu" className={`${label} group flex items-center gap-2.5 px-2 py-2`} style={{ color: pal.fg }}>
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+          <LangSwitch pal={pal} className="hidden min-h-11 items-center px-2 opacity-70 transition-opacity hover:opacity-100 sm:inline-flex" />
+          <MotionToggle pal={pal} en={en} compact />
+          <button onClick={() => setOpen(true)} aria-expanded={open} aria-controls="studio-menu" data-cursor="menu" className={`${label} group flex min-h-11 items-center gap-2.5 px-2`} style={{ color: pal.fg }}>
             <span aria-hidden className="flex w-5 flex-col gap-[5px]"><i className="block h-px w-full transition-transform duration-300 group-hover:translate-x-0.5" style={{ background: pal.fg }} /><i className="block h-px w-3/5 transition-[width] duration-300 group-hover:w-full" style={{ background: pal.fg }} /></span>
             Menu
           </button>
           <a href="#contato" onClick={toContact} data-cursor={en ? "contact ↓" : "contato ↓"} className={`${label} s-btn hidden px-4 py-2 font-bold sm:inline-block`} style={{ color: pal.bg }}>{en ? "Get in touch" : "Falar comigo"}</a>
         </div>
       </header>
+      {/* phone: the four things a visitor comes for, in thumb reach (the header holds only the name and the menu) */}
+      <nav aria-label={en ? "Shortcuts" : "Atalhos"} className="fixed inset-x-0 bottom-0 z-[70] grid grid-cols-4 md:hidden"
+        style={{ background: `${pal.bg}f2`, backdropFilter: "blur(10px)", borderTop: `1px solid ${pal.fg}26`, paddingBottom: "env(safe-area-inset-bottom, 0px)", color: pal.fg }}>
+        {home
+          ? <a href="#index" onClick={toWork} className={tab}><TabIcon d={ICONS.work} />{en ? "Work" : "Trabalho"}</a>
+          : <GoLink pal={pal} href={`${base}#index`} title={en ? "WORK" : "TRABALHO"} kicker={en ? "Selected work" : "Trabalho selecionado"} className={tab}><TabIcon d={ICONS.work} />{en ? "Work" : "Trabalho"}</GoLink>}
+        <GoLink pal={pal} href={studio.href} title={studio.title} kicker={studio.kicker} className={tab} style={current === "estudio" ? { color: pal.a1 } : undefined}><TabIcon d={ICONS.studio} />{studio.k}</GoLink>
+        <a href="#contato" onClick={toContact} className={tab}><TabIcon d={ICONS.contact} />{en ? "Contact" : "Contato"}</a>
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="studio-menu" className={tab}><TabIcon d={ICONS.menu} />Menu</button>
+      </nav>
       <StudioMenu pal={pal} open={open} onClose={() => setOpen(false)} current={current} />
     </>
   )
 }
+
+// the hash scrolls to the target; this also moves keyboard focus there, so the next Tab continues from it
+const focusTarget = (id: string) => {
+  const el = document.getElementById(id)
+  if (!el) return
+  if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1")
+  el.focus({ preventScroll: true })
+}
+const tab = "flex min-h-14 flex-col items-center justify-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em]"
+const ICONS = {
+  work: "M4 5h16v14H4zM4 10h16M9 5v14",
+  studio: "M4 5h16v14H4zM8 10l3 2-3 2M13 15h4",
+  contact: "M4 6h16v12H4zM4 7l8 6 8-6",
+  menu: "M4 7h16M4 12h16M4 17h16",
+}
+const TabIcon = ({ d }: { d: string }) => (
+  <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+)
 
 function StudioMenu({ pal, open, onClose, current }: { pal: Palette; open: boolean; onClose: () => void; current?: string }) {
   const base = useBase()
@@ -148,10 +185,12 @@ function StudioMenu({ pal, open, onClose, current }: { pal: Palette; open: boole
       <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 h-[2px]" style={{ background: pal.a1, boxShadow: `0 0 24px 2px ${pal.a1}` }} />
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: `radial-gradient(${pal.fg}2e 1px, transparent 1px)`, backgroundSize: "18px 18px" }} />
       <div className="relative flex h-14 items-center justify-between px-5 md:px-12" style={{ borderBottom: `1px solid ${pal.fg}1f` }}>
-        <span className="text-xl leading-none" style={display}>SÉRGIO ALEXANDRE</span>
-        <span className="flex items-center gap-2">
-          <LangSwitch pal={pal} onCovered={onClose} className="px-2 py-2" />
-          <button ref={closeBtn} onClick={onClose} data-cursor={en ? "close" : "fechar"} className={`${label} s-nav px-2 py-2`} style={{ color: pal.fg }}>{en ? "Close ✕" : "Fechar ✕"}</button>
+        <span className="whitespace-nowrap text-xl leading-none" style={display}>SÉRGIO ALEXANDRE</span>
+        <span className="flex items-center gap-1 sm:gap-2">
+          <LangSwitch pal={pal} onCovered={onClose} className="inline-flex min-h-11 items-center px-2" />
+          <span className="sm:hidden"><MotionToggle pal={pal} en={en} compact /></span>
+          <span className="hidden sm:inline-block"><MotionToggle pal={pal} en={en} /></span>
+          <button ref={closeBtn} onClick={onClose} data-cursor={en ? "close" : "fechar"} className={`${label} s-nav inline-flex min-h-11 items-center whitespace-nowrap px-2`} style={{ color: pal.fg }}>{en ? "Close ✕" : "Fechar ✕"}</button>
         </span>
       </div>
       <div className="relative grid gap-10 px-5 pb-12 pt-8 md:px-12 lg:grid-cols-12 lg:pt-12">

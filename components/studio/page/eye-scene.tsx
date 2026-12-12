@@ -24,6 +24,7 @@ import { HoleTrigger } from "./egg"
 import { ShuffleText } from "./shuffle"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 import { AsciiCanvas, FrameBudget, RAMP, glyph, type GridSpec } from "./ascii-engine"
+import { isStill, watchStill } from "@/lib/motion"
 
 const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 const body = "font-mono text-[13px] leading-relaxed md:text-[15px]"
@@ -232,7 +233,8 @@ export function EyePage({ pal }: { pal: Palette }) {
     const cv = canvas.current!
     const s = st.current
     const coarse = matchMedia("(pointer: coarse)").matches
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    let reduce = isStill()
+    const offMotion = watchStill((v) => { reduce = v; lastP = -1 })
     // development only: the scene's state, to set a mood or a person by hand
     if (process.env.NODE_ENV !== "production") (window as unknown as { __eye: unknown }).__eye = s
     const small = coarse || innerWidth < 768
@@ -841,6 +843,7 @@ export function EyePage({ pal }: { pal: Palette }) {
       removeEventListener("resize", onResize)
       removeEventListener("pointermove", onMove)
       removeEventListener("touchstart", onTouch)
+      offMotion()
     }
   }, [pal])
 
@@ -865,9 +868,9 @@ export function EyePage({ pal }: { pal: Palette }) {
     }
   }
   // every chapter caption sits in the same place: bottom-left, on the page grid, over a static scrim
-  const caption = "pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-20 opacity-0 md:px-12 md:pb-20"
+  const caption = "pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-32 opacity-0 md:px-12 md:pb-20"
   return (
-    <main style={{ background: pal.bg, color: pal.fg }}>
+    <main id="conteudo" tabIndex={-1} style={{ background: pal.bg, color: pal.fg }}>
       {/* the site's body is light; on this page any overscroll or gap must stay dark */}
       <style>{`html,body{background:${pal.bg} !important}`}</style>
       <section ref={ref} id="hero" className="relative h-[1000vh] md:h-[600vh]">
@@ -909,7 +912,7 @@ export function EyePage({ pal }: { pal: Palette }) {
                 </h1>
               </div>
             </div>
-            <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 px-5 pb-20 md:gap-6 md:px-12">
+            <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 px-5 pb-32 md:gap-6 md:px-12 md:pb-20">
               <span className="shrink-0 text-[clamp(3.2rem,6vw,5.4rem)] leading-[0.8]" style={{ ...display, color: pal.a1 }}>{tx.YEARS}</span>
               <p className={`${body} max-w-xs pb-0.5`}>{tx.SCOPE}</p>
             </div>
@@ -944,7 +947,7 @@ export function EyePage({ pal }: { pal: Palette }) {
           </div>
 
           {/* index + a way out for people who only want to evaluate */}
-          <div className={`${label} absolute bottom-6 left-5 flex items-center gap-4 whitespace-nowrap md:left-12 md:gap-5`} style={{ color: pal.mute }}>
+          <div className={`${label} absolute bottom-6 left-5 flex items-center gap-4 whitespace-nowrap max-md:hidden md:left-12 md:gap-5`} style={{ color: pal.mute }}>
             <span ref={hud} className="hidden sm:inline" style={{ color: pal.a1 }}>01 / 06 · {tx.HUD[0]}</span>
             <button onClick={go("index")} data-cursor={lang === "en" ? "go ↓" : "ir ↓"} className="s-ghost border px-3 py-1.5" style={{ borderColor: `${pal.fg}66`, color: pal.fg }}><span className="md:hidden">{tx.INDEX}</span><span className="hidden md:inline">{tx.SKIP}</span></button>
           </div>

@@ -9,6 +9,7 @@ import { AsciiClose } from "./ascii-close"
 import { EGG_ITEMS, EggIntro, SurfaceLink } from "./egg"
 import { BuildsGallery, Journey, OwnProjects } from "./more-sections"
 import { Lenswall } from "./lenswall"
+import { MotionToggle } from "../motion-toggle"
 import { WormholeScene } from "./wormhole"
 
 const ACTS: Act[] = [
@@ -22,7 +23,8 @@ const ACTS: Act[] = [
 
 export function PageDescent({ pal }: { pal: Palette }) {
   return (
-    <main>
+    <main id="conteudo" tabIndex={-1}>
+      <div className="fixed right-4 top-4 z-[60]"><MotionToggle pal={pal} en={false} /></div>
       <WormholeScene pal={pal} id="hero" cases={EGG_ITEMS} unit="projeto" outro="DE ONDE TUDO VEM ↓">
         <EggIntro pal={pal} />
       </WormholeScene>

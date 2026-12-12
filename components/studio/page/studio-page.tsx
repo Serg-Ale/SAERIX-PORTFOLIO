@@ -32,7 +32,7 @@ export function StudioPage({ pal }: { pal: Palette }) {
   const CASES = casesFor(en ? "en" : "pt")
   const S = (x: string) => (en ? STACK_EN[x] ?? x : x)
   return (
-    <main style={{ background: pal.bg, color: pal.fg }}>
+    <main id="conteudo" tabIndex={-1} style={{ background: pal.bg, color: pal.fg }}>
       <style>{`html,body{background:${pal.bg} !important}`}</style>
       <StudioNav pal={pal} current="estudio" />
 

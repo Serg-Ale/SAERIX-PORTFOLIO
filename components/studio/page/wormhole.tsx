@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react"
 import { rgb, type Palette } from "../palettes"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 import type { CaseItem } from "./tunnel-section"
+import { isStill, watchStill } from "@/lib/motion"
 
 // rows of the dithered canvas; a phone gets fewer (the pixels stay about the same size on its smaller screen) so the
 // per-pixel scene keeps its frame rate. The easter-egg dive draws on the same grid so its last frame is this one's first.
@@ -104,6 +105,8 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
     // on a tall screen the hole sits above the title instead of on it; falling, it comes back to the centre
     const cy0 = holeLift()
     const s = st.current
+    let still = isStill()
+    const offMotion = watchStill((v) => { still = v })
     let raf = 0, lastP = -1, lastDraw = 0
     const set = (i: number, c: number[]) => {
       img.data[i] = c[0]
@@ -132,7 +135,7 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
       if (!s.inView) return
       // still: the swirl keeps going at 30 fps; scrolling or falling: every frame
       const moving = Math.abs(s.p - lastP) > 0.00005 || Math.abs(s.mx - s.cmx) > 0.002 || Math.abs(s.my - s.cmy) > 0.002
-      if (!moving && tms - lastDraw < 32) return
+      if (!moving && (still || tms - lastDraw < 32)) return
       lastP = s.p
       lastDraw = tms
       const t = tms / 1000
@@ -218,6 +221,7 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
     raf = requestAnimationFrame(draw)
     return () => {
       cancelAnimationFrame(raf)
+      offMotion()
       removeEventListener("pointermove", onMove)
     }
   }, [pal, A])

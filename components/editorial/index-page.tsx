@@ -43,7 +43,7 @@ export async function IndexPage({ series, locale }: { series: SeriesType; locale
   const entries = [...(series === "essay" ? essays : labs)].sort(byCode)
 
   return (
-    <main className="min-h-screen">
+    <main id="conteudo" tabIndex={-1} className="min-h-screen">
       <SkipLink targetId="editorial-content" />
       <div id="editorial-content" className="ed" data-series={series}>
         <EdStudio series={series} />

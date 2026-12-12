@@ -10,6 +10,7 @@
 // Colours come from the palette (--pal-*, written by usePalette). Only transform and opacity change.
 
 import { useEffect, useRef } from "react"
+import { useStill } from "@/lib/use-still"
 
 const CLICKABLE = 'a[href], button, [role="tab"], summary, label[for], [data-cursor]'
 
@@ -36,9 +37,10 @@ export function MagneticCursor() {
   const text = useRef<HTMLSpanElement>(null)
   const tag = useRef<HTMLDivElement>(null)
 
+  const still = useStill()
   useEffect(() => {
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (still) return
     const html = document.documentElement
     const d = dot.current!, r = ring.current!, f = fill.current!, t = text.current!, g = tag.current!
     const m = { x: -100, y: -100 }, c = { x: -100, y: -100 }
@@ -108,7 +110,7 @@ export function MagneticCursor() {
       removeEventListener("popstate", reset)
       removeEventListener("portal:arrived", reset)
     }
-  }, [])
+  }, [still])
 
   return (
     <>

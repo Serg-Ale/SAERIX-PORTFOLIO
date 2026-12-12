@@ -6,6 +6,7 @@
 import { type RefObject, useEffect, useRef } from "react"
 import { AsciiCanvas, FrameBudget, NOISE, RAMP, glyph } from "@/components/studio/page/ascii-engine"
 import { BPM, type Deck, type Levels } from "./deck"
+import { isStill } from "@/lib/motion"
 
 export type Tap = { key: number; at: number }
 type Point = { x: number; y: number }
@@ -577,7 +578,7 @@ export function Ascii({ scene, deck, taps, still = false, className = "" }: { sc
     // when the scene is the whole wall behind a section, it follows the pointer and breaks when clicked
     const wall = el.parentElement?.matches("[data-wall]") ? el.parentElement : null
     const calm = scene === "strings" // the piano never glitches
-    const reduced = still || matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduced = still || isStill()
     const small = document.createElement("canvas")
     const g = small.getContext("2d", { willReadFrequently: true })!
     const budget = new FrameBudget(30)

@@ -5,6 +5,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { isStill } from "@/lib/motion"
 
 const FACES: { f: string; s?: string; w?: number }[] = [
   { f: "var(--font-bebas), Impact, sans-serif" },
@@ -41,7 +42,7 @@ export function ShuffleText({ text, className, style, accent, radius = 90, delay
       }
       timers.push(window.setTimeout(() => settle(s), start + frames * 55))
     }
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduce = isStill()
     // freeze each letter at the width of its final glyph, then run the intro
     const init = () => {
       spans.forEach((s) => {

@@ -16,6 +16,7 @@ import { BPM, DROP_AT, Deck, START_AT } from "./deck"
 import { PaletteDots, useSaerixPalette } from "./palette"
 import { createStage } from "./visuals"
 import "./saerix.css"
+import { isStill } from "@/lib/motion"
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`
@@ -50,7 +51,7 @@ export function SaerixExperience() {
   useEffect(() => {
     if (!deck) return
     const el = root.current!
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduced = isStill()
     const stage = createStage(canvas.current!, "/assets/lxndr/lxndr-hero.jpg", reduced)
     const $ = (s: string) => el.querySelector<HTMLElement>(s)!
     const heroEl = $("[data-hero]"), story = $("[data-story]"), drop = $("[data-drop]"), clock = $("[data-clock]"), records = $("#registros")

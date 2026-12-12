@@ -10,6 +10,8 @@ import { holeColours, paintHole } from "./hole-render"
 import { startDive } from "./hole-dive"
 import type { CaseItem } from "./tunnel-section"
 import { baseOf } from "./studio"
+import { isStill } from "@/lib/motion"
+import { useStill } from "@/lib/use-still"
 
 export const EGG_ITEMS: CaseItem[] = [
   {
@@ -43,9 +45,10 @@ export const EGG_ITEMS: CaseItem[] = [
 const BRASA = PALETTES.find((x) => x.key === "brasa") ?? PALETTES[0]
 const PX = 2.5 // css px per grid pixel on the button
 const GRID = 76 // grid pixels across the button's canvas
-const hasReduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches
+const hasReduce = isStill
 function BlackHole({ depth, radius, stop }: { depth: React.RefObject<number>; radius: React.RefObject<number>; stop: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const still = useStill()
   useEffect(() => {
     if (stop) return
     const cv = ref.current!
@@ -53,7 +56,7 @@ function BlackHole({ depth, radius, stop }: { depth: React.RefObject<number>; ra
     cv.width = cv.height = GRID
     const img = g.createImageData(GRID, GRID)
     const C = holeColours(BRASA)
-    const reduce = hasReduce()
+    const reduce = still
     let L = depth.current ?? 0, raf = 0, drawn = 0
     const frame = (now: number) => {
       if (!reduce) raf = requestAnimationFrame(frame)
@@ -68,7 +71,7 @@ function BlackHole({ depth, radius, stop }: { depth: React.RefObject<number>; ra
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [depth, radius, stop])
+  }, [depth, radius, stop, still])
   return <canvas ref={ref} aria-hidden className="pointer-events-none absolute left-1/2 top-1/2"
     style={{ width: GRID * PX, height: GRID * PX, transform: "translate(-50%, -50%)", imageRendering: "pixelated", opacity: stop ? 0 : 1 }} />
 }
@@ -132,7 +135,7 @@ export function HoleTrigger({ pal, hideOver = [] }: { pal: Palette; hideOver?: s
     <>
       <button onClick={dive} title={dare || (en ? "don’t click" : "não clique")} aria-label={en ? "Enter the backstage" : "Entrar nos bastidores"}
         aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined} data-cursor={en ? "fall in" : "cair"}
-        className={`egg-hole group fixed bottom-6 right-6 ${diving ? "z-[1001]" : "z-[60]"} grid h-11 w-11 place-items-center rounded-full transition-opacity duration-300 ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
+        className={`egg-hole group fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-6 md:bottom-6 ${diving ? "z-[1001]" : "z-[60]"} grid h-11 w-11 place-items-center rounded-full transition-opacity duration-300 ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
         style={{ ["--a" as string]: pal.a1, ["--beat" as string]: beat }}>
         {/* the dare, to the left of the hole */}
         <span aria-hidden className="egg-dare pointer-events-none absolute right-full top-1/2 mr-8 whitespace-nowrap px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em]"

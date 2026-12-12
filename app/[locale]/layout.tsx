@@ -10,6 +10,7 @@ import { notFound } from "next/navigation"
 import { ThemeProvider } from "@/components/shared/theme-provider"
 import { MagneticCursor } from "@/components/shared/magnetic-cursor"
 import { paletteScript } from "@/components/studio/palettes"
+import { MOTION_SCRIPT } from "@/lib/motion"
 import "./globals.css"
 
 const geist = Geist({ 
@@ -175,6 +176,7 @@ export default async function RootLayout({
     <html lang={locale} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: paletteScript }} />
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
         <style>{`html[data-pal-wait] body{visibility:hidden}`}</style>
       </head>
       <body className={`${geist.variable} ${geistMono.variable} ${bebasNeue.variable} ${interTight.variable} ${literata.variable} font-sans antialiased`}>

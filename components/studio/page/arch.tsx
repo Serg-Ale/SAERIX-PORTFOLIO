@@ -7,10 +7,10 @@
 
 "use client"
 
-import { useEffect, useState } from "react"
 import type { Palette } from "../palettes"
 import { ARCH_EN } from "./arch-en"
 import { useLang } from "./studio"
+import { useStill } from "@/lib/use-still"
 
 type Kind = "entry" | "core" | "service" | "data" | "external" | "device" | "decision" | "result" | "ops" | "security" | "org"
 type Node = { id: string; kind: Kind; label: string; sub?: string; tag?: string; x: number; y: number; w: number; h: number }
@@ -132,8 +132,7 @@ export function ArchDiagram({ pal, arch, className, label: aria, legend = true, 
   const L = (x?: string) => (x && en ? ARCH_EN[x] ?? x : x ?? "")
   const lit = (id?: string) => !focus || (id !== undefined && focus.has(id))
   const fade = { transition: "opacity .45s ease" }
-  const [motion, setMotion] = useState(false)
-  useEffect(() => setMotion(!matchMedia("(prefers-reduced-motion: reduce)").matches), [])
+  const motion = !useStill()
   const mono = { fontFamily: "var(--font-geist-mono), ui-monospace, monospace" }
   const stroke = (k: Kind) => (k === "core" ? pal.a2 : k === "result" ? pal.a1 : k === "external" || k === "decision" ? `${pal.fg}55` : `${pal.fg}8c`)
   const id = aria.replace(/\W+/g, "")
