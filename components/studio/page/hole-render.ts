@@ -7,9 +7,11 @@
 import { rgb, type Palette } from "../palettes"
 
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16)
+// integer hash of a lattice point, 0..1. Called per pixel per frame (stars) and four times per noise lookup, so it avoids Math.sin
 export const hash = (x: number, y: number) => {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
-  return s - Math.floor(s)
+  let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 export const vnoise = (x: number, y: number) => {
   const xi = Math.floor(x), yi = Math.floor(y)

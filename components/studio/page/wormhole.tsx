@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react"
 import { rgb, type Palette } from "../palettes"
 import { clamp, smooth, useStickyProgress } from "./scroll"
 import type { CaseItem } from "./tunnel-section"
+import { BAYER, hash, vnoise } from "./hole-render"
 import { isStill, watchStill } from "@/lib/motion"
 
 // rows of the dithered canvas; a phone gets fewer (the pixels stay about the same size on its smaller screen) so the
@@ -19,18 +20,6 @@ const GAP = 520
 const PERSPECTIVE = 900
 const START = 4 // frames of empty tunnel before the first one, so it emerges from far away
 const HOLE_VH = 420
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16)
-const hash = (x: number, y: number) => {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
-  return s - Math.floor(s)
-}
-const vnoise = (x: number, y: number) => {
-  const xi = Math.floor(x), yi = Math.floor(y)
-  const xf = x - xi, yf = y - yi
-  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf)
-  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1)
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
-}
 // Math.hypot is several times slower than the square root it stands for, and these run per pixel per frame
 const len2 = (x: number, y: number) => Math.sqrt(x * x + y * y)
 const mix3 = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
@@ -108,6 +97,8 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
     let still = isStill()
     const offMotion = watchStill((v) => { still = v })
     let raf = 0, lastP = -1, lastDraw = 0
+    // how long a draw takes (smoothed): scrolling redraws no more often than every 1.5x that, so a slow machine keeps frame budget for the page
+    let cost = 0
     const set = (i: number, c: number[]) => {
       img.data[i] = c[0]
       img.data[i + 1] = c[1]
@@ -136,6 +127,8 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
       // still: the swirl keeps going at 30 fps; scrolling or falling: every frame
       const moving = Math.abs(s.p - lastP) > 0.00005 || Math.abs(s.mx - s.cmx) > 0.002 || Math.abs(s.my - s.cmy) > 0.002
       if (!moving && (still || tms - lastDraw < 32)) return
+      if (moving && tms - lastDraw < Math.min(66, cost * 1.5)) return
+      const t0 = performance.now()
       lastP = s.p
       lastDraw = tms
       const t = tms / 1000
@@ -217,6 +210,7 @@ export function WormholeScene({ pal, cases, id, children, outro, unit = "case" }
         }
       }
       ctx.putImageData(img, 0, 0)
+      cost += (performance.now() - t0 - cost) * 0.2
     }
     raf = requestAnimationFrame(draw)
     return () => {
