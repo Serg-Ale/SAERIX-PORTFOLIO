@@ -50,6 +50,12 @@ Before opening a PR: `pnpm typecheck && pnpm lint && pnpm build`.
 
 pnpm is told not to run dependency install scripts (`allowBuilds` in `pnpm-workspace.yaml`): the build does not need them and images are served unoptimized.
 
+## Accessibility and motion
+
+- **Skip link** on every studio page, first in the tab order. On the home it jumps past the scroll-driven hero to the work.
+- **Motion switch** (pause icon in the header, labelled in the menu, and on the backstage). `lib/motion.ts` is the single source of truth: the saved choice wins, otherwise the system's "reduce motion" setting, followed live. "Still" stops everything that moves on its own (canvas idle animation, loops, autoplay, CSS animations and transitions via `html.still`); scroll-driven movement still follows the reader. Canvas scenes read it with `isStill()` / `watchStill()`, components with `useStill()` from `lib/use-still.ts` (a client module: `lib/motion.ts` stays importable from Server Components).
+- **Phone**: a bottom bar with Work, Studio, Contact and Menu, and 44 px touch targets in the header. The menu is a modal dialog: focus moves in, Esc closes it and focus returns to what opened it.
+
 ## Layout
 
 ```
@@ -65,7 +71,7 @@ components/
 content/               MDX: essays, lab notes
 messages/              en and pt-BR strings
 i18n/                  next-intl routing
-lib/                   Constants and blog loaders
+lib/                   Constants, blog loaders, motion (motion.ts, use-still.ts)
 public/work/           Screenshots and clips of the cases
 docs/                  Design direction, specs and agent docs
   archive/             Superseded notes, old screenshots and design iterations
@@ -79,7 +85,8 @@ docs/                  Design direction, specs and agent docs
 - The production build fetches Google Fonts and can fail once on a transient network error; a retry passes.
 - There is no automated browser QA yet (viewport matrix, accessibility checks, performance budget) and no unit tests.
 - Some copy is still marked `DRAFT` in the source, waiting for approval.
-- Motion respects `prefers-reduced-motion`, but there is no visible pause control and no full accessibility audit.
+- Accessibility is built in (see below) but has not had a full audit with axe or a screen reader.
+- The `/saerix` pages follow the motion setting but have no switch of their own yet; the studio pages and the backstage do.
 
 ## License
 
