@@ -7,11 +7,11 @@
 import { rgb, type Palette } from "../palettes"
 
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16)
-const hash = (x: number, y: number) => {
+export const hash = (x: number, y: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
   return s - Math.floor(s)
 }
-const vnoise = (x: number, y: number) => {
+export const vnoise = (x: number, y: number) => {
   const xi = Math.floor(x), yi = Math.floor(y)
   const xf = x - xi, yf = y - yi
   const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf)
@@ -35,12 +35,14 @@ export type HoleColours = { bg: number[]; fg: number[]; a1: number[]; a2: number
 export const holeColours = (p: Palette): HoleColours => ({ bg: rgb(p.bg), fg: rgb(p.fg), a1: rgb(p.a1), a2: rgb(p.a2) })
 
 // img: W x H grid; (cx, cy, rh) in grid pixels; t in seconds (performance.now()/1000, so the swirl is in phase with
-// the scene's); gain dims the disk and glow (the button's quieter early stages); tilt as the scene's tiltF.
-export function paintHole(img: ImageData, cx: number, cy: number, rh: number, t: number, C: HoleColours, gain = 1, tilt = 0.27) {
+// the scene's); gain dims the disk and glow (the button's quieter early stages); tilt as the scene's tiltF; roll turns
+// the whole disk about the hole, as the scene's camera does while falling (0 = the surface, where the button sits).
+export function paintHole(img: ImageData, cx: number, cy: number, rh: number, t: number, C: HoleColours, gain = 1, tilt = 0.27, roll = 0) {
   const { width: W, height: H, data } = img
   data.fill(0)
   const put = (i: number, c: number[]) => { data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = 255 }
   const ringW = 0.62 // the photon ring's width in grid pixels, as in the scene
+  const cr = Math.cos(roll), sr = Math.sin(roll)
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const X = x + 0.5 - cx, Y = y + 0.5 - cy
@@ -49,15 +51,16 @@ export function paintHole(img: ImageData, cx: number, cy: number, rh: number, t:
       if (q > 4.8) continue
       const i = (y * W + x) * 4
       const th = BAYER[(y & 3) * 4 + (x & 3)]
-      const yr = Y / tilt
-      const a = Math.atan2(yr, X)
-      let b = disk(len2(X, yr) / rh, a, t) * gain
+      const xr = X * cr + Y * sr, yrr = -X * sr + Y * cr
+      const yr = yrr / tilt
+      const a = Math.atan2(yr, xr)
+      let b = disk(len2(xr, yr) / rh, a, t) * gain
       let col = b > 0.72 ? C.fg : b > 0.42 ? C.a2 : C.a1
       const front = yr > 0 && b > 0
       if (q > 1.0 && q < 2.3) {
         const dr = 1.6 + (q - 1) * 2.3
-        const wgt = (0.35 + 0.65 * Math.pow(Math.abs(Y) / (rr + 1e-5), 1.1)) * (1 - (q - 1) / 1.3)
-        const lb = disk(dr, Math.atan2(Y, X), t) * wgt * 1.05 * gain
+        const wgt = (0.35 + 0.65 * Math.pow(Math.abs(yrr) / (rr + 1e-5), 1.1)) * (1 - (q - 1) / 1.3)
+        const lb = disk(dr, Math.atan2(Y, X) + roll, t) * wgt * 1.05 * gain
         if (lb > b) { b = lb; col = lb > 0.72 ? C.fg : lb > 0.42 ? C.a2 : C.a1 }
       }
       const pr = Math.exp(-Math.pow((rr - 1.07 * rh) / ringW, 2))

@@ -7,7 +7,7 @@ import { useRouter, usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { PALETTES, type Palette } from "../palettes"
 import { holeColours, paintHole } from "./hole-render"
-import { holeLift, sceneRows } from "./wormhole"
+import { startDive } from "./hole-dive"
 import type { CaseItem } from "./tunnel-section"
 import { baseOf } from "./studio"
 
@@ -73,37 +73,6 @@ function BlackHole({ depth, radius, stop }: { depth: React.RefObject<number>; ra
     style={{ width: GRID * PX, height: GRID * PX, transform: "translate(-50%, -50%)", imageRendering: "pixelated", opacity: stop ? 0 : 1 }} />
 }
 
-// The fall: a full-screen canvas on the scene's own grid (sceneRows), where the hole travels from the button to where the
-// scene's black hole sits on its first frame and grows to its radius. The last frame is the scene's first.
-function Dive({ from }: { from: { x: number; y: number; r: number } }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const cv = ref.current!
-    const g = cv.getContext("2d")!
-    const H = sceneRows(), W = Math.max(80, Math.round((H * innerWidth) / innerHeight))
-    cv.width = W
-    cv.height = H
-    const img = g.createImageData(W, H)
-    const C = holeColours(BRASA)
-    const k = H / innerHeight // grid pixels per css px
-    const wide = innerWidth > innerHeight * 1.1
-    const x0 = from.x * k, y0 = from.y * k, r0 = from.r * k
-    const x1 = W / 2 + (wide ? 0.2 : 0) * H, y1 = H / 2 + holeLift() * H, r1 = (wide ? 0.105 : 0.088) * H
-    const start = performance.now()
-    let raf = 0
-    const frame = (now: number) => {
-      const p = Math.min(1, (now - start) / 900)
-      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
-      paintHole(img, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, r0 + (r1 - r0) * e, now / 1000, C)
-      g.putImageData(img, 0, 0)
-      raf = requestAnimationFrame(frame)
-    }
-    raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
-  }, [from])
-  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[1001] h-full w-full" style={{ imageRendering: "pixelated" }} />
-}
-
 const DARE = {
   pt: ["", "não clique", "sério, não clique", "tá bom… clique"],
   en: ["", "don’t click", "seriously, don’t", "fine… click it"],
@@ -117,7 +86,7 @@ export function HoleTrigger({ pal, hideOver = [] }: { pal: Palette; hideOver?: s
   const depth = useRef(0)
   const radius = useRef(11)
   const hole = useRef<HTMLSpanElement>(null)
-  const [diving, setDiving] = useState<{ x: number; y: number; r: number } | null>(null)
+  const [diving, setDiving] = useState(false)
   const key = hideOver.join(",")
   useEffect(() => {
     const els = key ? key.split(",").map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e) : []
@@ -146,17 +115,16 @@ export function HoleTrigger({ pal, hideOver = [] }: { pal: Palette; hideOver?: s
     addEventListener("resize", onScroll)
     return () => { cancelAnimationFrame(raf); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll) }
   }, [])
-  // The dive hands over to the backstage scene. The hole travels to where the scene's black hole sits on its first frame
-  // (centre-right on a wide screen, centred on a tall one) and grows to the same horizon radius, while the page darkens
-  // to the scene's background around it; then the route changes underneath and the scene takes over in the same place.
+  // The fall (hole-dive.ts): the hole grows from this button to where the scene's black hole sits on its first frame,
+  // eating the page on the way; the route changes underneath it, and the scene takes over in the same place.
   const dive = () => {
     if (diving) return
     sessionStorage.setItem("egg-return", location.pathname + location.search)
     const base = baseOf(pathname)
-    const reduce = hasReduce()
     const b = hole.current?.getBoundingClientRect()
-    setDiving(b && !reduce ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: radius.current } : { x: -999, y: -999, r: 1 })
-    setTimeout(() => { router.push(`${base}/bastidores`); window.scrollTo(0, 0) }, reduce ? 250 : 950)
+    const from = b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: radius.current } : { x: innerWidth - 40, y: innerHeight - 40, r: 11 }
+    startDive(from, () => { router.push(`${base}/bastidores`); window.scrollTo(0, 0) }, hasReduce())
+    setDiving(true)
   }
   const dare = DARE[en ? "en" : "pt"][stage]
   const beat = ["2.6s", "1.9s", "1.3s", "0.9s"][stage]
@@ -177,9 +145,6 @@ export function HoleTrigger({ pal, hideOver = [] }: { pal: Palette; hideOver?: s
           </span>
         </span>
       </button>
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-[1000]"
-        style={{ background: BRASA.bg, opacity: diving ? 1 : 0, transition: "opacity 600ms ease-in 100ms", visibility: diving ? "visible" : "hidden" }} />
-      {diving && diving.x > -999 && <Dive from={diving} />}
       <style>{`@keyframes egg-beat{0%,100%{transform:scale(1)}12%{transform:scale(1.08)}24%{transform:scale(.98)}}
 @keyframes egg-tease{0%,86%,100%{transform:translate(0,-50%)}90%{transform:translate(-5px,-50%)}94%{transform:translate(2px,-50%)}}
 .egg-core{animation:egg-beat var(--beat) ease-in-out infinite}
