@@ -215,7 +215,7 @@ const PATH = [
   ["2022", "1º papel de dev, time de 12"],
   ["2023", "Plantão de sistemas críticos"],
   ["2024", "Aeon: front end e landing"],
-  ["2026", "Pleno · sócio na Kaizen"],
+  ["2026", "Sócio na Kaizen"],
 ]
 
 export function Journey({ pal, id }: { pal: Palette; id?: string }) {

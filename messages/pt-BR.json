@@ -946,23 +946,23 @@
     "role": "Engenheiro de Software",
     "roleLine": "TypeScript, Next.js e Desenvolvimento Aplicado a IA",
     "location": "Londrina, PR — Brasil",
-    "status": "Atualmente construindo dois produtos de ponta a ponta na Aeon Audio, e tocando a Kaizen como sócio técnico.",
+    "status": "Atualmente tocando a Kaizen como sócio técnico. Antes, construí dois produtos de ponta a ponta na Aeon Audio.",
     "bioFragments": [
-      "Desenvolvedor com base sólida em TypeScript e Next.js — atuando em dois produtos na Aeon Audio, e como sócio técnico em uma segunda empresa.",
-      "Combino execução técnica com maturidade de produto: liderei a reconstrução de um SaaS do zero, desenhei toda a interação cliente-produto de ponta a ponta, e mentoro um estagiário.",
+      "Desenvolvedor com base sólida em TypeScript e Next.js — atuei em dois produtos na Aeon Audio e hoje sou sócio técnico em uma segunda empresa.",
+      "Combino execução técnica com maturidade de produto: liderei a reconstrução de um SaaS do zero, desenhei toda a interação cliente-produto de ponta a ponta, e mentorei um estagiário.",
       "Sou naturalmente curioso. Quando algo não parece certo, eu construo uma solução melhor em vez de contornar o problema."
     ],
     "experience": [
       {
         "role": "Engenheiro de Software",
-        "period": "Jan 2025 — Presente",
+        "period": "Jan 2025 — Nov 2026",
         "location": "Ponta Grossa, PR (Remoto)",
         "bullets": [
           "Um dos desenvolvedores líderes, full-stack, num time de 4 a 5 pessoas, em dois produtos.",
           "Liderei a reconstrução do MVP da plataforma de DJs/produtores em TypeScript/Next.js depois que um ciclo anterior travou antes de ir ao ar — agora em produção.",
           "Desenhei e construí integrações n8n para o Corta Aí, incluindo chatbots de IA generativa e WhatsApp lidando com fluxos reais de agendamento.",
-          "Incorporo IA no próprio ciclo de desenvolvimento — revisão, prototipagem, produtividade do dia a dia.",
-          "Mentoro um estagiário, acompanhando seu crescimento técnico e autonomia."
+          "Incorporei IA no próprio ciclo de desenvolvimento — revisão, prototipagem, produtividade do dia a dia.",
+          "Mentorei um estagiário, acompanhando seu crescimento técnico e autonomia."
         ]
       },
       {
@@ -986,12 +986,12 @@
     ],
     "projectTaglines": [
       "Plataforma de transparência política: como os deputados brasileiros realmente votam versus o que prometem.",
-      "Plataforma de feedback para DJs/produtores — o produto que lidero no meu trabalho principal.",
+      "Plataforma de feedback para DJs/produtores — o produto que liderei na Aeon Audio.",
       "O site que você está olhando agora."
     ],
     "education": {
       "degree": "Análise e Desenvolvimento de Sistemas",
-      "period": "Jul 2022 — Dez 2025"
+      "period": "Jul 2022 — Presente"
     },
     "languages": [
       {

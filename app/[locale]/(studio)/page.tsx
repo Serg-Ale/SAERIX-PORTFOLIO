@@ -40,7 +40,6 @@ const personSchema = {
     "https://linkedin.com/in/serg-alexandre",
   ],
   worksFor: [
-    { "@type": "Organization", name: "Aeon Tech" },
     { "@type": "Organization", name: "Kaizen" },
   ],
   alumniOf: { "@type": "EducationalOrganization", name: "UTFPR" },

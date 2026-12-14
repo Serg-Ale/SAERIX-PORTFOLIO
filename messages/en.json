@@ -946,23 +946,23 @@
     "role": "Software Engineer",
     "roleLine": "TypeScript, Next.js & AI-Applied Development",
     "location": "Londrina, PR — Brazil",
-    "status": "Currently building two products end-to-end at Aeon Audio, and running Kaizen as a technical partner.",
+    "status": "Currently running Kaizen as a technical partner. Before that, I built two products end to end at Aeon Audio.",
     "bioFragments": [
-      "Developer with a solid foundation in TypeScript and Next.js — working across two products at Aeon Audio, and as a technical partner at a second company.",
-      "I combine technical execution with product maturity: I've led a ground-up SaaS rebuild, designed a full client-product interaction end to end, and mentor an intern.",
+      "Developer with a solid foundation in TypeScript and Next.js — worked across two products at Aeon Audio, and now a technical partner at a second company.",
+      "I combine technical execution with product maturity: I've led a ground-up SaaS rebuild, designed a full client-product interaction end to end, and mentored an intern.",
       "I'm naturally curious. When something doesn't feel right, I build a better solution instead of working around it."
     ],
     "experience": [
       {
         "role": "Software Engineer",
-        "period": "Jan 2025 — Present",
+        "period": "Jan 2025 — Nov 2026",
         "location": "Ponta Grossa, PR (Remote)",
         "bullets": [
           "One of the lead developers, full-stack, on a 4–5 person team, across two products.",
           "Led the MVP rebuild of the DJ/producer platform in TypeScript/Next.js after a prior cycle stalled before shipping — now live in production.",
           "Designed and built n8n integrations for Corta Aí, including generative-AI and WhatsApp chatbots handling real booking flows.",
-          "Embeds AI into the development cycle itself — review, prototyping, day-to-day productivity.",
-          "Mentors an intern, tracking their technical growth and autonomy."
+          "Embedded AI into the development cycle itself — review, prototyping, day-to-day productivity.",
+          "Mentored an intern, tracking their technical growth and autonomy."
         ]
       },
       {
@@ -986,12 +986,12 @@
     ],
     "projectTaglines": [
       "Political transparency platform: how Brazilian congresspeople actually vote vs. what they promise.",
-      "DJ/producer feedback platform — the product I lead at my day job.",
+      "DJ/producer feedback platform — the product I led at Aeon Audio.",
       "The site you're looking at right now."
     ],
     "education": {
       "degree": "Systems Analysis and Development",
-      "period": "Jul 2022 — Dec 2025"
+      "period": "Jul 2022 — Present"
     },
     "languages": [
       {

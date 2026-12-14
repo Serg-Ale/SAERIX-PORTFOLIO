@@ -13,7 +13,7 @@ import { Threads } from "./threads"
 import { CASE_META, CASE_META_EN, GoLink, OTHER_FRONTS, PortalLink, SLUGS, display, label, langOf, localeOf, sans, useBase } from "./studio"
 
 const FACTS: [string, string][] = [
-  ["Atuação", "Aeon Tech, Pleno · Kaizen, sócio"],
+  ["Atuação", "Kaizen, sócio · ex-Aeon Tech, Pleno"],
   ["Base", "Londrina, PR · remoto"],
   ["Idiomas", "Português nativo · inglês (EF SET 72/100)"],
   ["Formação", "ADS, UTFPR (em andamento)"],
@@ -21,7 +21,7 @@ const FACTS: [string, string][] = [
 
 // how decisions are made; each principle points at the case that proves it (case index, or -1 for stockrush)
 const CRITERIA: { t: string; d: string; proof: string; c: number }[] = [
-  { t: "Validação do problema", d: "Defino o produto com o time e o PO antes da primeira linha de código.", proof: "Corta-aí: proposto e validado internamente, hoje em piloto com duas barbearias.", c: 0 },
+  { t: "Validação do problema", d: "Defino o produto com o time e o PO antes da primeira linha de código.", proof: "Corta-aí: proposto e validado internamente, levado a piloto com duas barbearias.", c: 0 },
   { t: "Regra de negócio como contrato", d: "Regra que custa dinheiro vira teste automatizado.", proof: "Corta-aí: dupla reserva, multi-tenancy e prazo de cancelamento cobertos por testes e2e.", c: 0 },
   { t: "Custo de operar, não só de construir", d: "Escolho infraestrutura pelo custo de manter em produção.", proof: "Corta-aí: Evolution API self-hosted, mais barata que a API oficial da Meta, com transbordo humano.", c: 0 },
   { t: "Decisão registrada", d: "Documento as decisões de arquitetura para quem chega depois.", proof: "Atrium: ADRs do acesso temporário, entrega contínua por GitLab CI até o Kubernetes.", c: 1 },
@@ -46,7 +46,7 @@ const FRENTE = {
 }
 // where the work happens right now: the breadth of the profile in one row
 const NOW: [string, string, string][] = [
-  ["Trabalho", "Aeon Tech", "Corta-aí e Aeon Audio"],
+  ["Trabalho", "Próxima vaga", "remoto, full stack pleno"],
   ["Sociedade", "Kaizen", "Atrium, acesso facial"],
   ["Voluntário", "Frente Trans Londrina", "dev principal da plataforma"],
   ["Código aberto", "stockrush e laboratório", "Java, IA e ferramentas"],
@@ -60,7 +60,7 @@ const SKILLS: [string, string[]][] = [
 ]
 
 const PROOF = [
-  { n: "4+ anos", l: "em engenharia de software; de júnior a pleno na Aeon Tech em 2 anos, hoje liderando um produto próprio" },
+  { n: "4+ anos", l: "em engenharia de software; de júnior a pleno na Aeon Tech em 1 ano; liderei ali um produto próprio" },
   { n: "200", l: "compradores simultâneos disputando 50 unidades, sem uma venda a mais (stockrush, Java e Spring Boot)" },
   { n: "80%+", l: "de cobertura de testes no Corta-aí, com as regras de negócio em e2e" },
   { n: "30–50", l: "incidentes por mês em on-call noturno de uma grande rede varejista (TCS)" },
@@ -69,13 +69,13 @@ const PROOF = [
 // ---------- English edition: same facts, same order ----------
 const EN = {
   FACTS: [
-    ["Role", "Aeon Tech, mid-level · Kaizen, partner"],
+    ["Role", "Kaizen, partner · formerly Aeon Tech, mid-level"],
     ["Based in", "Londrina, Brazil · remote"],
     ["Languages", "Portuguese, native · English (EF SET 72/100)"],
     ["Education", "Systems Analysis and Development, UTFPR (in progress)"],
   ] as [string, string][],
   CRITERIA: [
-    { t: "Validate the problem", d: "I define the product with the team and the PO before the first line of code.", proof: "Corta-aí: proposed and validated internally, now in pilot with two barbershops.", c: 0 },
+    { t: "Validate the problem", d: "I define the product with the team and the PO before the first line of code.", proof: "Corta-aí: proposed and validated internally, taken to a pilot with two barbershops.", c: 0 },
     { t: "Business rules as a contract", d: "A rule that costs money becomes an automated test.", proof: "Corta-aí: double booking, multi-tenancy and cancellation deadline covered by e2e tests.", c: 0 },
     { t: "The cost of running, not only of building", d: "I choose infrastructure by what it costs to keep in production.", proof: "Corta-aí: self-hosted Evolution API, cheaper than Meta's official API, with human handoff.", c: 0 },
     { t: "Decisions on record", d: "I document architecture decisions for whoever comes next.", proof: "Atrium: ADRs for temporary access, continuous delivery through GitLab CI to Kubernetes.", c: 1 },
@@ -89,7 +89,7 @@ const EN = {
   STOCKRUSH: { ...STOCKRUSH, tags: ["Back end · Java", "open source"], r: "Orders and payments in Java 25, Spring Boot and Angular, with a transactional outbox and a dead-letter queue. Tested with 200 buyers competing for 50 units, not one oversold." },
   FRENTE: { ...FRENTE, tags: ["Volunteer · lead developer", "launch in preparation"], r: "Platform for Frente Trans Londrina, a trans community front, since Nov 2026. I lead development and the visual identity with designers, the team and the front itself: palette, shapes and materials. Practical paths instead of a glossary, built for phones and accessible." },
   NOW: [
-    ["Work", "Aeon Tech", "Corta-aí and Aeon Audio"],
+    ["Work", "Next role", "remote, mid-level full stack"],
     ["Partnership", "Kaizen", "Atrium, facial access"],
     ["Volunteer", "Frente Trans Londrina", "lead developer of the platform"],
     ["Open source", "stockrush and laboratory", "Java, AI and tools"],
@@ -101,7 +101,7 @@ const EN = {
     ["Quality and AI", ["Automated tests", "Observability", "n8n", "Claude Code and agents", "Scrum", "Clean Code and SOLID"]],
   ] as [string, string[]][],
   PROOF: [
-    { n: "4+ years", l: "in software engineering; junior to mid-level at Aeon Tech in 2 years, now leading an in-house product" },
+    { n: "4+ years", l: "in software engineering; junior to mid-level at Aeon Tech in 1 year; led an in-house product there" },
     { n: "200", l: "concurrent buyers competing for 50 units, not one oversold (stockrush, Java and Spring Boot)" },
     { n: "80%+", l: "test coverage on Corta-aí, with the business rules in e2e" },
     { n: "30–50", l: "incidents a month on night on-call for a large retail chain (TCS)" },
@@ -129,8 +129,8 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
           </h2>
           <p className="mt-8 max-w-3xl text-[clamp(1.1rem,1.6vw,1.4rem)] leading-relaxed" style={sans}>
             {en
-              ? "Mid-level full stack, 4+ years. At Aeon Tech, I proposed and lead Corta-aí, a SaaS for barbershops already running in pilot: scheduling, WhatsApp, Pix billing and analytics. At Kaizen, I am a partner and answer for Atrium's facial access, from registration to the door opening. As a volunteer, I am the lead developer of the Frente Trans Londrina platform."
-              : "Full stack pleno, 4+ anos. Na Aeon Tech, propus e lidero o Corta-aí, SaaS para barbearias que já roda em piloto: agenda, WhatsApp, cobrança Pix e analytics. Na Kaizen, sou sócio e respondo pelo acesso facial do Atrium, do cadastro à porta abrir. Como voluntário, sou o dev principal da plataforma da Frente Trans de Londrina."}
+              ? "Mid-level full stack, 4+ years. At Aeon Tech, I proposed and led Corta-aí, a SaaS for barbershops that reached a pilot: scheduling, WhatsApp, Pix billing and analytics. At Kaizen, I am a partner and answer for Atrium's facial access, from registration to the door opening. As a volunteer, I am the lead developer of the Frente Trans Londrina platform."
+              : "Full stack pleno, 4+ anos. Na Aeon Tech, propus e liderei o Corta-aí, SaaS para barbearias que chegou a piloto: agenda, WhatsApp, cobrança Pix e analytics. Na Kaizen, sou sócio e respondo pelo acesso facial do Atrium, do cadastro à porta abrir. Como voluntário, sou o dev principal da plataforma da Frente Trans de Londrina."}
           </p>
           <ul aria-label={en ? "Where I work now" : "Onde atuo hoje"} className="mt-10 grid max-w-4xl grid-cols-2 gap-px md:grid-cols-4" style={{ background: `${pal.fg}1f`, border: `1px solid ${pal.fg}1f` }}>
             {NOW.map(([k, w, d]) => (

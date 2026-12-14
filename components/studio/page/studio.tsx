@@ -61,8 +61,8 @@ export const OTHER_FRONTS = (locale: string) => locale === "en" ? [
   { k: "Ensaios", n: "8 textos", d: "Tecnologia e cultura, da lan house ao feed.", href: `/${locale}/ensaios` },
   { k: "Som", n: "SAERIX", d: "DJ e compositor: do piano e da partitura à pista.", href: `/${locale}/saerix` },
 ]
-export const CREDS = "Aeon Tech · Kaizen · ex-TCS · inglês C2"
-export const CREDS_EN = "Aeon Tech · Kaizen · ex-TCS · English C2"
+export const CREDS = "Kaizen · ex-Aeon Tech · ex-TCS · inglês C2"
+export const CREDS_EN = "Kaizen · ex-Aeon Tech · ex-TCS · English C2"
 
 export const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 export const display = { fontFamily: "var(--font-bebas)" } as const
