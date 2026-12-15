@@ -1,5 +1,5 @@
 # SAERIX Portfolio - Robots.txt
-# https://saerix.vercel.app
+# https://serg-ale.tech
 
 User-agent: *
 Allow: /
@@ -11,10 +11,10 @@ Disallow: /*.map$
 Crawl-delay: 10
 
 # Sitemap location
-Sitemap: https://saerix.vercel.app/sitemap.xml
+Sitemap: https://serg-ale.tech/sitemap.xml
 
 # Host declaration
-Host: https://saerix.vercel.app
+Host: https://serg-ale.tech
 
 # Google-specific
 User-agent: Googlebot

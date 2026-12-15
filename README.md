@@ -2,7 +2,7 @@
 
 Personal site of Sérgio Alexandre, Full Stack Software Engineer, and of his electronic music project SAERIX.
 
-**Live:** [saerix.vercel.app](https://saerix.vercel.app) · [/en](https://saerix.vercel.app/en) · [/pt-BR](https://saerix.vercel.app/pt-BR)
+**Live:** [serg-ale.tech](https://serg-ale.tech) · [/en](https://serg-ale.tech/en) · [/pt-BR](https://serg-ale.tech/pt-BR)
 
 ## What is in it
 
@@ -46,7 +46,7 @@ pnpm dev        # http://localhost:3000
 
 Before opening a PR: `pnpm typecheck && pnpm lint && pnpm build`.
 
-`NEXT_PUBLIC_BASE_URL` overrides the site URL used for canonicals, the sitemap and Open Graph tags. It defaults to `https://saerix.vercel.app`.
+`NEXT_PUBLIC_BASE_URL` overrides the site URL used for canonicals, the sitemap and Open Graph tags. It defaults to `https://serg-ale.tech`.
 
 pnpm is told not to run dependency install scripts (`allowBuilds` in `pnpm-workspace.yaml`): the build does not need them and images are served unoptimized.
 
