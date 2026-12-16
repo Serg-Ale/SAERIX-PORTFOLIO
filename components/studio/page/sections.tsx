@@ -5,11 +5,11 @@ import type { CaseItem } from "./tunnel-section"
 
 export const CASES: CaseItem[] = [
   {
-    n: "01", t: "CORTA-AÍ", status: "piloto", d: "SaaS para barbearias: agenda, WhatsApp, Pix e análise por plano.",
-    stat: { n: "2", l: "barbearias em piloto, novas em onboarding" }, chips: ["Next.js", "NestJS", "PostgreSQL", "n8n"],
+    n: "01", t: "CORTA-AÍ", status: "piloto", d: "Sistema para barbearias: agenda, WhatsApp, Pix e análise por plano.",
+    stat: { n: "2", l: "barbearias em piloto" }, chips: ["Next.js", "NestJS", "PostgreSQL", "n8n"],
     img: "/work/corta-dashboard.jpg", url: "https://corta-ai-barber.com.br/",
     resp: [
-      "SaaS multi-tenant em Next.js, NestJS, PostgreSQL e n8n",
+      "Sistema multi-tenant em Next.js, NestJS, PostgreSQL e n8n",
       "API NestJS com dois pontos de entrada (painel web e chat) atrás de um BFF, com migrations TypeORM",
       "WhatsApp via n8n e Evolution API self-hosted, com fluxos fixos e transbordo para atendimento humano",
       "Cobrança recorrente por Pix (Asaas), planos, login por OTP e papéis por barbearia (RBAC)",
@@ -17,14 +17,14 @@ export const CASES: CaseItem[] = [
       "Priorização, QA, monitoramento pós-lançamento e mentoria técnica de um estagiário",
     ],
     res: [
-      "Produto proposto por mim e validado com o time e o PO; em piloto com 2 barbearias, com novas em onboarding",
+      "Produto proposto por mim e validado com o time e o PO; em piloto com 2 barbearias",
       "Agente de agendamento do MVP (n8n, LangChain, tool calling) evoluído para fluxos fixos com transbordo humano, a custo menor que a API oficial da Meta",
       "Cobrança diária com webhooks idempotentes (teste, carência e bloqueio) e painéis de análise por plano",
       "Regras de negócio protegidas por testes e2e: dupla reserva, multi-tenancy e prazo de cancelamento",
     ],
   },
   {
-    n: "02", t: "ATRIUM", status: "sócio · acesso facial", d: "Acesso a condomínios por reconhecimento facial, multi-tenant.",
+    n: "02", t: "ATRIUM", status: "pausado · acesso facial", d: "Acesso a condomínios por reconhecimento facial, multi-tenant.",
     stat: { n: "3", l: "países no time, trabalhando em inglês" }, chips: ["NestJS", "Next.js", "Prisma", "Kubernetes"],
     img: "/work/atrium-hero.jpg", focus: "66% 50%", url: "https://atrium.kaizentechbr.com.br/",
     resp: [
@@ -61,10 +61,10 @@ export const CASES: CaseItem[] = [
 // English edition of CASES: same facts, same order
 export const CASES_EN: CaseItem[] = [
   {
-    ...CASES[0], status: "pilot", d: "SaaS for barbershops: scheduling, WhatsApp, Pix billing and per-plan analytics.",
-    stat: { n: "2", l: "barbershops in pilot, more onboarding" },
+    ...CASES[0], status: "pilot", d: "Barbershop system: scheduling, WhatsApp, Pix billing and per-plan analytics.",
+    stat: { n: "2", l: "barbershops in pilot" },
     resp: [
-      "Multi-tenant SaaS in Next.js, NestJS, PostgreSQL and n8n",
+      "Multi-tenant system in Next.js, NestJS, PostgreSQL and n8n",
       "NestJS API with two entry points (web dashboard and chat) behind a BFF, with TypeORM migrations",
       "WhatsApp through n8n and a self-hosted Evolution API, with fixed flows and handoff to a human",
       "Recurring Pix billing (Asaas), plans, OTP login and per-barbershop roles (RBAC)",
@@ -72,14 +72,14 @@ export const CASES_EN: CaseItem[] = [
       "Prioritisation, QA, post-launch monitoring and technical mentoring of an intern",
     ],
     res: [
-      "Product I proposed and validated with the team and the PO; in pilot with 2 barbershops, more onboarding",
+      "Product I proposed and validated with the team and the PO; in pilot with 2 barbershops",
       "The MVP's scheduling agent (n8n, LangChain, tool calling) evolved into fixed flows with human handoff, at a lower cost than Meta's official API",
       "Daily billing with idempotent webhooks (trial, grace period and block) and per-plan analytics dashboards",
       "Business rules protected by e2e tests: double booking, multi-tenancy and cancellation deadline",
     ],
   },
   {
-    ...CASES[1], status: "partner · facial access", d: "Facial-recognition access for residential buildings, multi-tenant.",
+    ...CASES[1], status: "paused · facial access", d: "Facial-recognition access for residential buildings, multi-tenant.",
     stat: { n: "3", l: "countries in the team, working in English" },
     resp: [
       "The whole flow from a person's registration to the door opening, with temporary access and automatic events (NestJS, Next.js and Prisma)",

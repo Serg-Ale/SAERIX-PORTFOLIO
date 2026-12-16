@@ -31,22 +31,22 @@ export const tr = <V,>(lang: Lang, v: { pt: V; en: V }): V => v[lang]
 
 export const CASE_META_EN: { context: string; role: string; fronts: string[] }[] = [
   { context: "A product I proposed, validated with the team and the PO", role: "Full stack, from product to billing", fronts: ["Product and systems", "Automation and AI"] },
-  { context: "Kaizen, as a partner; team across Madrid, Mexico City and Brazil", role: "Full stack, from registration to the door opening", fronts: ["Product and systems", "Integrations"] },
+  { context: "Kaizen, as a partner (paused Nov 2026); team across Madrid, Mexico City and Brazil", role: "Full stack, from registration to the door opening", fronts: ["Product and systems", "Integrations"] },
   { context: "Aeon Tech, team of 4 to 5", role: "Product front end and landing page", fronts: ["Interface and motion", "Automation and AI"] },
 ]
 export const CASE_META: { context: string; role: string; fronts: string[] }[] = [
   { context: "Produto proposto por mim, validado com o time e o PO", role: "Full stack, do produto à cobrança", fronts: ["Produto e sistemas", "Automação e IA"] },
-  { context: "Kaizen, como sócio; time entre Madri, Cidade do México e Brasil", role: "Full stack, do cadastro à porta abrir", fronts: ["Produto e sistemas", "Integrações"] },
+  { context: "Kaizen, como sócio (pausada em nov/2026); time entre Madri, Cidade do México e Brasil", role: "Full stack, do cadastro à porta abrir", fronts: ["Produto e sistemas", "Integrações"] },
   { context: "Aeon Tech, time de 4 a 5 pessoas", role: "Front end do produto e landing page", fronts: ["Interface e motion", "Automação e IA"] },
 ]
 export const FRONTS: { t: string; d: string; cases: number[] }[] = [
-  { t: "Produto e sistemas", d: "SaaS multi-tenant, APIs, cobrança, regras de negócio protegidas por testes.", cases: [0, 1] },
+  { t: "Produto e sistemas", d: "Sistemas multi-tenant, APIs, cobrança, regras de negócio protegidas por testes.", cases: [0, 1] },
   { t: "Interface e motion", d: "Front end de produto, landing com GSAP, renderização própria em canvas.", cases: [2] },
   { t: "Automação e IA", d: "WhatsApp com n8n e Evolution API, agentes no MVP, transbordo humano.", cases: [0, 2] },
   { t: "Integrações", d: "Leitores faciais Hikvision e Control iD, webhooks idempotentes, Pix.", cases: [1, 0] },
 ]
 export const FRONTS_EN: { t: string; d: string; cases: number[] }[] = [
-  { t: "Product and systems", d: "Multi-tenant SaaS, APIs, billing, business rules protected by tests.", cases: [0, 1] },
+  { t: "Product and systems", d: "Multi-tenant systems, APIs, billing, business rules protected by tests.", cases: [0, 1] },
   { t: "Interface and motion", d: "Product front end, GSAP landing, custom canvas rendering.", cases: [2] },
   { t: "Automation and AI", d: "WhatsApp with n8n and Evolution API, agents in the MVP, human handoff.", cases: [0, 2] },
   { t: "Integrations", d: "Hikvision and Control iD facial readers, idempotent webhooks, Pix.", cases: [1, 0] },
@@ -61,8 +61,8 @@ export const OTHER_FRONTS = (locale: string) => locale === "en" ? [
   { k: "Ensaios", n: "8 textos", d: "Tecnologia e cultura, da lan house ao feed.", href: `/${locale}/ensaios` },
   { k: "Som", n: "SAERIX", d: "DJ e compositor: do piano e da partitura à pista.", href: `/${locale}/saerix` },
 ]
-export const CREDS = "Kaizen · ex-Aeon Tech · ex-TCS · inglês C2"
-export const CREDS_EN = "Kaizen · ex-Aeon Tech · ex-TCS · English C2"
+export const CREDS = "ex-Aeon Tech · ex-Kaizen · ex-TCS · inglês profissional"
+export const CREDS_EN = "ex-Aeon Tech · ex-Kaizen · ex-TCS · professional English"
 
 export const label = "font-mono text-[11px] uppercase tracking-[0.22em]"
 export const display = { fontFamily: "var(--font-bebas)" } as const
@@ -235,7 +235,7 @@ export function StudioFooter({ pal }: { pal: Palette }) {
       <p className={label} style={{ color: pal.a2 }}>{en ? "Contact" : "Contato"}</p>
       {/* DRAFT */}
       <p className="mt-3 max-w-3xl text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.86]" style={display}>{en ? "LET’S TALK." : "VAMOS CONVERSAR."}</p>
-      <p className="mt-4 max-w-xl text-[15px] leading-relaxed" style={{ ...sans, color: pal.mute }}>{en ? `Software Engineer · Mid-level Full Stack. ${CREDS_EN}.` : `Engenheiro de Software · Full Stack Pleno. ${CREDS}.`}</p>
+      <p className="mt-4 max-w-xl text-[15px] leading-relaxed" style={{ ...sans, color: pal.mute }}>{en ? `Full Stack Software Engineer. ${CREDS_EN}.` : `Engenheiro de Software Full Stack. ${CREDS}.`}</p>
       <div className="mt-8 flex flex-wrap gap-3">
         {LINKS.map((l, i) => (
           <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"

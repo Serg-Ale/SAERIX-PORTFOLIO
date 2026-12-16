@@ -1,7 +1,7 @@
 {
   "name": "SAERIX Portfolio",
   "short_name": "SAERIX",
-  "description": "Studio of Sérgio Alexandre, Software Engineer (mid-level full stack): product cases, laboratory, essays and SAERIX.",
+  "description": "Studio of Sérgio Alexandre, Software Engineer (full stack): product cases, laboratory, essays and SAERIX.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

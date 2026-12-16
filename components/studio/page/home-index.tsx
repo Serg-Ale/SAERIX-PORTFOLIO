@@ -13,7 +13,7 @@ import { Threads } from "./threads"
 import { CASE_META, CASE_META_EN, GoLink, OTHER_FRONTS, PortalLink, SLUGS, display, label, langOf, localeOf, sans, useBase } from "./studio"
 
 const FACTS: [string, string][] = [
-  ["Atuação", "Kaizen, sócio · ex-Aeon Tech, Pleno"],
+  ["Atuação", "Full stack · ex-Aeon Tech e Kaizen"],
   ["Base", "Londrina, PR · remoto"],
   ["Idiomas", "Português nativo · inglês (EF SET 72/100)"],
   ["Formação", "ADS, UTFPR (em andamento)"],
@@ -41,13 +41,13 @@ const STOCKRUSH = {
 
 // volunteer work, from the owner and the project's README (the repository is private, so it is not linked)
 const FRENTE = {
-  t: "FRENTE TRANS", href: "https://www.frentetranslondrina.com.br/", tags: ["Voluntário · dev principal", "lançamento em preparo"],
+  t: "FRENTE TRANS", href: "https://www.frentetranslondrina.com.br/", tags: ["Voluntário · dev principal", "no ar"],
   r: "Plataforma da Frente Trans de Londrina, desde nov/2026. Conduzo o desenvolvimento e a identidade visual com designers, o time e a própria frente: paleta, formas e materiais. Caminhos práticos no lugar de glossário, pensado para o celular e acessível.",
 }
 // where the work happens right now: the breadth of the profile in one row
 const NOW: [string, string, string][] = [
-  ["Trabalho", "Próxima vaga", "remoto, full stack pleno"],
-  ["Sociedade", "Kaizen", "Atrium, acesso facial"],
+  ["Trabalho", "Próxima vaga", "remoto, pleno ou sênior"],
+  ["Disponibilidade", "Imediata", "para começar já"],
   ["Voluntário", "Frente Trans Londrina", "dev principal da plataforma"],
   ["Código aberto", "stockrush e laboratório", "Java, IA e ferramentas"],
 ]
@@ -60,7 +60,7 @@ const SKILLS: [string, string[]][] = [
 ]
 
 const PROOF = [
-  { n: "4+ anos", l: "em engenharia de software; de júnior a pleno na Aeon Tech em 1 ano; liderei ali um produto próprio" },
+  { n: "4+ anos", l: "em engenharia de software; de júnior a pleno na Aeon Tech em 1 ano; propus ali um produto e o desenvolvi em time" },
   { n: "200", l: "compradores simultâneos disputando 50 unidades, sem uma venda a mais (stockrush, Java e Spring Boot)" },
   { n: "80%+", l: "de cobertura de testes no Corta-aí, com as regras de negócio em e2e" },
   { n: "30–50", l: "incidentes por mês em on-call noturno de uma grande rede varejista (TCS)" },
@@ -69,7 +69,7 @@ const PROOF = [
 // ---------- English edition: same facts, same order ----------
 const EN = {
   FACTS: [
-    ["Role", "Kaizen, partner · formerly Aeon Tech, mid-level"],
+    ["Role", "Full stack · formerly Aeon Tech and Kaizen"],
     ["Based in", "Londrina, Brazil · remote"],
     ["Languages", "Portuguese, native · English (EF SET 72/100)"],
     ["Education", "Systems Analysis and Development, UTFPR (in progress)"],
@@ -87,10 +87,10 @@ const EN = {
     "Front end of a feedback social network for music tracks: player, tags, votes and profiles. Landing page and automated tests.",
   ],
   STOCKRUSH: { ...STOCKRUSH, tags: ["Back end · Java", "open source"], r: "Orders and payments in Java 25, Spring Boot and Angular, with a transactional outbox and a dead-letter queue. Tested with 200 buyers competing for 50 units, not one oversold." },
-  FRENTE: { ...FRENTE, tags: ["Volunteer · lead developer", "launch in preparation"], r: "Platform for Frente Trans Londrina, a trans community front, since Nov 2026. I lead development and the visual identity with designers, the team and the front itself: palette, shapes and materials. Practical paths instead of a glossary, built for phones and accessible." },
+  FRENTE: { ...FRENTE, tags: ["Volunteer · lead developer", "live"], r: "Platform for Frente Trans Londrina, a trans community front, since Nov 2026. I lead development and the visual identity with designers, the team and the front itself: palette, shapes and materials. Practical paths instead of a glossary, built for phones and accessible." },
   NOW: [
-    ["Work", "Next role", "remote, mid-level full stack"],
-    ["Partnership", "Kaizen", "Atrium, facial access"],
+    ["Work", "Next role", "remote, mid-level or senior"],
+    ["Availability", "Immediate", "ready to start"],
     ["Volunteer", "Frente Trans Londrina", "lead developer of the platform"],
     ["Open source", "stockrush and laboratory", "Java, AI and tools"],
   ] as [string, string, string][],
@@ -101,7 +101,7 @@ const EN = {
     ["Quality and AI", ["Automated tests", "Observability", "n8n", "Claude Code and agents", "Scrum", "Clean Code and SOLID"]],
   ] as [string, string[]][],
   PROOF: [
-    { n: "4+ years", l: "in software engineering; junior to mid-level at Aeon Tech in 1 year; led an in-house product there" },
+    { n: "4+ years", l: "in software engineering; junior to mid-level at Aeon Tech in 1 year; proposed a product there and built it as a team" },
     { n: "200", l: "concurrent buyers competing for 50 units, not one oversold (stockrush, Java and Spring Boot)" },
     { n: "80%+", l: "test coverage on Corta-aí, with the business rules in e2e" },
     { n: "30–50", l: "incidents a month on night on-call for a large retail chain (TCS)" },
@@ -129,8 +129,8 @@ export function HomeIndex({ pal, id }: { pal: Palette; id?: string }) {
           </h2>
           <p className="mt-8 max-w-3xl text-[clamp(1.1rem,1.6vw,1.4rem)] leading-relaxed" style={sans}>
             {en
-              ? "Mid-level full stack, 4+ years. At Aeon Tech, I proposed and led Corta-aí, a SaaS for barbershops that reached a pilot: scheduling, WhatsApp, Pix billing and analytics. At Kaizen, I am a partner and answer for Atrium's facial access, from registration to the door opening. As a volunteer, I am the lead developer of the Frente Trans Londrina platform."
-              : "Full stack pleno, 4+ anos. Na Aeon Tech, propus e liderei o Corta-aí, SaaS para barbearias que chegou a piloto: agenda, WhatsApp, cobrança Pix e analytics. Na Kaizen, sou sócio e respondo pelo acesso facial do Atrium, do cadastro à porta abrir. Como voluntário, sou o dev principal da plataforma da Frente Trans de Londrina."}
+              ? "Full stack software engineer, 4+ years. At Aeon Tech, I proposed Corta-aí and built it as a team: a system for barbershops that reached a pilot: scheduling, WhatsApp, Pix billing and analytics. At Kaizen, as a partner until Nov 2026, I answered for Atrium's facial access, from registration to the door opening. As a volunteer, I am the lead developer of the Frente Trans Londrina platform."
+              : "Engenheiro de software full stack, 4+ anos. Na Aeon Tech, propus o Corta-aí e o desenvolvi em time: um sistema para barbearias que chegou a piloto: agenda, WhatsApp, cobrança Pix e analytics. Na Kaizen, como sócio até nov/2026, respondi pelo acesso facial do Atrium, do cadastro à porta abrir. Como voluntário, sou o dev principal da plataforma da Frente Trans de Londrina."}
           </p>
           <ul aria-label={en ? "Where I work now" : "Onde atuo hoje"} className="mt-10 grid max-w-4xl grid-cols-2 gap-px md:grid-cols-4" style={{ background: `${pal.fg}1f`, border: `1px solid ${pal.fg}1f` }}>
             {NOW.map(([k, w, d]) => (

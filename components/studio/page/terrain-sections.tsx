@@ -357,8 +357,8 @@ export function ContactScope({ pal, id }: { pal: Palette; id?: string }) {
       <canvas ref={cv} className="absolute inset-0 h-full w-full" aria-hidden />
       <div className="relative">
         <p className={mono} style={{ color: pal.a1 }}>contato · mova o cursor, o sinal reage</p>
-        <h2 className="mt-4 text-[clamp(3.6rem,12vw,12rem)] leading-[0.82]" style={bebas}><ShuffleText text={"ABERTO A\nVAGAS DE PLENO."} onView accent={pal.a1} radius={110} /></h2>
-        <p className="mt-5 max-w-md text-xl italic" style={{ ...serif, color: pal.mute }}>Desenvolvedor Full Stack · remoto no Brasil ou Londrina · CLT.</p>
+        <h2 className="mt-4 text-[clamp(3.6rem,12vw,12rem)] leading-[0.82]" style={bebas}><ShuffleText text={"ABERTO A\nPLENO E SÊNIOR."} onView accent={pal.a1} radius={110} /></h2>
+        <p className="mt-5 max-w-md text-xl italic" style={{ ...serif, color: pal.mute }}>Desenvolvedor Full Stack · remoto no Brasil ou Londrina · início imediato.</p>
         <div className="mt-8 flex flex-wrap gap-4">
           {LINKS.map((l) => (
             <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={`${mono} px-6 py-4 transition-transform hover:-translate-y-1`} style={{ background: pal.a1, color: pal.bg, border: `1.5px solid ${pal.a1}` }}>

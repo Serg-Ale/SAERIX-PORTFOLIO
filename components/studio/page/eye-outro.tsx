@@ -273,7 +273,7 @@ export function EyeOutro({ pal, id }: { pal: Palette; id?: string }) {
           <p className={label} style={{ color: pal.a2 }}>{en ? "Contact" : "Contato"}</p>
           {/* DRAFT */}
           <h2 className="mt-3 text-[clamp(3.4rem,10vw,9rem)] leading-[0.82]" style={display}>{en ? "LET’S TALK." : "VAMOS CONVERSAR."}</h2>
-          <p className={`${body} mx-auto mt-4 max-w-xl`} style={{ color: pal.mute }}>{en ? `Software Engineer · Mid-level Full Stack. ${CREDS_EN}.` : `Engenheiro de Software · Full Stack Pleno. ${CREDS}.`}</p>
+          <p className={`${body} mx-auto mt-4 max-w-xl`} style={{ color: pal.mute }}>{en ? `Full Stack Software Engineer. ${CREDS_EN}.` : `Engenheiro de Software Full Stack. ${CREDS}.`}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {LINKS.map((l, i) => (
               <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"

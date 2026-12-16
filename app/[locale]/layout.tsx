@@ -121,7 +121,7 @@ export async function generateMetadata({
           url: locale === "en" ? "/og-default-en.png" : "/og-default.png",
           width: 1200,
           height: 630,
-          alt: locale === "en" ? "Sérgio Alexandre, Software Engineer · Mid-level Full Stack, 4+ years" : "Sérgio Alexandre, Engenheiro de Software · Full Stack Pleno, 4+ anos",
+          alt: locale === "en" ? "Sérgio Alexandre, Full Stack Software Engineer, 4+ years" : "Sérgio Alexandre, Engenheiro de Software Full Stack, 4+ anos",
         },
       ],
     },

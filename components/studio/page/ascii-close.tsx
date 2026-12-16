@@ -1,5 +1,5 @@
 // PROTOTYPE — throwaway. Closing act: terrain of glyphs resolves into the name, melts, resolves into
-// "ABERTO A PLENO", then the contact links appear.
+// "PLENO E SÊNIOR", then the contact links appear.
 
 "use client"
 
@@ -72,7 +72,7 @@ export function AsciiClose({ pal, id }: { pal: Palette; id?: string }) {
       cols = Math.ceil(innerWidth / CELL)
       rows = Math.ceil(innerHeight / (CELL * 1.5))
       maskA = sample(["SÉRGIO"], 0.8, 0.42)
-      maskB = sample(["ABERTO", "A PLENO"], 0.62, 0.4)
+      maskB = sample(["PLENO E", "SÊNIOR"], 0.62, 0.4)
     }
     const draw = (t: number) => {
       raf = requestAnimationFrame(draw)

@@ -256,7 +256,7 @@ export function StackPlain({ pal, id }: { pal: Palette; id?: string }) {
 }
 
 // ---------- contact: sober; availability is the owner's call ----------
-const CREDS = "Kaizen · ex-Aeon Tech · ex-TCS · inglês C2"
+const CREDS = "ex-Aeon Tech · ex-Kaizen · ex-TCS · inglês profissional"
 export function ContactCalm({ pal, id }: { pal: Palette; id?: string }) {
   return (
     <section id={id} className="relative px-5 pb-20 pt-28 md:px-12 md:pt-36" style={{ background: pal.bg, color: pal.fg, borderTop: `1px solid ${pal.fg}33` }}>
@@ -264,7 +264,7 @@ export function ContactCalm({ pal, id }: { pal: Palette; id?: string }) {
         <p className={label} style={{ color: pal.a2 }}>Contato</p>
         {/* DRAFT */}
         <h2 className="mt-3 text-[clamp(3.4rem,10vw,10rem)] leading-[0.82]" style={display}>VAMOS CONVERSAR.</h2>
-        <p className={`${body} mt-5 max-w-xl`} style={{ color: pal.mute }}>Engenheiro de Software · Full Stack Pleno. {CREDS}.</p>
+        <p className={`${body} mt-5 max-w-xl`} style={{ color: pal.mute }}>Engenheiro de Software Full Stack. {CREDS}.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           {LINKS.map((l, i) => (
             <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"

@@ -15,7 +15,7 @@ const titles = {
 }
 const descriptions = {
   en: "Studio of Sérgio Alexandre, Full Stack Software Engineer: product case studies, lab notes, essays and SAERIX.",
-  "pt-BR": "Estúdio de Sérgio Alexandre, Engenheiro de Software Full Stack Pleno: casos de produto, laboratório, ensaios e SAERIX.",
+  "pt-BR": "Estúdio de Sérgio Alexandre, Engenheiro de Software Full Stack: casos de produto, laboratório, ensaios e SAERIX.",
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
