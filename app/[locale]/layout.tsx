@@ -118,7 +118,7 @@ export async function generateMetadata({
       type: "website",
       images: [
         {
-          url: locale === "en" ? "/og-default-en.png" : "/og-default.png",
+          url: locale === "en" ? "/og-default-en.png?v=2" : "/og-default.png?v=2",
           width: 1200,
           height: 630,
           alt: locale === "en" ? "Sérgio Alexandre, Full Stack Software Engineer, 4+ years" : "Sérgio Alexandre, Engenheiro de Software Full Stack, 4+ anos",
@@ -131,7 +131,7 @@ export async function generateMetadata({
       creator: "@lxndr_dev",
       title: titles[locale as keyof typeof titles] || titles.en,
       description: descriptions[locale as keyof typeof descriptions] || descriptions.en,
-      images: [locale === "en" ? "/og-default-en.png" : "/og-default.png"],
+      images: [locale === "en" ? "/og-default-en.png?v=2" : "/og-default.png?v=2"],
     },
     icons: {
       icon: [
