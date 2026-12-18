@@ -12,6 +12,7 @@ import { getEdMdxComponents } from "./ed-mdx"
 import { TocList } from "./toc-rail"
 import { ReadingProgress, ShareRow } from "./article-extras"
 import { RailMap } from "./rail-map"
+import { AuthorFace } from "./author-face"
 import { ReadingShell } from "./reading-shell"
 import { SERIES, entryHref } from "./series"
 import "./editorial.css"
@@ -174,6 +175,12 @@ export async function ArticlePage({ series, params }: { series: SeriesType; para
                 {post.isLocaleFallback && <p className="ed-fallback">{t("fallback")}</p>}
                 <h1>{post.title}</h1>
                 <p>{post.description}</p>
+                <p className="ed-byline">
+                  <AuthorFace series={series} slug={slug} locale={locale} size={72} />
+                  <span>
+                    <strong>{post.author}</strong> · {t("reading", { minutes: post.readingTime })}
+                  </span>
+                </p>
               </header>
 
               {headings.length > 2 && (
