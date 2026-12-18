@@ -18,6 +18,7 @@ import { rgb, type Palette } from "../palettes"
 import { casesFor } from "./sections"
 import { ArchDiagram, ArchStack, ARCHS } from "./arch"
 import { HomeIndex } from "./home-index"
+import { FacesWall } from "./faces-wall"
 import { SLUGS, langOf, useArrived, useBase, usePortal } from "./studio"
 import { EyeOutro } from "./eye-outro"
 import { HoleTrigger } from "./egg"
@@ -954,6 +955,7 @@ export function EyePage({ pal }: { pal: Palette }) {
         </div>
       </section>
       <HomeIndex pal={pal} id="index" />
+      <FacesWall pal={pal} en={lang === "en"} id="quem" />
       <EyeOutro pal={pal} id="contact" />
       <HoleTrigger pal={pal} hideOver={HIDE_EGG_OVER} />
     </main>

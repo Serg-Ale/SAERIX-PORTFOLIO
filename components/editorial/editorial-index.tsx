@@ -7,6 +7,7 @@ import type { EditorialGraph, SeriesType } from "@/lib/blog/graph"
 import type { Post } from "@/lib/blog"
 import { VaultMap } from "./vault-map"
 import { SERIES, entryHref, otherSeries } from "./series"
+import { AuthorFace } from "./author-face"
 import "./editorial.css"
 
 interface EditorialIndexProps {
@@ -122,6 +123,9 @@ export function EditorialIndex({ series, entries, counts, graph }: EditorialInde
                   onBlur={() => setFocus(null)}
                 >
                   <div className="ed-row-meta">
+                    <span className="ed-row-face">
+                      <AuthorFace series={series} slug={entry.slug} locale={locale as "en" | "pt-BR"} size={64} decorative />
+                    </span>
                     <span className="ed-row-code ed-mono">{entry.code}</span>
                     <time dateTime={entry.date}>{formatDate(entry.date, locale)}</time>
                     <span>{t("reading", { minutes: entry.readingTime })}</span>
